@@ -7,6 +7,8 @@ Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 - L1 `le_F_of_witness`: m < n composite with n − m + K ≤ minFac m ⇒ n + K ≤ F n.
 - L8 `tendsto_primeCounting_div`: π(n)/n → 0 (file L8.lean). Proved from Mathlib's θ(x) ≤ x·log 4 via
   π(n) ≤ √n + 1 + n·log 4/log(√n + 1). Standard axioms only (propext, Classical.choice, Quot.sound).
+- L2a/L2b `card_block_mul_le`, `sum_inv_block_le` (file L2.lean): the primes in (2^j, 2^{j+1}] number ≤ 4·2^j/j, and
+  their reciprocals sum to ≤ 4/j. Still to do for L2: sum the blocks and turn the sum into the product bound.
 
 ## Remaining lemmas (in proof order)
 - L2 Prime sums by dyadic blocks: from Mathlib `theta_le_log4_mul_x`, the primes in (2^j, 2^{j+1}] number ≤ 4·2^j/j.
