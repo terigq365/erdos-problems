@@ -69,4 +69,88 @@ lemma crt_card_prod (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) (f : ℕ → �
     rw [hfilt]
     convert crt_card hqp.ne_zero hP0 co (f q) (fun m => ∀ q' ∈ S, f q' (m % q')) using 1
 
+/-- `Y S D n`: the number of shifts `d ∈ D` such that `n − d` (mod each `q ∈ S`) avoids `0`,
+i.e. `n % q ≠ d % q` for all `q ∈ S`. -/
+def Y (S D : Finset ℕ) (n : ℕ) : ℕ := (D.filter (fun d => ∀ q ∈ S, n % q ≠ d % q)).card
+
+lemma card_filter_ne_mod {q : ℕ} (hq : 0 < q) (d : ℕ) :
+    ((range q).filter (fun r => r ≠ d % q)).card = q - 1 := by
+  rw [filter_ne', card_erase_of_mem (mem_range.mpr (Nat.mod_lt _ hq)), card_range]
+
+/-- **L4 (first moment, exact).** `∑_{n < P} Y(n) = |D| · ∏_{q ∈ S} (q − 1)`. -/
+lemma sum_Y (S D : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) :
+    ∑ n ∈ range (∏ q ∈ S, q), Y S D n = D.card * ∏ q ∈ S, (q - 1) := by
+  simp only [Y, card_eq_sum_ones, sum_filter]
+  rw [sum_comm]
+  have : ∀ d ∈ D, (∑ n ∈ range (∏ q ∈ S, q), if ∀ q ∈ S, n % q ≠ d % q then 1 else 0)
+      = ∏ q ∈ S, (q - 1) := by
+    intro d _
+    rw [← sum_filter, ← card_eq_sum_ones, crt_card_prod S hS (fun q r => r ≠ d % q)]
+    apply prod_congr rfl
+    intro q hq
+    exact card_filter_ne_mod (hS q hq).pos d
+  rw [sum_congr rfl this, sum_const, smul_eq_mul, card_eq_sum_ones]
+
+/-- **L5 (second moment, exact).**
+`∑_{n < P} Y(n)² = ∑_{d, d' ∈ D} ∏_{q ∈ S} #{r < q : r ≠ d % q ∧ r ≠ d' % q}`. -/
+lemma sum_Y_sq (S D : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) :
+    ∑ n ∈ range (∏ q ∈ S, q), (Y S D n) ^ 2
+      = ∑ d ∈ D, ∑ d' ∈ D, ∏ q ∈ S, ((range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q)).card := by
+  have key : ∀ d d' : ℕ, (∑ n ∈ range (∏ q ∈ S, q),
+      (if ∀ q ∈ S, n % q ≠ d % q then 1 else 0) * (if ∀ q ∈ S, n % q ≠ d' % q then 1 else 0))
+      = ∏ q ∈ S, ((range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q)).card := by
+    intro d d'
+    rw [← crt_card_prod S hS (fun q r => r ≠ d % q ∧ r ≠ d' % q), card_eq_sum_ones, sum_filter]
+    apply sum_congr rfl
+    intro n _
+    rw [ite_zero_mul_ite_zero, mul_one]
+    apply if_congr _ rfl rfl
+    constructor
+    · rintro ⟨h1, h2⟩ q hq; exact ⟨h1 q hq, h2 q hq⟩
+    · intro h; exact ⟨fun q hq => (h q hq).1, fun q hq => (h q hq).2⟩
+  calc ∑ n ∈ range (∏ q ∈ S, q), (Y S D n) ^ 2
+      = ∑ n ∈ range (∏ q ∈ S, q), ∑ d ∈ D, ∑ d' ∈ D,
+          (if ∀ q ∈ S, n % q ≠ d % q then 1 else 0) * (if ∀ q ∈ S, n % q ≠ d' % q then 1 else 0) := by
+        apply sum_congr rfl
+        intro n _
+        rw [Y, card_eq_sum_ones, sum_filter, sq, sum_mul_sum]
+    _ = ∑ d ∈ D, ∑ d' ∈ D, ∑ n ∈ range (∏ q ∈ S, q),
+          (if ∀ q ∈ S, n % q ≠ d % q then 1 else 0) * (if ∀ q ∈ S, n % q ≠ d' % q then 1 else 0) := by
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro d _
+        rw [sum_comm]
+    _ = _ := by
+        apply sum_congr rfl
+        intro d _
+        apply sum_congr rfl
+        intro d' _
+        exact key d d'
+
+/-- Per-prime count in the second moment: `q − 1` if `d ≡ d' (mod q)`, otherwise `q − 2`. -/
+lemma card_filter_ne_ne {q : ℕ} (hq : 0 < q) (d d' : ℕ) :
+    ((range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q)).card
+      = if d % q = d' % q then q - 1 else q - 2 := by
+  have hd : d % q ∈ range q := mem_range.mpr (Nat.mod_lt _ hq)
+  have hd' : d' % q ∈ range q := mem_range.mpr (Nat.mod_lt _ hq)
+  have hfil : (range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q) = ((range q).erase (d % q)).erase (d' % q) := by
+    ext r; simp only [mem_filter, mem_erase]; tauto
+  rw [hfil]
+  split_ifs with h
+  · rw [← h, erase_eq_of_notMem (by simp), card_erase_of_mem hd, card_range]
+  · rw [card_erase_of_mem (mem_erase.mpr ⟨Ne.symm h, hd'⟩), card_erase_of_mem hd, card_range]; omega
+
+/-- **L6 (Cauchy–Schwarz).** `(∑ Y)² ≤ #{n : Y n > 0} · ∑ Y²`. -/
+lemma sq_sum_le_card_pos_mul (s : Finset ℕ) (Y : ℕ → ℕ) :
+    (∑ n ∈ s, Y n) ^ 2 ≤ (s.filter (fun n => 0 < Y n)).card * ∑ n ∈ s, (Y n) ^ 2 := by
+  have h1 : ∑ n ∈ s, Y n = ∑ n ∈ s.filter (fun n => 0 < Y n), Y n := by
+    rw [sum_filter]; apply sum_congr rfl; intro n _; split_ifs with h <;> omega
+  have h2 : ∑ n ∈ s.filter (fun n => 0 < Y n), (Y n) ^ 2 ≤ ∑ n ∈ s, (Y n) ^ 2 :=
+    sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _)
+  rw [h1]
+  calc (∑ n ∈ s.filter (fun n => 0 < Y n), Y n) ^ 2
+      ≤ (s.filter (fun n => 0 < Y n)).card * ∑ n ∈ s.filter (fun n => 0 < Y n), (Y n) ^ 2 :=
+        sq_sum_le_card_mul_sum_sq
+    _ ≤ _ := Nat.mul_le_mul_left _ h2
+
 end Erdos385.TheoremB

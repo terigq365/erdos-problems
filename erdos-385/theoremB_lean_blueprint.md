@@ -9,6 +9,11 @@ Target: `density_zero (K) : density {n | F n < n + K} = 0`.
   π(n) ≤ √n + 1 + n·log 4/log(√n + 1). Standard axioms only (propext, Classical.choice, Quot.sound).
 - L2a/L2b `card_block_mul_le`, `sum_inv_block_le` (file L2.lean): the primes in (2^j, 2^{j+1}] number ≤ 4·2^j/j, and
   their reciprocals sum to ≤ 4/j. Still to do for L2: sum the blocks and turn the sum into the product bound.
+- L2c `sum_inv_primesBetween_le`: Σ_{2^a<p≤2^b} 1/p ≤ Σ_{a≤j<b} 4/j.
+- L3a/L3b `crt_card`, `crt_card_prod` (file L3.lean): CRT counting over a finite set of primes.
+- L4 `sum_Y`: Σ_{n<P} Y(n) = |D|·∏(q−1), exact.
+- L5 `sum_Y_sq`: exact second moment, with per-prime count `card_filter_ne_ne` (q−1 or q−2).
+- L6 `sq_sum_le_card_pos_mul`: (ΣY)² ≤ #{Y>0}·ΣY² (Cauchy–Schwarz).
 
 ## Remaining lemmas (in proof order)
 - L2 Prime sums by dyadic blocks: from Mathlib `theta_le_log4_mul_x`, the primes in (2^j, 2^{j+1}] number ≤ 4·2^j/j.
