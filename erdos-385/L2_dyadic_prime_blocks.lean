@@ -57,4 +57,50 @@ lemma sum_inv_block_le {j : ℕ} (hj : 1 ≤ j) :
     _ ≤ (4 * 2 ^ j / j) * (1 / 2 ^ j) := by gcongr
     _ = 4 / j := by field_simp
 
+/-- Primes in `(2^a, 2^b]`. -/
+def primesBetween (a b : ℕ) : Finset ℕ := (Nat.primesLE (2 ^ b)).filter (fun p => 2 ^ a < p)
+
+/-- **L2c.** For `a ≥ 1`: `∑_{2^a < p ≤ 2^b} 1/p ≤ ∑_{a ≤ j < b} 4/j`. -/
+lemma sum_inv_primesBetween_le {a : ℕ} (ha : 1 ≤ a) (b : ℕ) :
+    ∑ p ∈ primesBetween a b, (1 : ℝ) / p ≤ ∑ j ∈ Ico a b, (4 : ℝ) / j := by
+  induction b with
+  | zero =>
+    have hempty : primesBetween a 0 = ∅ := by
+      apply Finset.eq_empty_of_forall_notMem
+      intro p hp
+      simp only [primesBetween, mem_filter, Nat.mem_primesLE] at hp
+      have : 1 ≤ 2 ^ a := Nat.one_le_two_pow
+      simp at hp; omega
+    rw [hempty, sum_empty]
+    exact sum_nonneg fun j _ => by positivity
+  | succ b ih =>
+    by_cases hab : a ≤ b
+    · have hsub : primesBetween a (b + 1) ⊆ primesBetween a b ∪ block b := by
+        intro p hp
+        simp only [primesBetween, block, mem_filter, Nat.mem_primesLE, mem_union] at hp ⊢
+        by_cases h : p ≤ 2 ^ b
+        · left; exact ⟨⟨h, hp.1.2⟩, hp.2⟩
+        · right; exact ⟨hp.1, by omega⟩
+      calc ∑ p ∈ primesBetween a (b + 1), (1 : ℝ) / p
+          ≤ ∑ p ∈ primesBetween a b ∪ block b, (1 : ℝ) / p :=
+            sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => by positivity)
+        _ ≤ ∑ p ∈ primesBetween a b, (1 : ℝ) / p + ∑ p ∈ block b, (1 : ℝ) / p := by
+            rw [← sum_union_inter]
+            have : 0 ≤ ∑ p ∈ primesBetween a b ∩ block b, (1 : ℝ) / p :=
+              sum_nonneg fun p _ => by positivity
+            linarith
+        _ ≤ ∑ j ∈ Ico a b, (4 : ℝ) / j + 4 / b := by
+            gcongr
+            exact sum_inv_block_le (by omega)
+        _ = ∑ j ∈ Ico a (b + 1), (4 : ℝ) / j := by
+            rw [sum_Ico_succ_top hab]
+    · have hempty : primesBetween a (b + 1) = ∅ := by
+        apply Finset.eq_empty_of_forall_notMem
+        intro p hp
+        simp only [primesBetween, mem_filter, Nat.mem_primesLE] at hp
+        have : 2 ^ (b + 1) ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (by omega)
+        omega
+      rw [hempty, sum_empty]
+      exact sum_nonneg fun j _ => by positivity
+
 end Erdos385.TheoremB

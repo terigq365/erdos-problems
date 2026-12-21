@@ -136,3 +136,15 @@ y = 4: 0.229, 6: 0.104, 8: 0.073, 10: 0.057, decreasing as the proof predicts. D
 F(n) − n < log n for only 0.05% of n ≥ 1000.
 
 Status: proved by us, unrefereed, novelty unknown (likely folklore). Still NOT 385 itself: that needs EVERY large n.
+
+## Prior work (checked 2026-12-21: erdosproblems.com/385, its forum thread, and the comments on Tao's post)
+- **Known, not ours:** the exceptions F(n) ≤ n are OEIS A322293 (Michel Marcus and Robert Israel, 2018): 100 values beyond
+  n ≤ 4, the largest 267,680. Others have searched to 10^11 (Leandre Jack, Sep 2026) and to 1.0011·10^12 (Aleksanndr_NFA,
+  Sep 2026) and found no new ones. Our search to 2·10^6 only reproduces this.
+- **Known, not ours:** every bad n is q + 1 with q prime, so the bad n have density zero (commenter "CKS" on Tao's post, Aug 2024).
+- **Known as a sketch:** Tao (comment, 19 Aug 2024) says the zero-density version is "well within reach". Huxley/Guth–Maynard
+  technology should give F(n) = n + n^{1/2−o(1)} for almost all n. That is far stronger than our Theorem B, but it is a sketch,
+  not a written proof.
+- **Not found in the record:** Theorem A (almost all *primes* p have F(p+1) > p+1) and an *elementary* proof of Theorem B.
+  Experts would likely regard both as within reach of standard methods. Their value is modest: a rigorous statement, and for B,
+  an elementary, Lean-formalizable proof.
