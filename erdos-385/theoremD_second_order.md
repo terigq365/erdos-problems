@@ -78,3 +78,74 @@ D ≈ n^{1/4+ε} around √n. Two obstacles:
 
 A second-moment argument with an upper-bound sieve on prime quadruples (p, q, p', q') with |pq − p'q'| < H
 might give a positive proportion of n with d(n) ≪ n^{1/4} log n. This is not attempted here.
+
+## Theorem F (the exponent 1/4 is sharp on a positive-density set) [paper proof, unrefereed]
+
+**Theorem F.** For every ε > 0, the set {n : d(n) ≤ n^{1/4+ε}} has positive lower density.
+
+Together with Theorem D (d(n) ≥ n^{1/4−ε} for almost all n), this shows that 1/4 is the right exponent:
+the deficit is never much below n^{1/4} for typical n, and it is at most n^{1/4+ε} for a positive proportion of n.
+
+### Setup
+Fix ε ∈ (0, 1/100) and a large X. Put L = log X.
+- **Windows.** Choose integers x ∈ [√X, √(2X)] and let A = x^{1/2+ε}, H = x^{ε}A and K = 4Ax.
+  The window is W(x) = [x², x² + K]. For n ∈ W(x), x ≤ √n ≤ x + 2A.
+- **Prime ranges.** 𝒫(x) = primes in (x − 2A, x − A]. Z(n) = #{(p, q) : p ∈ 𝒫(x), q prime, n − H < pq < n}.
+- **Small deficit.** If Z(n) ≥ 1, then F(n) ≥ pq + p (minFac(pq) = p, since q > x > p). So
+  d(n) ≤ (√n − p) + (n − pq) ≤ 4A + H ≤ 5x^{1/2+2ε} ≤ 5n^{1/4+ε}.
+
+### Good windows
+Call x *good* if (x − 2A, x − A] and J(x) := [x + 2.5A, x + 3.5A] each contain ≥ A/(2 log x) primes.
+By Huxley's theorem (the PNT holds in almost all intervals [y, y + y^{1/6+δ}]; here A = x^{1/2+ε}),
+all but o(√X) integers x in the range are good. Pick good x_j in disjoint blocks of length 8A. All but o(#blocks)
+blocks contain a good x_j, and the windows W(x_j) are then disjoint. So it suffices to show #{n ∈ W(x) : Z(n) ≥ 1} ≫_ε K
+for every good x. By Paley–Zygmund this count is ≥ (Σ_n Z)²/Σ_n Z², with sums over n ∈ W(x).
+
+### First moment
+If p ∈ 𝒫(x) and q ∈ J(x), then pq ∈ [x² + H, x² + K − H]: this uses A²/x = x^{2ε} = o(A) and H/x = o(A).
+So all n ∈ (pq, pq + H) lie in W(x), and Σ_n Z ≥ H·π(𝒫)·π(J) ≫ H A²/L².
+
+### Second moment
+Σ_n Z(n)² ≤ H·#{pairs} + H·Q, where Q counts ordered pairs (p,q) ≠ (p',q') with |pq − p'q'| < H and both products
+in [x² − H, x² + K].
+- Equal p is impossible: |p(q − q')| ≥ p > H.
+- By Brun–Titchmarsh, #{pairs} ≪ A²/L², so H·#{pairs} ≪ HA²/L². This is o((Σ Z)²/K), because AH/(xL²) = x^{3ε}/L² → ∞.
+
+It remains to show **Q ≪_ε A³H/(xL⁴)**. Then Σ Z² ≪_ε (HA²/L²)²/K and the ratio is ≫_ε K.
+
+*Linear structure.* Write p = x − a, q = x + a + s, p' = x − a', q' = x + a' + s − k, where a, a' ∈ [A, 2A),
+s ∈ [0, 6A] and k ∈ ℤ. Then pq − p'q' = xk − a(a + s) + a'(a' + s − k) =: G_k(a, a', s).
+Since |a(a+s)|, |a'(a'+s−k)| ≤ 20A², the condition |G_k| < H forces |k| ≤ 50A²/x = 50x^{2ε}.
+So Q = Σ_{|k| ≤ 50x^{2ε}} Q_k, where Q_k counts (a, a', s) ∈ R_k := {box, |G_k| < H}
+at which the four linear forms
+  f₁ = x − a, f₂ = x − a', f₃ = x + a + s, f₄ = x + a' + s − k
+are all prime. They satisfy f₄ = f₁ + f₃ − f₂ − k.
+
+*Sieve.* Apply the Selberg upper-bound sieve of dimension 4 (Halberstam–Richert, *Sieve Methods*, Thm 5.1 / §5.3)
+to the set of v = (a, a', s) ∈ R_k ∩ ℤ³, sifting the product f₁f₂f₃f₄ by primes p < z := x^{ε/4}.
+- **Local densities.** Since (f₁, f₂, f₃) ↔ (a, a', s) is a bijection mod p, the proportion of v mod p with all fᵢ ≢ 0
+  equals #{(f₁,f₂,f₃) ∈ (𝔽_p^×)³ : f₁ + f₃ − f₂ ≢ k}/p³. This depends only on whether p | k.
+  Hence V(z) = ∏_{p<z}(1 − g(p)) ≪ 𝔖(k)(log z)^{−4} ≪_ε 𝔖(k)L^{−4}, with 𝔖(k) ≪ ∏_{p|k}(1 + O(1/p)).
+  For p = 2 the count is zero when k is odd.
+- **Remainders.** On each line parallel to an axis, G_k is quadratic, so R_k meets it in ≤ 3 intervals.
+  R_k lies in a box with all 2-dimensional projections ≪ A². By Davenport's lemma, each residue class v ≡ v₀ (mod d)
+  contains vol(R_k)/d³ + O(A²/d² + 1) points. The number of classes with d | ∏fᵢ is ≤ 4^{ω(d)}d².
+  So |r_d| ≪ 4^{ω(d)}(A² + d²), and Σ_{d<z²} 3^{ω(d)}|r_d| ≪ z²(log z)^{11}A² ≪ x^{ε/2}L^{11}A².
+- **Per slice.** Q_k ≪_ε 𝔖(k)vol(R_k)L^{−4} + x^{ε/2}L^{11}A².
+
+*Summing over k.* The remainders total ≪ x^{2ε}·x^{ε/2}L^{11}A² = x^{5ε/2}L^{11}A². This is o(A³H/(xL⁴)) = o(x^{3ε}A²L^{−4}).
+For the main terms, write vol(R_k) = ∫∫_{[A,2A)²} μ_k(a, a') da da', where μ_k is the measure of admissible s.
+G_k is linear in s with slope a' − a, so μ_k ≤ min(6A, 2H/|a − a'|).
+As k changes by 1, G_k moves by about x, while over s ∈ [0, 6A] it moves by only 6A|a − a'|.
+So for fixed (a, a'), μ_k ≠ 0 only for k in an interval I(a,a') of length ≤ 1 + 6A|a − a'|/x.
+Since Σ_{k∈I} 𝔖(k) ≪ |I| + (log log x)^{O(1)},
+  Σ_k 𝔖(k)vol(R_k) ≪ ∫∫ (6A|a−a'|/x + (log log x)^{O(1)})·min(6A, 2H/|a−a'|) da da'
+                 ≪ A³H/x + AH·L(log log x)^{O(1)} ≪ A³H/x,
+using A²/x = x^{2ε}. Hence Q ≪_ε A³H/(xL⁴), as required. ∎
+
+### Remarks
+- **Where it stops.** With A = x^{1/2}(log x)^{B}, the slices R_k are only polylog thick. Then the sieve level, and with it
+  the saving, collapses to (log log x)^{−4}. So deficit ≤ n^{1/4}(log n)^{O(1)} on a positive proportion is *not* proved,
+  although the data (Conjecture E) say it holds for almost all n.
+- **Why A < n^{1/4} fails structurally.** If A² < x, the products pq = x² + xs − a(a+s) cluster within A² of the points
+  x² + xs. Most n then have no such product nearby. This is the same phenomenon that drives Theorem D.
