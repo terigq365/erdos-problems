@@ -617,9 +617,18 @@ condition is that every window (N − √N/2, N] contains a *balanced* semiprime
 - M. M. Ross (2026, Zenodo 23021154) treats "every interval of length about √x contains an exact semiprime" as
   an open worst-case gap problem and attributes the difficulty to the parity barrier. That agrees with our
   §8.4–8.8.
-- MathWorld's Semiprime entry reports a 2026 result of Henriksson: (x, x + 384√x(ln x)²] contains ≫ √x balanced
-  semiprimes. **Not verified.** If correct, the windows reached are √x·L², against the √x/2 that 385(i) needs.
-  That is a gap of order L², consistent with our one-log or two-log analysis.
+- A. Henriksson, "Balanced semiprimes in short intervals and Erdős problem 462" (Palomar Registry entry
+  PALOMAR-2026-12-04-000094, 4 Dec 2026; paper "…under the Riemann hypothesis", Zenodo 24422158; reported on
+  MathWorld's Semiprime page). **Abstract checked; proof not checked.**
+  - *Statement.* For x ≥ 9.6·10³⁷, the interval (x, x + 384√x(log x)²) contains ≥ (14/3)√x semiprimes pq with
+    √x/2 < q < √x < p < 3√x.
+  - *Hypotheses.* The proof uses a local mean-square estimate together with RH, imported from Alpöge's
+    Lean-formalized proof.
+  - *Relevance.* This is the best known result in the direction of 385(i), and it falls short by a factor of
+    about 768·L² in window length: 385(i) needs (N − √N/2, N].
+  - *Why the gap matches our analysis.* A mean-square method (Cauchy–Schwarz in t, losing the phase x^{it})
+    loses exactly the logarithms that §8.8 identifies. Closing the gap is exactly (★).
+  - *Credit.* Our §8.8 analysis is independent of this paper and does not use it.
 
 **New structures tested.**
 1. *Witnesses with three prime factors.* These survive a Liouville-parity conspiracy: if λ ≡ −1 on rough numbers
