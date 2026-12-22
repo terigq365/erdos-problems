@@ -444,3 +444,65 @@ The most concrete single target is now:
   **for every large x there is a prime p ≍ √x with ⌊x/p⌋ prime,**
 a hyperbolic analogue of the open c > 1 hybrid Piatetski-Shapiro problem. A Type II estimate for θ(ab) at
 a, b ≍ x^{1/4}, saving a single log, would suffice.
+
+### 8.6 Type II for θ(ab): a matrix-norm form, numerics, and what remains [analysis + numerics, 2026-12-22]
+
+**Setup.**
+- Notation from §8.5: P = √x/4, θ(k) = Σ_{p∈(P,2P], ⌊x/p⌋=k} log p, and m(k) = #{n ∈ (P,2P] : ⌊x/n⌋ = k}.
+  m is the model in which Λ is replaced by its mean 1.
+- Define the matrix M_{A,B}[a,b] := θ(ab) − m(ab) for a ∈ [A,2A), b ∈ [B,2B), with AB ≍ √x.
+- The Type II estimate needed for N(x) > 0 is
+  |Σ_{a,b} α_a β_b (θ − m)(ab)| ≪ AB·mean(m)·L^{−C}   for all |α_a|, |β_b| ≤ 1.
+- Since |Σ α β M| ≤ ‖α‖₂‖β‖₂‖M‖_op, it suffices that ‖M_{A,B}‖_op ≪ √(AB)·mean(m)·L^{−C}.
+- With Vaughan's identity at U = V = x^δ this is needed only for A ∈ [x^δ, x^{1/4}] (by symmetry). The Type I
+  input is then the distribution of ⌊x/p⌋ in progressions mod d ≤ x^{2δ}. That reduces to exponential sums
+  Σ_p Λ(p) e(hx/(dp)) of the kind in Li's Lemma 2.1, and is plausible for small δ, but **not checked**.
+
+**Numerics** (`scripts/typeII_opnorm.py`, exact SVD). In the table:
+- "control" is ‖M‖ with M's nonzero entries randomly permuted.
+- "needed" is √(#a·#b)·mean(m); the target is ‖M‖/needed ≪ L^{−C}.
+
+| x | A × B | ‖M‖ | control | ‖M‖/control | ‖M‖/needed |
+|---|---|---|---|---|---|
+| 10¹⁰ | 316 × 317 | 38.8 | 41.6 | 0.93 | 1.21 |
+| 10¹² | 1000 × 1000 | 74.6 | 78.3 | 0.95 | 0.77 |
+| 10¹³ | 1778 × 1779 | 102.5 | 107.0 | 0.96 | 0.59 |
+| 10¹⁴ | 3162 × 3163 | 141.8 | 148.5 | 0.95 | 0.46 |
+| 10¹² | 30 × 33334 | 227.8 | 258.2 | 0.88 | 2.39 |
+| 10¹⁴ | 300 × 33334 | 263.8 | 287.3 | 0.92 | 0.86 |
+
+What the table shows:
+- ‖M‖ sits at, or slightly below, the random-matrix value σ(√#a + √#b), and the top singular values are flat.
+  There is no structured direction.
+- In the balanced case ‖M‖/needed falls roughly like x^{−1/8}·√L, which is the random prediction.
+- So the Type II estimate appears **true with a power saving**. The obstruction is in proving it, not in the
+  statement.
+
+**Proof routes, stress-tested.**
+1. *Cauchy–Schwarz in t (frame bound).* Loses √L.
+2. *Moment method, ‖M‖⁴ ≤ tr((MM*)²) = Σ_{a₁,a₂} |C(a₁,a₂)|², where C(a₁,a₂) := Σ_b θ'(a₁b)θ'(a₂b).*
+   The random model gives tr ≍ N³L², against a target of N⁴L^{−C} (N = √(AB)), so there is a slack of
+   N/L^{O(1)}. Split the pairs:
+   - (a) *Diagonal* a₁ = a₂. Contributes ≍ N³L². Fine.
+   - (b) *Pairs with small reduced ratio* a₁/a₂ = u/v, u, v ≤ L^{C'}. For such a pair, C is a twin-prime-type
+     correlation, parity-hard on its own. But these pairs make up only an O(L^{2C'}/A) fraction of all pairs.
+     Bounded trivially, they contribute ≪ A·B²·L^{O(1)}, which is ≪ A²B²L^{−C} once A ≥ x^δ.
+     **So parity does not obstruct the moment route directly** (heuristic count, to be made rigorous).
+   - (c) *Generic pairs.* Each needs C(a₁,a₂) small on mean square. That is an asymptotic, with log-power
+     saving, for 4-fold correlations of primes on "floor-rectangles" ⌊x/p₁⌋⌊x/p₄⌋ = ⌊x/p₂⌋⌊x/p₃⌋, with four
+     free smooth integer variables. This is a *quaternary* problem with ≍ x-fold averaging, a much more
+     averaged target than the original binary sum over ≍ √x primes.
+     - With absolute values it still fails by logs, even if each twisted prime sum
+       G_h(t) = Σ_{n∼P} (Λ(n) − 1) n^{−it} e(hx/n) has square-root cancellation.
+     - A Vinogradov-style minor-arc bound, sup |G_h(t)| ≪ P/L^C away from the major arcs, would suffice. It
+       holds for h = 0 and |t| ≤ P^{5/12−ε} unconditionally (Huxley density plus the Vinogradov–Korobov region),
+       and for |t| ≲ P under RH.
+     - It fails where the stationary-phase window of G_h(t) shrinks to length O(1), at |t| + 32|h|P ≍ P². There
+       the primes are pinned again.
+3. *Decomposing p via Vaughan.* Given k = ab, p lies in an interval of length about 1/16, so no factor of p can
+   be a long smooth variable. This would need saving beyond square root. Dead.
+
+**Status.** 385(i) is unproved. The sharpest target is now the generic-pair case (c): a log-power saving in the
+4-point correlations of primes on floor-rectangles. Concretely, this is minor-arc control of G_h(t) in the
+pinned range |t| + 32|h|P ≍ P², or a way around that range. The numerics say the statement is true by a wide
+margin; no proof is known.
