@@ -325,3 +325,59 @@ with a polylog saving. RH and GRH do not supply this. Higher moments behave the 
 finiteness or nothing, with no intermediate exponent. An intermediate exponent X^{1/2−θ} would follow from a local
 variance bound for S at scale X^θ inside windows of length √X. That is also unknown.
 (Found by a parallel proof attempt, then re-checked here. The Lipschitz constant is corrected to 4.)
+
+### 8.3 Theorem I′: exceptions force a deficit over a whole √X-stretch [paper proof, unrefereed; uses RH for the second moment]
+
+Notation as in §8.2: P = √X/4, S(n) = #{p ∈ (P,2P] : ∃ q prime, pq ∈ (n − p, n)}, μ ≍ √X/L², L = log X.
+
+**Monotone-increment lemma (unconditional).** For n < n′ ≤ n + P,
+  S(n′) ≤ S(n) + E₂(n, n′),  where E₂(n, n′) := #{pq ∈ [n, n′) : p ∈ (P,2P], q prime}.
+*Proof.* Suppose p is counted at n′ but not at n, with witness pq ∈ (n′ − p, n′). If pq < n, then
+pq ∈ (n − p, n) and p is counted at n, which is a contradiction. So pq ∈ [n, n′). The factor p is determined by the
+semiprime pq, since q ≥ X/(2P) = 2√X > 2P. ∎
+
+**Short-interval semiprime bound (unconditional).** For every interval J ⊂ (X, 3X) of length ℓ ≥ X^{1/2−1/100},
+  #{pq ∈ J : p ∈ (P,2P], q prime} ≤ C·ℓ/L².
+*Proof sketch.* Apply a 2-dimensional Selberg upper-bound sieve to the pairs (m, k) with m ∈ (P,2P], mk ∈ J,
+sifting both m and k by the primes below z = D^{1/2}, where D = X^{1/4−1/50}. The local counts satisfy
+  #{(m′,k′) : d₁d₂m′k′ ∈ J, m′ ∈ (P/d₁, 2P/d₁]} = (log 2)·ℓ/(d₁d₂) + O((X/d₁d₂)^{1/3}L),
+by the van der Corput bound for Σ_{m∼M} ψ(N/m) (the divisor-problem exponent 1/3).
+The remainders sum to ≪ X^{1/3}D^{2/3}L² = X^{1/2−1/75}L², which is ≪ ℓ/L³. The sieve then gives
+≪ ℓ/(log D)² ≍ ℓ/L². ∎ (This uses the same machinery as Theorem F′, but in a much easier case.)
+
+**Theorem I′.** Assume RH. There are absolute constants c, C′ such that:
+(a) If F(n) ≤ n for some n ∈ (X, 2X], then S(n′) ≤ μ/2 for every n′ ∈ [n, n + c√X].
+(b) The exceptions to 385(i) in (X, 2X] lie in O(L^{A+4}) intervals of length c√X.
+(c) If Σ_{X<n≤2X}(S(n) − μ(n))⁴ ≤ X^{5/2}L^{−8−δ} for some δ > 0 and all large X, then F(n) > n for all large n.
+*Proof.* (a) An exceptional n has S(n) = 0. Combine the two lemmas with ℓ = c√X and c ≤ μL²/(2C√X).
+(b) Each such stretch contributes ≥ c√X·(μ/2)² ≍ X^{3/2}L^{−4} to the second moment, which is ≪ X^{3/2}L^{A}.
+(c) One stretch contributes ≥ c√X(μ/2)⁴ ≍ X^{5/2}L^{−8} to the fourth moment. ∎
+
+This improves §8.2. The stretch is now the full coherence length √X, instead of the Lipschitz length √X/L², and the
+fourth-moment target drops from L^{−10} to L^{−8}. The data are consistent with it: around the last exceptions,
+267,672 and 267,680, candidates with very few witnesses (W ≤ 4) are spread over 267,602–267,792, a span of about
+190, where √267680 ≈ 517. (Those values come from `witness_numerics.md`; the data say nothing about S at a single scale.)
+
+### 8.4 Why every absolute-value method fails, and where the parity barrier sits [analysis; the ideal case is heuristic]
+
+Write S(n) − μ(n) = ∫_{|t|≤K} h(t) n^{it} dt with K ≍ √X, where h(t) is essentially (P·Q − main)(it)/K and P, Q are
+the prime Dirichlet polynomials in p and q. Then sup_n |S − μ| ≤ ‖h‖₁, and any bound obtained from |h| alone
+(Young, Hölder, large values) is controlled by ‖h‖₁ and ‖h‖₂.
+- **Ideal case (heuristic).** Even if every |P(it)| and |Q(it)| took its typical size √(length/L) (a square-root
+  bound, stronger than RH gives), ‖h‖₁ ≍ √X/L ≍ μ·L. The triangle inequality therefore allows |S − μ| as large as
+  μL > μ, so it cannot exclude S(n) = 0. Young's inequality gives at best M₄ ≲ X‖h‖₂²‖h‖₁² ≍ X^{5/2}L^{−4},
+  and the target in I′(c) is L^{−8}. **So a method that uses only |h| should not be expected to prove 385(i).** It
+  needs cancellation in t at each individual n. That is the Mellin form of the parity problem in Tao's analysis.
+- **Under RH** the gap is worse: sup|Q − main| ≪ √(X/P)·L² gives ‖h‖₁ ≪ √X·L^{3/2}, which is L^{3.5} short.
+- **Parity-free witnesses do exist, but they are too sparse to detect.** If r = n mod p ≤ √k, the witness condition
+  needs only k to be r-rough, not prime. Then k may have one or two prime factors, so its Ω takes both parities
+  and the parity objection does not apply. The expected number of such witnesses is ≍ X^{1/4}/L. A lower bound
+  for them needs to detect {n/p} < X^{−1/4} for primes p ∼ √X, that is, Σ_{h≤X^{1/4}}|Σ_{p∼P} e(hn/p)| ≪ X^{1/2−ε}.
+  That is square-root cancellation in a prime sum with phase N/p. RH does not give it: by Mellin and stationary
+  phase, RH bounds each sum only by ≪ P·h^{1/2}L², which is worse than the trivial bound. This is the one route we
+  found that is not blocked by parity in principle. Its input is a power-saving estimate for Σ_p e(N/p) in the
+  √N range.
+
+**Status.** 385(i) is unproved. The remaining inputs, each sufficient on its own:
+(1) M₄ ≤ X^{5/2}L^{−8−δ}, which needs t-cancellation, i.e. averaged 4-point correlations of semiprimes;
+(2) square-root cancellation on average in Σ_{p∼√N} e(hN/p) for h ≤ N^{1/4}, which is parity-free.
