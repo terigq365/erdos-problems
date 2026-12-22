@@ -618,4 +618,82 @@ lemma card_filter_mod_le (T x : ℕ) (hT : 0 < T) (B : ℕ → Prop) [DecidableP
   rw [mem_range] at hn ⊢
   rw [e]; omega
 
+/-- `e^{−2t} ≤ 1 − t` for `0 ≤ t ≤ 1/2`. -/
+lemma exp_neg_two_mul_le_one_sub {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1 / 2) : Real.exp (-2 * t) ≤ 1 - t := by
+  have hpos : 0 < 1 - t := by linarith
+  have h := Real.add_one_le_exp (t / (1 - t))
+  have e1 : t / (1 - t) + 1 = 1 / (1 - t) := by field_simp; ring
+  have h2 : t / (1 - t) ≤ 2 * t := by
+    rw [div_le_iff₀ hpos]; nlinarith
+  have h3 : 1 / (1 - t) ≤ Real.exp (2 * t) := by
+    rw [← e1]; exact h.trans (Real.exp_le_exp.mpr h2)
+  have h4 : 1 ≤ (1 - t) * Real.exp (2 * t) := by
+    rw [div_le_iff₀ hpos] at h3; linarith
+  have h5 : Real.exp (-2 * t) * Real.exp (2 * t) = 1 := by
+    rw [← Real.exp_add]; simp
+  nlinarith [Real.exp_pos (-2 * t), Real.exp_pos (2 * t)]
+
+/-- **L9a (product lower bound).** `∏_{2^a < q ≤ 2^b} (1 − 1/q) ≥ exp(−8 · ∑_{a ≤ j < b} 1/j)`. -/
+lemma prod_one_sub_inv_ge {a : ℕ} (ha : 1 ≤ a) (b : ℕ) :
+    Real.exp (-8 * ∑ j ∈ Ico a b, (1 : ℝ) / j) ≤ ∏ q ∈ primesBetween a b, (1 - (1 : ℝ) / q) := by
+  have hprime : ∀ q ∈ primesBetween a b, q.Prime := fun q hq =>
+    (Nat.mem_primesLE.1 (mem_filter.1 hq).1).2
+  have hsum := sum_inv_primesBetween_le ha b
+  have hsum' : ∑ j ∈ Ico a b, (4 : ℝ) / j = 4 * ∑ j ∈ Ico a b, (1 : ℝ) / j := by
+    rw [mul_sum]; apply sum_congr rfl; intro j _; ring
+  calc Real.exp (-8 * ∑ j ∈ Ico a b, (1 : ℝ) / j)
+      ≤ Real.exp (∑ q ∈ primesBetween a b, (-2 * ((1 : ℝ) / q))) := by
+        apply Real.exp_le_exp.mpr
+        rw [← mul_sum]
+        linarith
+    _ = ∏ q ∈ primesBetween a b, Real.exp (-2 * ((1 : ℝ) / q)) := Real.exp_sum _ _
+    _ ≤ ∏ q ∈ primesBetween a b, (1 - (1 : ℝ) / q) := by
+        apply Finset.prod_le_prod (fun q _ => (Real.exp_pos _).le)
+        intro q hq
+        have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast (hprime q hq).two_le
+        apply exp_neg_two_mul_le_one_sub (by positivity)
+        rw [div_le_div_iff₀ (by linarith) (by norm_num)]; linarith
+
+/-- Crude harmonic bound: `∑_{a ≤ j < b} 1/j ≤ b / a` for `a ≥ 1`. -/
+lemma sum_Ico_inv_le {a : ℕ} (ha : 1 ≤ a) (b : ℕ) : ∑ j ∈ Ico a b, (1 : ℝ) / j ≤ (b : ℝ) / a := by
+  have haR : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  calc ∑ j ∈ Ico a b, (1 : ℝ) / j ≤ ∑ j ∈ Ico a b, (1 : ℝ) / a := by
+        apply sum_le_sum; intro j hj
+        have : (a : ℝ) ≤ j := by exact_mod_cast (mem_Ico.1 hj).1
+        exact one_div_le_one_div_of_le (by linarith) this
+    _ = ((b - a : ℕ) : ℝ) / a := by rw [sum_const, Nat.card_Ico, nsmul_eq_mul]; ring
+    _ ≤ (b : ℝ) / a := by
+        apply div_le_div_of_nonneg_right _ (by linarith)
+        exact_mod_cast Nat.sub_le b a
+
+/-- **L9b (local step).** If `n − d ≥ 2` has no prime factor `≤ B`, is not prime, and `d + K ≤ B + 1`,
+then `n + K ≤ F n`. -/
+lemma witness_of_rough {n d K B : ℕ} (hd1 : 1 ≤ d) (hdn : d + 2 ≤ n) (hK : d + K ≤ B + 1)
+    (hrough : ∀ q, q.Prime → q ≤ B → ¬ q ∣ n - d) (hnp : ¬ (n - d).Prime) : n + K ≤ F n := by
+  have hm1 : 1 < n - d := by omega
+  have hc : (n - d).Composite := ⟨hm1, hnp⟩
+  have hmf : B < (n - d).minFac := by
+    by_contra h
+    push Not at h
+    exact hrough _ (Nat.minFac_prime (by omega)) h (Nat.minFac_dvd _)
+  have e : n - (n - d) = d := by omega
+  have h1 : n - (n - d) + K ≤ B + 1 := by rw [e]; exact hK
+  exact le_F_of_witness (m := n - d) (by omega) hc (h1.trans (Nat.succ_le_of_lt hmf))
+
+/-- **L9c (roughness from the two conditions).** If `(n − d) % (2^a)# = 1` and `n % q ≠ d % q` for every
+prime `q ∈ (2^a, 2^b]`, then `n − d` has no prime factor `≤ 2^b`. -/
+lemma rough_of_conditions {n d a b : ℕ} (hdn : d ≤ n) (hQ : (n - d) % primorial (2 ^ a) = 1)
+    (hS : ∀ q ∈ primesBetween a b, n % q ≠ d % q) :
+    ∀ q, q.Prime → q ≤ 2 ^ b → ¬ q ∣ n - d := by
+  intro q hq hqb hdvd
+  by_cases h : q ≤ 2 ^ a
+  · have hqQ : q ∣ primorial (2 ^ a) := (hq.dvd_primorial_iff).2 h
+    have : q ∣ (n - d) % primorial (2 ^ a) := (Nat.dvd_mod_iff hqQ).2 hdvd
+    rw [hQ] at this
+    exact hq.one_lt.ne' (Nat.dvd_one.1 this)
+  · have hmem : q ∈ primesBetween a b := by
+      simp only [primesBetween, mem_filter, Nat.mem_primesLE]
+      exact ⟨⟨hqb, hq⟩, by omega⟩
+    exact hS q hmem ((Nat.modEq_iff_dvd' hdn).2 hdvd).symm
+
 end Erdos385.TheoremB

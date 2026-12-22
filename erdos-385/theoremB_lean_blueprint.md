@@ -34,9 +34,11 @@ Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 Effort estimate: roughly 1,500–3,000 Lean lines, i.e. multiple sessions. L3 and L5 are the heaviest.
 Not an Erdős-problem solution: it is a machine-checked partial result toward 385(ii).
 
+## Done since
+- L9a `prod_one_sub_inv_ge` (product lower bound) and `sum_Ico_inv_le` (crude harmonic bound, enough here).
+- L9b `witness_of_rough`, L9c `rough_of_conditions` (local step).
+
 ## Remaining (updated)
-1. Product lower bound ∏_{2^a<q≤2^b}(1−1/q) ≥ exp(−8 Σ_{a≤j<b} 1/j) (via 1−t ≥ e^{−2t}, L2c, harmonic bound).
-2. Local step: for n ≥ d, if n−d is coprime to all primes ≤ 2^b and not prime, then F n ≥ n + K (witness lemma).
 3. Parameters by one integer a: z = 2^a, b = 3·2^a, y = 2^{b−1}, Q = primorial(2^a) ≤ 4^{2^a}, D_r = {r' + Q(j+1) : j < 2^{2^a−2}}.
    Show 1/μ(a) + ρ(a) − 1 → 0.
 4. Assembly: bad set ⊆ periodic set (L8a + L7b) ∪ prime shifts (L8) ∪ finite set; then the density limit.
