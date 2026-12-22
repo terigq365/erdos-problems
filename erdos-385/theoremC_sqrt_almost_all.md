@@ -1,5 +1,8 @@
 # Erdős 385, Theorem C: F(n) = n + (1 − o(1))·√n for almost all n
 
+> **Prior work:** Theorem C (§1–5) was already known: Tong, preprint hexagon:2611.01517 (Nov 2026), and Aafimalek (Lean, density form). We claim no priority for it. Theorems C⁺, G, H and I (§6–8) have no prior source we could find.
+
+
 **Status: paper proof, unrefereed, not Lean-checked.** The analytic inputs are standard results, cited below.
 The new part is putting them together, and the sharp constant.
 Authors: Vemir Michael Ambartsoumean (@terigq365), with Claude.

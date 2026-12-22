@@ -1,5 +1,8 @@
 # Erdős 385 / 430: exceptions are o(π(x)). Draft, NOT yet checked line by line
 
+> **Prior work:** Theorem A here is superseded by Gafni–Tao, arXiv:2508.06463 (2025), and Theorem B was already proved in Lean by Aafimalek (github.com/Aafimalek/erdos-385-almost-all, Nov 2026). Our proofs were found independently; we claim no priority.
+
+
 F(n) = max{ m + p(m) : m < n composite }, with p(m) the least prime factor of m. Erdős 385(i) asks: is F(n) > n for all large n?
 Erdős 430 is equivalent (Adenwalla). Tao (19 Aug 2024 blog) argues the full problem needs a parity-problem breakthrough.
 

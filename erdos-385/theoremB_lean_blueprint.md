@@ -1,4 +1,7 @@
 # Lean blueprint: Theorem B (Erdős 385, almost-all form of part (ii))
+
+> **Prior work:** Theorem B was already proved in Lean by Aafimalek (github.com/Aafimalek/erdos-385-almost-all, Nov 2026). This blueprint is an independent proof; we claim no priority.
+
 File: erdos-385/TheoremB_progress.lean (one file, no sorry, compiles against Mathlib + formal-conjectures).
 Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 
