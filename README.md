@@ -85,3 +85,7 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 
 ## Layout
 One folder per problem (`erdos-<number>/`). Computation scripts are in `scripts/`.
+
+## Licence
+Code (Lean files, scripts): MIT. Mathematical write-ups and other text: CC BY 4.0. Anyone may reuse and build on this
+work with credit to Vemir Michael Ambartsoumean (@terigq365). See `LICENSE`. This covers all present and future contents.
