@@ -696,4 +696,237 @@ lemma rough_of_conditions {n d a b : ℕ} (hdn : d ≤ n) (hQ : (n - d) % primor
       exact ⟨⟨hqb, hq⟩, by omega⟩
     exact hS q hmem ((Nat.modEq_iff_dvd' hdn).2 hdvd).symm
 
+/-! ## Parameters, all driven by one integer `a ≥ 1`. -/
+
+/-- Small-prime modulus `Q = (2^a)#`. -/
+def Qa (a : ℕ) : ℕ := primorial (2 ^ a)
+/-- Large primes run over `(2^a, 2^{3·2^a}]`. -/
+def bb (a : ℕ) : ℕ := 3 * 2 ^ a
+/-- Number of shifts per residue class. -/
+def La (a : ℕ) : ℕ := 2 ^ (2 ^ a - 2)
+/-- Shift range bound `y = 2^{b−1}`. -/
+def yy (a : ℕ) : ℕ := 2 ^ (bb a - 1)
+/-- The shifts for `n ≡ r (mod Q)`: `d = ((r + Q − 1) % Q) + Q·(j+1)`, `j < L`. Each satisfies `n − d ≡ 1 (mod Q)`. -/
+def Dset (a r : ℕ) : Finset ℕ :=
+  (range (La a)).image (fun j => (r + Qa a - 1) % Qa a + Qa a * (j + 1))
+
+lemma Qa_pos (a : ℕ) : 0 < Qa a := primorial_pos _
+
+lemma two_le_Qa {a : ℕ} (ha : 1 ≤ a) : 2 ≤ Qa a := by
+  have h2 : 2 ≤ 2 ^ a := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
+  have : 2 ∣ Qa a := (Nat.prime_two.dvd_primorial_iff).2 h2
+  exact Nat.le_of_dvd (Qa_pos a) this
+
+lemma card_Dset (a r : ℕ) : (Dset a r).card = La a := by
+  rw [Dset, card_image_of_injective _ (fun i j h => by
+    have hQ := Qa_pos a
+    have : Qa a * (i + 1) = Qa a * (j + 1) := by omega
+    have := Nat.eq_of_mul_eq_mul_left hQ this
+    omega), card_range]
+
+lemma Q_mul_L_succ_le {a : ℕ} (ha : 1 ≤ a) : Qa a * (La a + 1) ≤ yy a := by
+  have h2 : 2 ≤ 2 ^ a := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
+  have hQ : Qa a ≤ 2 ^ (2 * 2 ^ a) := by
+    calc Qa a ≤ 4 ^ (2 ^ a) := primorial_le_four_pow _
+      _ = 2 ^ (2 * 2 ^ a) := by rw [pow_mul]; norm_num
+  have hL : La a + 1 ≤ 2 ^ (2 ^ a - 1) := by
+    have : La a + 1 ≤ 2 * La a := by
+      have : 1 ≤ La a := Nat.one_le_two_pow
+      omega
+    calc La a + 1 ≤ 2 * La a := this
+      _ = 2 ^ (2 ^ a - 1) := by
+          rw [La, ← pow_succ']; congr 1; omega
+  calc Qa a * (La a + 1) ≤ 2 ^ (2 * 2 ^ a) * 2 ^ (2 ^ a - 1) := Nat.mul_le_mul hQ hL
+    _ = yy a := by rw [← pow_add, yy, bb]; congr 1; omega
+
+lemma mem_Dset {a r d : ℕ} (ha : 1 ≤ a) (hd : d ∈ Dset a r) :
+    1 ≤ d ∧ d ≤ yy a ∧ d % Qa a = (r + Qa a - 1) % Qa a := by
+  simp only [Dset, mem_image, mem_range] at hd
+  obtain ⟨j, hj, rfl⟩ := hd
+  have hQ := Qa_pos a
+  have hc : (r + Qa a - 1) % Qa a < Qa a := Nat.mod_lt _ hQ
+  refine ⟨?_, ?_, ?_⟩
+  · have : Qa a * (j + 1) ≥ 1 := Nat.one_le_iff_ne_zero.mpr (by positivity)
+    omega
+  · have h1 := Q_mul_L_succ_le ha
+    have h2 : Qa a * (j + 1) ≤ Qa a * La a := Nat.mul_le_mul_left _ (by omega)
+    have h3 : Qa a * (La a + 1) = Qa a * La a + Qa a := by ring
+    omega
+  · rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hc]
+
+/-- For `n % Q = r` and `d ∈ Dset a r` with `d ≤ n`: `(n − d) % Q = 1`. -/
+lemma sub_mod_Q_eq_one {a n d : ℕ} (ha : 1 ≤ a) (hd : d ∈ Dset a (n % Qa a)) (hdn : d ≤ n) :
+    (n - d) % Qa a = 1 := by
+  have hQ2 := two_le_Qa ha
+  have hdm := (mem_Dset ha hd).2.2
+  -- d + 1 ≡ n (mod Q)
+  have h1 : d + 1 ≡ n [MOD Qa a] := by
+    have hA : d ≡ n % Qa a + Qa a - 1 [MOD Qa a] := hdm
+    have hB : d + 1 ≡ n % Qa a + Qa a - 1 + 1 [MOD Qa a] := hA.add_right 1
+    have hC : n % Qa a + Qa a - 1 + 1 = n % Qa a + Qa a := by omega
+    rw [hC] at hB
+    have hD : n % Qa a + Qa a ≡ n % Qa a [MOD Qa a] := by
+      show (n % Qa a + Qa a) % Qa a = (n % Qa a) % Qa a
+      rw [Nat.add_mod_right]
+    exact hB.trans (hD.trans (Nat.mod_modEq n _))
+  have h2 : (n - d) + d ≡ 1 + d [MOD Qa a] := by
+    rw [Nat.sub_add_cancel hdn, add_comm 1 d]; exact h1.symm
+  have h3 : n - d ≡ 1 [MOD Qa a] := Nat.ModEq.add_right_cancel' d h2
+  rw [h3, Nat.mod_eq_of_lt (by omega)]
+
+/-- Large primes for parameter `a`. -/
+def Sa (a : ℕ) : Finset ℕ := primesBetween a (bb a)
+
+lemma Sa_prime {a q : ℕ} (hq : q ∈ Sa a) : q.Prime := (Nat.mem_primesLE.1 (mem_filter.1 hq).1).2
+lemma Sa_gt {a q : ℕ} (hq : q ∈ Sa a) : 2 ^ a < q := (mem_filter.1 hq).2
+
+/-- The ratio `ρ(a) = (z/(z−1))^k` with `z = 2^a`, `k = (b−1)/a`. -/
+noncomputable def rho (a : ℕ) : ℝ := (((2 ^ a : ℕ) : ℝ) / ((2 ^ a : ℕ) - 1)) ^ ((bb a - 1) / a)
+
+lemma one_le_rho {a : ℕ} (ha : 1 ≤ a) : 1 ≤ rho a := by
+  have h2 : (2 : ℝ) ≤ ((2 ^ a : ℕ) : ℝ) := by
+    have : 2 ≤ 2 ^ a := by
+      calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
+    exact_mod_cast this
+  apply one_le_pow₀
+  rw [le_div_iff₀ (by linarith)]; linarith
+
+/-- **L10 (per-class bound).** For every residue class `c`, the number of `s < P_S` with no surviving shift is
+at most `P_S · (P_S/(L·M) + ρ − 1)`. -/
+lemma class_bound {a : ℕ} (ha : 1 ≤ a) (c : ℕ) :
+    (((range (∏ q ∈ Sa a, q)).filter (fun s => Y (Sa a) (Dset a c) s = 0)).card : ℝ)
+      ≤ (∏ q ∈ Sa a, (q : ℝ)) * ((∏ q ∈ Sa a, (q : ℝ)) / ((La a : ℝ) * ∏ q ∈ Sa a, ((q : ℝ) - 1))
+          + rho a - 1) := by
+  have hS : ∀ q ∈ Sa a, q.Prime := fun q hq => Sa_prime hq
+  have hD : (Dset a c).Nonempty := by
+    rw [← card_pos, card_Dset]; exact Nat.one_le_two_pow
+  have h2a : 2 ≤ 2 ^ a := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
+  have hzS : ∀ q ∈ Sa a, 2 ^ a ≤ q := fun q hq => (Sa_gt hq).le
+  -- the exponent bound: d' − d < (2^a)^(k+1)
+  have hpow : yy a ≤ (2 ^ a) ^ ((bb a - 1) / a + 1) := by
+    rw [yy, ← pow_mul]
+    apply Nat.pow_le_pow_right (by norm_num)
+    have := Nat.lt_mul_div_succ (bb a - 1) (show 0 < a by omega)
+    omega
+  have hk : ∀ d ∈ Dset a c, ∀ d' ∈ Dset a c, d ≠ d' →
+      ((Sa a).filter fun q => d % q = d' % q).card ≤ (bb a - 1) / a := by
+    intro d hd d' hd' hne
+    have hd1 := mem_Dset ha hd
+    have hd1' := mem_Dset ha hd'
+    rcases Nat.lt_or_gt_of_ne hne with h | h
+    · exact card_common_le (Sa a) hS (k := (bb a - 1) / a) hzS h (by omega)
+    · have := card_common_le (Sa a) hS (k := (bb a - 1) / a) hzS h (by omega)
+      have e : ((Sa a).filter fun q => d % q = d' % q) = ((Sa a).filter fun q => d' % q = d % q) :=
+        filter_congr fun q _ => eq_comm
+      rw [e]; exact this
+  have hoff : ∀ d ∈ Dset a c, ∀ d' ∈ Dset a c, d ≠ d' →
+      (∏ q ∈ Sa a, (((range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q)).card : ℝ)) * ∏ q ∈ Sa a, (q : ℝ)
+        ≤ (∏ q ∈ Sa a, ((q : ℝ) - 1)) ^ 2 * rho a := by
+    intro d hd d' hd' hne
+    have := offdiag_bound (Sa a) hS h2a hzS d d' _ (hk d hd d' hd' hne)
+    simpa [rho] using this
+  have key := card_Y_zero_le (Sa a) (Dset a c) hS hD (one_le_rho ha) hoff
+  rw [card_Dset] at key
+  exact key
+
+/-- `P_S = ∏_{q ∈ S} q` and the full period `T = Q · P_S`. -/
+def PS (a : ℕ) : ℕ := ∏ q ∈ Sa a, q
+def Tper (a : ℕ) : ℕ := Qa a * PS a
+
+lemma PS_pos (a : ℕ) : 0 < PS a := prod_pos fun q hq => (Sa_prime hq).pos
+
+lemma coprime_Q_PS (a : ℕ) : (Qa a).Coprime (PS a) := by
+  apply Nat.Coprime.prod_right
+  intro q hq
+  apply Nat.Coprime.symm
+  rw [(Sa_prime hq).coprime_iff_not_dvd, Qa, (Sa_prime hq).dvd_primorial_iff]
+  have := Sa_gt hq; omega
+
+lemma Y_mod (S D : Finset ℕ) (n : ℕ) {m : ℕ} (hm : ∀ q ∈ S, q ∣ m) : Y S D (n % m) = Y S D n := by
+  unfold Y; congr 1
+  apply filter_congr; intro _ _
+  apply forall₂_congr; intro q hq
+  rw [Nat.mod_mod_of_dvd n (hm q hq)]
+
+/-- Bad residues mod `T`: no surviving shift. -/
+def BadRes (a r : ℕ) : Prop := Y (Sa a) (Dset a (r % Qa a)) (r % PS a) = 0
+
+instance (a : ℕ) : DecidablePred (BadRes a) := fun r => by unfold BadRes; infer_instance
+
+/-- `β(a) = P_S/(L·M) + ρ − 1`. -/
+noncomputable def beta (a : ℕ) : ℝ :=
+  (∏ q ∈ Sa a, (q : ℝ)) / ((La a : ℝ) * ∏ q ∈ Sa a, ((q : ℝ) - 1)) + rho a - 1
+
+/-- **L11 (bad residues).** `#{r < T : BadRes a r} ≤ T · β(a)`. -/
+lemma card_badRes_le {a : ℕ} (ha : 1 ≤ a) :
+    (((range (Tper a)).filter (BadRes a)).card : ℝ) ≤ (Tper a : ℝ) * beta a := by
+  have hcount := crt_card_rel (Qa_pos a).ne' (PS_pos a).ne' (coprime_Q_PS a)
+    (fun c s => Y (Sa a) (Dset a c) s = 0)
+  have hfilt : (range (Tper a)).filter (BadRes a)
+      = (range (Qa a * PS a)).filter (fun n => Y (Sa a) (Dset a (n % Qa a)) (n % PS a) = 0) := rfl
+  rw [hfilt, hcount]
+  push_cast
+  calc ∑ c ∈ range (Qa a), (((range (PS a)).filter (fun s => Y (Sa a) (Dset a c) s = 0)).card : ℝ)
+      ≤ ∑ c ∈ range (Qa a), (PS a : ℝ) * beta a := by
+        apply sum_le_sum; intro c _
+        have := class_bound ha c
+        rw [PS, Nat.cast_prod]; unfold beta; exact this
+    _ = (Tper a : ℝ) * beta a := by
+        rw [sum_const, card_range, nsmul_eq_mul, Tper]; push_cast; ring
+
+/-- **L12 (main inclusion).** For `K ≤ yy a`, every `n < x` with `F n < n + K` is a bad residue mod `T`,
+or `n − d` is prime for some `1 ≤ d ≤ y`, or `n < y + 2`. -/
+lemma bad_subset {a K : ℕ} (ha : 1 ≤ a) (hK : K ≤ yy a) (x : ℕ) :
+    (range x).filter (fun n => F n < n + K)
+      ⊆ ((range x).filter (fun n => BadRes a (n % Tper a))
+        ∪ (range x).filter (fun n => ∃ d ∈ Icc 1 (yy a), d < n ∧ (n - d).Prime))
+        ∪ range (yy a + 2) := by
+  intro n hn
+  rw [mem_filter] at hn
+  rw [mem_union, mem_union, mem_filter, mem_filter, mem_range]
+  by_cases hsmall : n < yy a + 2
+  · right; exact mem_range.2 hsmall
+  left
+  have hnx : n < x := mem_range.1 hn.1
+  have hdvdT : ∀ q ∈ Sa a, q ∣ Tper a := fun q hq =>
+    Dvd.dvd.mul_left (dvd_prod_of_mem _ hq) _
+  have hPST : PS a ∣ Tper a := Dvd.intro_left _ rfl
+  have hQT : Qa a ∣ Tper a := Dvd.intro _ rfl
+  by_cases hbad : Y (Sa a) (Dset a (n % Qa a)) n = 0
+  · left
+    refine ⟨hnx, ?_⟩
+    unfold BadRes
+    rw [Nat.mod_mod_of_dvd n hQT, Nat.mod_mod_of_dvd n hPST]
+    rw [Y_mod (m := PS a) (Sa a) _ n (by intro q hq; unfold PS; exact dvd_prod_of_mem _ hq)]
+    exact hbad
+  · right
+    refine ⟨hnx, ?_⟩
+    have hpos : 0 < Y (Sa a) (Dset a (n % Qa a)) n := Nat.pos_of_ne_zero hbad
+    unfold Y at hpos
+    obtain ⟨d, hd⟩ := card_pos.1 hpos
+    rw [mem_filter] at hd
+    obtain ⟨hdD, hdS⟩ := hd
+    have hprops := mem_Dset ha hdD
+    have hdy : d ≤ yy a := hprops.2.1
+    have hdn : d + 2 ≤ n := by omega
+    refine ⟨d, mem_Icc.2 ⟨hprops.1, hdy⟩, by omega, ?_⟩
+    by_contra hnp
+    have hmod := sub_mod_Q_eq_one ha hdD (by omega)
+    have hrough := rough_of_conditions (b := bb a) (by omega) hmod hdS
+    have hKB : d + K ≤ 2 ^ bb a + 1 := by
+      have hb1 : 1 ≤ bb a := by unfold bb; have := Nat.one_le_two_pow (n := a); omega
+      have : 2 * yy a = 2 ^ bb a := by
+        rw [yy, ← pow_succ']; congr 1; omega
+      omega
+    have := witness_of_rough hprops.1 hdn hKB hrough hnp
+    have := hn.2
+    omega
+
 end Erdos385.TheoremB
