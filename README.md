@@ -20,7 +20,8 @@ Novelty: **[no prior source found]** means we searched and found none. It is not
 > - **Theorem B is prior work.** Aafimalek, github.com/Aafimalek/erdos-385-almost-all (26 Nov 2026), proves it in Lean,
 >   for thresholds T(X) = o(log X) too.
 > - **Theorem C is prior work.** M. Tong, *Erdős problems #385 and #463 for almost all integers*, preprint (Nov 2026),
->   hexagon:2611.01517, Thm 1.1, gets margin 1 − (log n)^{−κ} with X(log X)^{−A} exceptions. The Aafimalek note,
+>   hexagon:2611.01517, Thm 1.1. As described in the Aafimalek note (we could not open the preprint), it proves an overlapping
+>   square-root estimate with margin 1 − (log n)^{−κ} and O(X(log X)^{−A}) exceptions. The Aafimalek note,
 >   Theorem 5, has a Lean proof of the density-zero form.
 > Our proofs of A, B and C were found independently, but they are **not new**.
 > For C⁺, D, F, F′, G and H we found no prior source. We checked the Aafimalek note, its references and Gafni–Tao.
