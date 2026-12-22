@@ -1,4 +1,5 @@
 import FormalConjecturesForMathlib
+import FormalConjectures.ErdosProblems.«385»
 import Mathlib
 
 /-!
@@ -1163,5 +1164,12 @@ theorem density_zero (K : ℕ) :
     nlinarith
 
 #print axioms density_zero
+
+example : Erdos385.TheoremB.F = _root_.Erdos385.F := rfl
+
+theorem density_zero_official (K : ℕ) :
+    Tendsto (fun x : ℕ => ((((range x).filter (fun n => _root_.Erdos385.F n < n + K)).card : ℝ) / x)) atTop (𝓝 0) :=
+  density_zero K
+#print axioms density_zero_official
 
 end Erdos385.TheoremB

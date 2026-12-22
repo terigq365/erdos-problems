@@ -21,7 +21,9 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 - **Theorem B is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremB.density_zero (K)` says that for every K,
   {n : F n < n + K} has natural density 0. No `sorry`; it depends only on the standard axioms
   (propext, Classical.choice, Quot.sound). It is about 1,200 lines, built on Mathlib's Chebyshev bound θ(x) ≤ x·log 4.
-  File: `erdos-385/TheoremB.lean`. Its `F` is the same definition as `Erdos385.F` in google-deepmind/formal-conjectures.
+  File: `erdos-385/TheoremB.lean`. `density_zero_official` states it for `Erdos385.F` from google-deepmind/formal-conjectures
+  (Lean checks `F = Erdos385.F` by `rfl`). To check it, put the file in a formal-conjectures checkout and run `lake env lean`.
+  Note: this is a density-one result. Erdős 385(i) and 385(ii) for all large n remain open.
 - Context: Tao (2024 blog comment) expects far stronger almost-all results (F(n) − n ≈ n^{1/2}) to be within reach
   with Huxley/Guth–Maynard methods. He gave a sketch only. Theorems A and B are modest by comparison.
 
