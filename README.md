@@ -36,8 +36,9 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   With Theorem D, the deficit is ≍ n^{1/4} log n on a positive proportion, the scale of Conjecture E.
 - **Theorem C⁺** [paper proof, unrefereed]: quantitative Theorem C. For almost all n, F(n) ≥ n + √n − √n·exp(−c(log n)^{1/3−o(1)}).
   It also explains why power savings need a new decomposition. See §6 of `erdos-385/theoremC_sqrt_almost_all.md`.
-- **Theorem G** [paper proof, unrefereed; **conditional**]: with a zero-free strip β ≤ 1 − θ, d(n) ≤ n^{1/2−δ/2}
-  for almost all n, for every δ < 2θ/3. Under RH: d(n) ≤ n^{1/3+ε} for almost all n. See §7 of the Theorem C file,
+- **Theorem G** [paper proof, unrefereed; uses RH]: d(n) ≤ n^{1/3+ε} for almost all n. More generally, a zero-free strip
+  β ≤ 1 − θ gives d(n) ≤ n^{1/2−δ/2} for every δ < 2θ/3. RH was announced as proved in Nov 2026 (Alpöge with Claude;
+  Lean-verified, not yet human-refereed). Taking that as input, n^{1/4−ε} ≤ d(n) ≤ n^{1/3+ε} for almost all n. See §7 of the Theorem C file,
   which also explains what blocks an unconditional version: possible clusters of zeros near the 1-line.
 - **Theorem D, elementary form, is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremD.density_zero_deficit`.
   For any g(n) → 0, the set {n : F n > n + √n − g(n)·n^{1/4}} has natural density 0, for the official `Erdos385.F`.

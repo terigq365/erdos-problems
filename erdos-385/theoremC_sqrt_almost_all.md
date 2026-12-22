@@ -182,6 +182,18 @@ The windows tile [X, 2X] with about 1/η pieces, so the exceptions total ≪ X/L
 
 ## 7. Theorem G (conditional power saving) [paper proof, unrefereed; conditional]
 
+**Status update (2026-12-22).** RH has been announced as proved: Levent Alpöge, with Claude, 20 Nov 2026.
+The proof is a Lean formalization accepted by two independent kernels, and its statements match the canonical Mathlib
+challenge statement (Lean FRO / Mathlib Initiative, 21 Nov 2026). A condensed edition exists (lsernau/grh-lean, 25 Nov 2026).
+It has **not** yet been refereed by human mathematicians. Taking that proof as input, Theorem G with θ = 1/2 is
+**unconditional**: d(n) ≤ n^{1/3+ε} for almost all n. Our own argument (below) is a paper proof, unrefereed.
+Sources: https://github.com/nasqret/riemann-rev (status dashboard), https://en.wikipedia.org/wiki/Alpöge%27s_proof_of_the_Riemann_hypothesis.
+
+**Where δ < 1/3 comes from.** The bound needs ∫_{T₀}^{X/h₁}|𝐏|²|e_Q|² ≪ η³L⁻⁴, with X/h₁ = y^{1+δ}. In zero language,
+this is a pair-correlation statement for primes near √n at frequencies up to y^{1+δ}, i.e. Montgomery's
+F(α) for α = 1 + δ. RH controls F only for α ≤ 1. Going past δ = 1/3 toward the conjectured δ = 1/2 (deficit n^{1/4+ε})
+seems to need pair-correlation information beyond RH, or a bilinear argument that exploits the averaging over p.
+
 **Theorem G.** Suppose ζ(s) has no zeros with real part > 1 − θ, for some θ ∈ (0, 1/2]. Then for every
 δ < 2θ/3, the deficit satisfies d(n) ≤ n^{1/2−δ/2} for all n ≤ x outside o(x) exceptions.
 Under RH (θ = 1/2): **d(n) ≤ n^{1/3+ε} for almost all n.** With Theorem D, under RH,
