@@ -317,4 +317,24 @@ lemma card_Y_zero_le (S D : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) (hD : D.None
   calc Z ≤ P * (P / (c * M) + ρ - 1) := this
     _ = _ := by rw [hP, hM, hc]
 
+/-- **L7c.** If `d < d'`, `d' − d < z^(k+1)` and every `q ∈ S` is a prime `≥ z`, then at most `k` primes
+of `S` satisfy `d ≡ d' (mod q)`: their product divides `d' − d`. -/
+lemma card_common_le (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) {z k d d' : ℕ}
+    (hzS : ∀ q ∈ S, z ≤ q) (hdd : d < d') (hΔ : d' - d < z ^ (k + 1)) :
+    (S.filter fun q => d % q = d' % q).card ≤ k := by
+  set T := S.filter fun q => d % q = d' % q with hT
+  have hdvd : ∏ q ∈ T, q ∣ d' - d :=
+    Finset.prod_primes_dvd _ (fun q hq => (hS q (mem_filter.1 hq).1).prime)
+      (fun q hq => (Nat.modEq_iff_dvd' hdd.le).1 (mem_filter.1 hq).2)
+  have hle : ∏ q ∈ T, q ≤ d' - d := Nat.le_of_dvd (by omega) hdvd
+  have hpow : z ^ T.card ≤ ∏ q ∈ T, q := Finset.pow_card_le_prod _ _ _ (fun q hq => hzS q (mem_filter.1 hq).1)
+  by_contra h
+  push_neg at h
+  have hz1 : 1 ≤ z := by
+    rcases Nat.eq_zero_or_pos z with h0 | h0
+    · subst h0; simp at hΔ
+    · exact h0
+  have : z ^ (k + 1) ≤ z ^ T.card := Nat.pow_le_pow_right hz1 h
+  omega
+
 end Erdos385.TheoremB
