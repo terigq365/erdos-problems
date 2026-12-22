@@ -16,11 +16,12 @@ Novelty: **[no prior source found]** means we searched and found none. It is not
 F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of m.
 - **Theorem A** [paper proof, unrefereed]: F(p+1) > p+1 for all but o(π(x)) primes p ≤ x.
   So the exceptional n, which all have the form prime + 1, are rare even among those. File: `erdos-385/erdos385_almost_all_primes.md`.
-- **Theorem B** [paper proof, unrefereed]: for every g(n) → ∞ with g = o(log n), F(n) − n ≥ g(n) on a set of density one.
+- **Theorem B** [Lean-checked; see below]: for every g(n) → ∞ with g = o(log n), F(n) − n ≥ g(n) on a set of density one.
   The proof is elementary (CRT, Chebyshev, a second moment).
-- **Lean formalization of Theorem B** (in progress) [Lean-checked pieces]: the witness lemma, π(n)/n → 0,
-  dyadic prime-sum bounds, CRT counting, exact first and second moments, Cauchy–Schwarz, and the key second-moment
-  inequality. File: `erdos-385/TheoremB_progress.lean`. Plan: `erdos-385/theoremB_lean_blueprint.md`.
+- **Theorem B is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremB.density_zero (K)` says that for every K,
+  {n : F n < n + K} has natural density 0. No `sorry`; it depends only on the standard axioms
+  (propext, Classical.choice, Quot.sound). It is about 1,200 lines, built on Mathlib's Chebyshev bound θ(x) ≤ x·log 4.
+  File: `erdos-385/TheoremB.lean`. Its `F` is the same definition as `Erdos385.F` in google-deepmind/formal-conjectures.
 - Context: Tao (2024 blog comment) expects far stronger almost-all results (F(n) − n ≈ n^{1/2}) to be within reach
   with Huxley/Guth–Maynard methods. He gave a sketch only. Theorems A and B are modest by comparison.
 

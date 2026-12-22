@@ -929,4 +929,239 @@ lemma bad_subset {a K : ℕ} (ha : 1 ≤ a) (hK : K ≤ yy a) (x : ℕ) :
     have := hn.2
     omega
 
+/-- Shifted primes: `#{n < x : ∃ d ∈ [1, y], d < n ∧ n − d prime} ≤ y · π(x)`. -/
+lemma card_shift_primes_le (y x : ℕ) :
+    ((range x).filter (fun n => ∃ d ∈ Icc 1 y, d < n ∧ (n - d).Prime)).card ≤ y * Nat.primeCounting x := by
+  have hsub : (range x).filter (fun n => ∃ d ∈ Icc 1 y, d < n ∧ (n - d).Prime)
+      ⊆ (Icc 1 y).biUnion (fun d => (range x).filter (fun n => d < n ∧ (n - d).Prime)) := by
+    intro n hn
+    rw [mem_filter] at hn
+    obtain ⟨d, hd, hdn, hp⟩ := hn.2
+    exact mem_biUnion.2 ⟨d, hd, mem_filter.2 ⟨hn.1, hdn, hp⟩⟩
+  have heach : ∀ d ∈ Icc 1 y, ((range x).filter (fun n => d < n ∧ (n - d).Prime)).card ≤ Nat.primeCounting x := by
+    intro d _
+    rw [← Nat.primesLE_card_eq_primeCounting]
+    apply card_le_card_of_injOn (fun n => n - d)
+    · intro n hn
+      simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hn
+      rw [mem_coe, Nat.mem_primesLE]
+      refine ⟨?_, hn.2.2⟩
+      show n - d ≤ x
+      omega
+    · intro n hn m hm h
+      simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hn hm
+      simp only at h
+      omega
+  calc _ ≤ ((Icc 1 y).biUnion (fun d => (range x).filter (fun n => d < n ∧ (n - d).Prime))).card :=
+        card_le_card hsub
+    _ ≤ ∑ d ∈ Icc 1 y, ((range x).filter (fun n => d < n ∧ (n - d).Prime)).card := card_biUnion_le
+    _ ≤ ∑ d ∈ Icc 1 y, Nat.primeCounting x := sum_le_sum heach
+    _ = y * Nat.primeCounting x := by rw [sum_const, Nat.card_Icc, smul_eq_mul]; congr 1
+
+lemma beta_nonneg {a : ℕ} (ha : 1 ≤ a) : 0 ≤ beta a := by
+  unfold beta
+  have h1 := one_le_rho ha
+  have h2 : 0 ≤ (∏ q ∈ Sa a, (q : ℝ)) / ((La a : ℝ) * ∏ q ∈ Sa a, ((q : ℝ) - 1)) := by
+    apply div_nonneg (prod_nonneg fun q _ => by positivity)
+    apply mul_nonneg (by positivity)
+    apply prod_nonneg; intro q hq
+    have : (2 : ℝ) ≤ q := by exact_mod_cast (Sa_prime hq).two_le
+    linarith
+  linarith
+
+/-- **L13 (counting bound).** For `1 ≤ a`, `K ≤ y(a)`:
+`#{n < x : F n < n + K} ≤ (x + T)·β(a) + y·π(x) + (y + 2)`. -/
+lemma count_bound {a K : ℕ} (ha : 1 ≤ a) (hK : K ≤ yy a) (x : ℕ) :
+    (((range x).filter (fun n => F n < n + K)).card : ℝ)
+      ≤ ((x : ℝ) + Tper a) * beta a + (yy a : ℝ) * Nat.primeCounting x + ((yy a : ℝ) + 2) := by
+  have hT : 0 < Tper a := Nat.mul_pos (Qa_pos a) (PS_pos a)
+  have h1 := card_le_card (bad_subset ha hK x)
+  have h2 := card_union_le (((range x).filter (fun n => BadRes a (n % Tper a))
+        ∪ (range x).filter (fun n => ∃ d ∈ Icc 1 (yy a), d < n ∧ (n - d).Prime))) (range (yy a + 2))
+  have h3 := card_union_le ((range x).filter (fun n => BadRes a (n % Tper a)))
+        ((range x).filter (fun n => ∃ d ∈ Icc 1 (yy a), d < n ∧ (n - d).Prime))
+  have hA := card_filter_mod_le (Tper a) x hT (BadRes a)
+  have hB := card_shift_primes_le (yy a) x
+  have hres := card_badRes_le ha
+  have hbeta := beta_nonneg ha
+  have hAR : (((range x).filter (fun n => BadRes a (n % Tper a))).card : ℝ) ≤ ((x : ℝ) + Tper a) * beta a := by
+    have hxT : ((x / Tper a + 1 : ℕ) : ℝ) * (Tper a : ℝ) ≤ (x : ℝ) + Tper a := by
+      have : (x / Tper a) * Tper a ≤ x := Nat.div_mul_le_self x _
+      have : ((x / Tper a + 1) * Tper a : ℕ) ≤ x + Tper a := by rw [Nat.add_mul, one_mul]; omega
+      exact_mod_cast this
+    calc (((range x).filter (fun n => BadRes a (n % Tper a))).card : ℝ)
+        ≤ ((x / Tper a + 1 : ℕ) : ℝ) * (((range (Tper a)).filter (BadRes a)).card : ℝ) := by exact_mod_cast hA
+      _ ≤ ((x / Tper a + 1 : ℕ) : ℝ) * ((Tper a : ℝ) * beta a) :=
+          mul_le_mul_of_nonneg_left hres (by positivity)
+      _ = (((x / Tper a + 1 : ℕ) : ℝ) * (Tper a : ℝ)) * beta a := by ring
+      _ ≤ ((x : ℝ) + Tper a) * beta a := mul_le_mul_of_nonneg_right hxT hbeta
+  have hBR : (((range x).filter (fun n => ∃ d ∈ Icc 1 (yy a), d < n ∧ (n - d).Prime)).card : ℝ)
+      ≤ (yy a : ℝ) * Nat.primeCounting x := by exact_mod_cast hB
+  have hCR : ((range (yy a + 2)).card : ℝ) = (yy a : ℝ) + 2 := by rw [card_range]; push_cast; ring
+  have htot : (((range x).filter (fun n => F n < n + K)).card : ℝ)
+      ≤ (((range x).filter (fun n => BadRes a (n % Tper a))).card : ℝ)
+        + (((range x).filter (fun n => ∃ d ∈ Icc 1 (yy a), d < n ∧ (n - d).Prime)).card : ℝ)
+        + ((range (yy a + 2)).card : ℝ) := by
+    have := h1.trans (h2.trans (Nat.add_le_add_right h3 _))
+    exact_mod_cast this
+  linarith
+
+lemma rho_le {a : ℕ} (ha : 1 ≤ a) : rho a ≤ Real.exp (6 / a) := by
+  set z : ℝ := ((2 ^ a : ℕ) : ℝ) with hz
+  have h2 : (2 : ℝ) ≤ z := by
+    have : 2 ≤ 2 ^ a := by
+      calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
+    rw [hz]; exact_mod_cast this
+  have haR : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  set k : ℕ := (bb a - 1) / a with hk
+  have hbase : z / (z - 1) ≤ Real.exp (1 / (z - 1)) := by
+    have hz1 : z - 1 ≠ 0 := by linarith
+    have e : z / (z - 1) = 1 / (z - 1) + 1 := by field_simp; ring
+    rw [e]; exact Real.add_one_le_exp _
+  have hk_le : (k : ℝ) ≤ 3 * z / a := by
+    have h1 : (k : ℝ) ≤ ((bb a - 1 : ℕ) : ℝ) / a := Nat.cast_div_le
+    have h2' : ((bb a - 1 : ℕ) : ℝ) ≤ 3 * z := by
+      have : bb a - 1 ≤ 3 * 2 ^ a := by unfold bb; omega
+      rw [hz]; exact_mod_cast this
+    calc (k : ℝ) ≤ ((bb a - 1 : ℕ) : ℝ) / a := h1
+      _ ≤ 3 * z / a := div_le_div_of_nonneg_right h2' (by linarith)
+  calc rho a = (z / (z - 1)) ^ k := rfl
+    _ ≤ (Real.exp (1 / (z - 1))) ^ k := pow_le_pow_left₀ (by apply div_nonneg <;> linarith) hbase k
+    _ = Real.exp (k * (1 / (z - 1))) := (Real.exp_nat_mul _ _).symm
+    _ ≤ Real.exp (6 / a) := by
+        apply Real.exp_le_exp.mpr
+        have hz1 : 0 < z - 1 := by linarith
+        rw [mul_one_div, div_le_div_iff₀ hz1 (by linarith)]
+        have : (k : ℝ) * a ≤ 3 * z := by
+          rw [le_div_iff₀ (by linarith)] at hk_le; linarith
+        nlinarith
+
+/-- **L14 (β bound).** `β(a) ≤ exp(8·b/a)/L + exp(6/a) − 1`. -/
+lemma beta_le {a : ℕ} (ha : 1 ≤ a) :
+    beta a ≤ Real.exp (8 * (bb a : ℝ) / a) / (La a : ℝ) + Real.exp (6 / a) - 1 := by
+  have haR : (1 : ℝ) ≤ a := by exact_mod_cast ha
+  set π0 : ℝ := ∏ q ∈ Sa a, (1 - (1 : ℝ) / q) with hπ0
+  have hprod : Real.exp (-(8 * (bb a : ℝ) / a)) ≤ π0 := by
+    have h1 := prod_one_sub_inv_ge ha (bb a)
+    have h2 := sum_Ico_inv_le ha (bb a)
+    calc Real.exp (-(8 * (bb a : ℝ) / a)) ≤ Real.exp (-8 * ∑ j ∈ Ico a (bb a), (1 : ℝ) / j) := by
+          apply Real.exp_le_exp.mpr
+          have : 8 * ∑ j ∈ Ico a (bb a), (1 : ℝ) / j ≤ 8 * ((bb a : ℝ) / a) := by linarith
+          rw [mul_div_assoc]; linarith
+      _ ≤ π0 := h1
+  have hπpos : 0 < π0 := lt_of_lt_of_le (Real.exp_pos _) hprod
+  have hM : ∏ q ∈ Sa a, ((q : ℝ) - 1) = (∏ q ∈ Sa a, (q : ℝ)) * π0 := by
+    rw [hπ0, ← prod_mul_distrib]
+    apply prod_congr rfl; intro q hq
+    have : (q : ℝ) ≠ 0 := by exact_mod_cast (Sa_prime hq).ne_zero
+    field_simp
+  have hPpos : 0 < ∏ q ∈ Sa a, (q : ℝ) := prod_pos fun q hq => by exact_mod_cast (Sa_prime hq).pos
+  have hL : (0 : ℝ) < La a := by exact_mod_cast (Nat.one_le_two_pow : 1 ≤ La a)
+  have hfirst : (∏ q ∈ Sa a, (q : ℝ)) / ((La a : ℝ) * ∏ q ∈ Sa a, ((q : ℝ) - 1))
+      ≤ Real.exp (8 * (bb a : ℝ) / a) / (La a : ℝ) := by
+    rw [hM]
+    have e : (∏ q ∈ Sa a, (q : ℝ)) / ((La a : ℝ) * ((∏ q ∈ Sa a, (q : ℝ)) * π0)) = 1 / ((La a : ℝ) * π0) := by
+      field_simp
+    rw [e, div_le_div_iff₀ (by positivity) hL]
+    have : 1 ≤ Real.exp (8 * (bb a : ℝ) / a) * π0 := by
+      have h := mul_le_mul_of_nonneg_left hprod (Real.exp_pos (8 * (bb a : ℝ) / a)).le
+      rwa [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h
+    nlinarith
+  unfold beta
+  linarith [rho_le ha]
+
+lemma exp_half_lt_two : Real.exp (1 / 2) < 2 := by
+  have h : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by
+    rw [← Real.exp_nat_mul]; norm_num
+  have h3 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+  nlinarith [Real.exp_pos (1 / 2)]
+
+/-- For `a ≥ 48`: `exp(8b/a)/L ≤ 4 r^a` with `r = e^{1/2}/2 < 1`. -/
+lemma first_term_le {a : ℕ} (ha : 48 ≤ a) :
+    Real.exp (8 * (bb a : ℝ) / a) / (La a : ℝ) ≤ 4 * (Real.exp (1 / 2) / 2) ^ a := by
+  have haR : (48 : ℝ) ≤ a := by exact_mod_cast ha
+  set N : ℕ := 2 ^ a with hN
+  have hN2 : 2 ≤ N := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hbb : (bb a : ℝ) = 3 * (N : ℝ) := by unfold bb; rw [hN]; push_cast; ring
+  have hexp : Real.exp (8 * (bb a : ℝ) / a) ≤ Real.exp (1 / 2) ^ N := by
+    rw [← Real.exp_nat_mul]
+    apply Real.exp_le_exp.mpr
+    rw [hbb, div_le_iff₀ (by linarith)]
+    have : (0 : ℝ) ≤ N := by positivity
+    nlinarith
+  have hL : (La a : ℝ) = (2 : ℝ) ^ N / 4 := by
+    have : (La a) * 4 = 2 ^ N := by
+      rw [La, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]; congr 1; omega
+    have h' : ((La a : ℕ) : ℝ) * 4 = (2 : ℝ) ^ N := by exact_mod_cast this
+    linarith
+  have hr0 : 0 ≤ Real.exp (1 / 2) / 2 := by positivity
+  have hr1 : Real.exp (1 / 2) / 2 ≤ 1 := by linarith [exp_half_lt_two]
+  have haN : a ≤ N := (Nat.lt_two_pow_self).le
+  calc Real.exp (8 * (bb a : ℝ) / a) / (La a : ℝ)
+      ≤ Real.exp (1 / 2) ^ N / ((2 : ℝ) ^ N / 4) := by
+        rw [hL]; exact div_le_div_of_nonneg_right hexp (by positivity)
+    _ = 4 * (Real.exp (1 / 2) / 2) ^ N := by rw [div_pow]; field_simp
+    _ ≤ 4 * (Real.exp (1 / 2) / 2) ^ a := by
+        apply mul_le_mul_of_nonneg_left _ (by norm_num)
+        exact pow_le_pow_of_le_one hr0 hr1 haN
+
+/-- **L15.** `β(a)` can be made arbitrarily small with `a` arbitrarily large. -/
+lemma beta_small (ε : ℝ) (hε : 0 < ε) (M : ℕ) : ∃ a, M ≤ a ∧ 1 ≤ a ∧ beta a < ε := by
+  set r := Real.exp (1 / 2) / 2
+  have hr0 : 0 ≤ r := by positivity
+  have hr1 : r < 1 := by have := exp_half_lt_two; simp only [r]; linarith
+  have h1 : Tendsto (fun a : ℕ => 4 * r ^ a) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul 4
+  have h2 : Tendsto (fun a : ℕ => Real.exp (6 / a) - 1) atTop (𝓝 0) := by
+    have h6 : Tendsto (fun a : ℕ => (6 : ℝ) / a) atTop (𝓝 0) := tendsto_const_div_atTop_nhds_zero_nat 6
+    have := ((Real.continuous_exp.tendsto 0).comp h6).sub_const 1
+    simpa using this
+  have hg := h1.add h2
+  rw [add_zero] at hg
+  have hev := (hg.eventually (gt_mem_nhds hε)).and (eventually_ge_atTop (max M 48))
+  obtain ⟨a, hga, haM⟩ := hev.exists
+  have ha48 : 48 ≤ a := le_trans (le_max_right _ _) haM
+  refine ⟨a, le_trans (le_max_left _ _) haM, by omega, ?_⟩
+  have hb := beta_le (show 1 ≤ a by omega)
+  have hf := first_term_le ha48
+  linarith
+
+/-- **Theorem B (fixed-`K` form), fully formalized.** For every `K`, the set of `n` with `F n < n + K`
+has natural density `0`. Equivalently, `F n − n → ∞` along a set of density one. -/
+theorem density_zero (K : ℕ) :
+    Tendsto (fun x : ℕ => ((((range x).filter (fun n => F n < n + K)).card : ℝ) / x)) atTop (𝓝 0) := by
+  rw [tendsto_order]
+  constructor
+  · intro ε hε
+    filter_upwards with x
+    exact lt_of_lt_of_le hε (by positivity)
+  · intro ε hε
+    obtain ⟨a, haK, ha1, hβ⟩ := beta_small (ε / 2) (by linarith) K
+    have hK : K ≤ yy a := by
+      have h1 : a ≤ bb a - 1 := by
+        unfold bb; have := (Nat.lt_two_pow_self (n := a)); omega
+      have h2 : bb a - 1 < yy a := Nat.lt_two_pow_self
+      omega
+    set C : ℝ := (Tper a : ℝ) * beta a + (yy a : ℝ) + 2 with hC
+    have hlim : Tendsto (fun x : ℕ => C / x + (yy a : ℝ) * ((Nat.primeCounting x : ℝ) / x)) atTop (𝓝 0) := by
+      have := (tendsto_const_div_atTop_nhds_zero_nat C).add (tendsto_primeCounting_div.const_mul (yy a : ℝ))
+      simpa using this
+    filter_upwards [hlim.eventually (gt_mem_nhds (half_pos hε)), eventually_ge_atTop 1] with x hx hx1
+    have hb := count_bound ha1 hK x
+    have hxpos : (0 : ℝ) < x := by exact_mod_cast hx1
+    have hβ0 := beta_nonneg ha1
+    rw [div_lt_iff₀ hxpos]
+    have e : C + (yy a : ℝ) * Nat.primeCounting x
+        = x * (C / x + (yy a : ℝ) * ((Nat.primeCounting x : ℝ) / x)) := by
+      field_simp
+    have hlt : x * (C / x + (yy a : ℝ) * ((Nat.primeCounting x : ℝ) / x)) < x * (ε / 2) :=
+      mul_lt_mul_of_pos_left hx hxpos
+    have hβx : (x : ℝ) * beta a ≤ x * (ε / 2) := mul_le_mul_of_nonneg_left hβ.le hxpos.le
+    nlinarith
+
+#print axioms density_zero
+
 end Erdos385.TheoremB
