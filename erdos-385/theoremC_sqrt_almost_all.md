@@ -179,3 +179,43 @@ The windows tile [X, 2X] with about 1/η pieces, so the exceptions total ≪ X/L
   polynomial 𝐏 still costs its diagonal N·Σ|b_p|² ≍ η/L in any mean value theorem, and that is too big by a factor η².
 - A power saving would need a different decomposition of the pq's, e.g. a Heath-Brown identity for 𝐐 with Type I/II
   information in short ranges. That is an open direction.
+
+## 7. Theorem G (conditional power saving) [paper proof, unrefereed; conditional]
+
+**Theorem G.** Suppose ζ(s) has no zeros with real part > 1 − θ, for some θ ∈ (0, 1/2]. Then for every
+δ < 2θ/3, the deficit satisfies d(n) ≤ n^{1/2−δ/2} for all n ≤ x outside o(x) exceptions.
+Under RH (θ = 1/2): **d(n) ≤ n^{1/3+ε} for almost all n.** With Theorem D, under RH,
+n^{1/4−ε} ≤ d(n) ≤ n^{1/3+ε} for almost all n.
+
+*Proof.* Use the framework of §§1–4, with y = √X, η = y^{−δ}, 𝒫 = primes in (P₁, (1+η)P₁], P₁ = (1−3η)y,
+𝒬 = primes in (y, 2y], H = ηy and window n ∈ [X, (1+η)X]. Good n have d(n) ≤ 5η√n.
+Two changes from §4:
+
+1. **No h₂.** Compare S₁(x)/h₁ directly with the low-frequency part
+   Low(x) = (1/2π)∫_{|t|≤T₀} A(1+it)x^{it}dt. MR's computation gives U₁/h₁ = Low + O(σT₀²h₁/X).
+   The high part satisfies (1/X)∫|V₁/h₁|² ≪ ∫_{|t|≥T₀}|A(1+it)|²min(1, (X/(h₁t))²)dt.
+   Take T₀ = y^{θ−ε}.
+2. **Explicit formula with a zero-free strip.** For |t| ≤ y^{10}, write 𝐏 = m_P + e_P and 𝐐 = m_Q + e_Q.
+   Here m_P(t) = ∫_{I_P}u^{−1−it}du/log u ≪ min(η, 1/|t|)/L, and similarly m_Q ≪ min(1, 1/|t|)/L.
+   With the truncated explicit formula (T′ = y^{12}) and β ≤ 1 − θ, both errors satisfy |e_P|, |e_Q| ≪ y^{−θ}L².
+
+*Main term.* Low(x) = ∫∫ D_{T₀}(log(x/uv)) du dv/(uv log u log v) + (error terms with e_P or e_Q).
+Here D_{T₀} is the Dirichlet kernel. For u ∈ I_P, the point x/u lies inside I_Q at log-distance ≫ 1 from its ends,
+so the main part is σ′(1 + O(1/T₀)), with σ′ ≍ η/L². The error terms are
+≪ y^{−θ}L² + T₀(η/L)y^{−θ}L² + T₀y^{−2θ}L⁴. All are o(η/L²), since δ < θ and T₀ = y^{θ−ε}.
+
+*High part.* By (I2), ∫_{|t|≤T}|𝐏|² ≪ (T + y)·η/(yL).
+- ∫_{T₀}^{∞}|𝐏|²|m_Q|²·min(1,(X/h₁t)²) ≪ Σ_T (T+y)η/(yL)/(T²L²) ≪ η/(T₀²L³) = o(η³/L⁴), since T₀ ≥ y^{δ}L.
+- ∫_{T₀}^{y^{10}}|𝐏|²|e_Q|²·min(1,(X/h₁t)²) ≪ y^{−2θ}L⁴·∫_{|t|≤2X/h₁}|𝐏|² ≪ y^{−2θ}L⁴·(y^{1+δ}η/(yL)) = y^{−2θ}L³.
+  The dyadic tail beyond X/h₁ is no larger. This is o(η³/L⁴) iff 3δ < 2θ.
+- For t ≥ y^{10}, use (I2) for A, as in §4.
+
+*Chebyshev.* The bad x in the window have measure ≪ X·(L⁴/η²)·o(η³/L⁴) = o(ηX). Summing over the ≍ 1/η windows
+in [X, 2X] gives o(X) exceptions. ∎
+
+**What blocks an unconditional power saving (diagnosis).** Without a zero-free strip, a zero ρ = β + iγ with β close
+to 1 makes both |𝐏(1+it)| ≈ ηy^{β−1}/L and |𝐐(1+it)| ≈ y^{β−1}/L for |t − γ| ≲ 1. That costs η²y^{4(β−1)}L^{−4}
+in the L² bound, while the window budget is η³L^{−4}. Pointwise, such a zero only perturbs the count by a relative
+amount y^{2(β−1)} = o(1). So the loss is an artifact of L² averaging. It could be removed if zeros near the
+1-line do not cluster in t-windows of length n^{δ}, i.e. if there were a zero-density estimate N(σ; T, T + T^{κ})
+in very short windows. Such estimates are not known.
