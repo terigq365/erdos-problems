@@ -1,0 +1,123 @@
+# Erdős 385, Theorem C: F(n) = n + (1 − o(1))·√n for almost all n
+
+**Status: paper proof, unrefereed, not Lean-checked.** The analytic inputs are standard results, cited below.
+The new part is putting them together, and the sharp constant.
+Authors: Vemir Michael Ambartsoumean (@terigq365), with Claude.
+
+Recall F(n) = max{m + minFac(m) : m < n composite}. Trivially F(n) < n + √n for all n,
+since m + minFac(m) ≤ m + √m (this is `trivial_ub` in google-deepmind/formal-conjectures).
+
+**Theorem C.** For every η ∈ (0, 1/10) and every A > 0,
+
+  #{n ≤ x : F(n) < n + (1 − 5η)·√n} ≪_{η,A} x/(log x)^A.
+
+So (F(n) − n)/√n → 1 along a set of density one, and the trivial upper bound is sharp for almost all n.
+
+**Relation to prior work** (checked 2026-12-21 against erdosproblems.com/385, its forum thread, and the
+comments on Tao's Aug 2024 post):
+- Tao (comment, 19 Aug 2024) sketched F(n) = n + n^{1/2−o(1)} for almost all n and called it "well within reach".
+  Theorem C is a complete proof of a sharper form: constant 1 − o(1), and exceptions ≪ x/(log x)^A.
+- It implies our Theorem B (density form). Theorem B stays useful because its proof is elementary and Lean-checked.
+- It says nothing about 385(i) or 385(ii), which concern every large n. Those remain open.
+
+Numerics (a full sieve to 10^8): the median of (F(n) − n)/√n over [10^k, 10^{k+1}) is
+0.603, 0.723, 0.813, 0.879 for k = 4…7. The share below 0.5 is 0.31, 0.084, 0.0046, 0.0000.
+This is consistent with slow convergence to 1. Script: `scripts/sqrtcheck.py`.
+
+---
+
+## 1. Setup and reduction
+
+Fix η and A. Let X be large, L = log X, and look at n ∈ [X, (1+η)X].
+
+- 𝒫 = primes in (P₁, P₂], with P₁ = (1−3η)√X and P₂ = (1−2η)√X.
+- 𝒬 = primes in (√X, 2√X].
+- a_m = #{(p, q) ∈ 𝒫 × 𝒬 : pq = m}. Since every p ∈ 𝒫 is less than every q ∈ 𝒬, this is in {0, 1}, and if
+  a_m = 1 then m is composite with minFac(m) = p > P₁.
+- H = η√X and h₁ = H/2.
+
+**Reduction.** Call n *good* if some m ∈ (n − H, n) has a_m = 1. For good n,
+F(n) ≥ m + p > n − H + P₁ = n + (1 − 4η)√X ≥ n + (1 − 5η)√n, because n ≤ (1+η)X.
+So it suffices to show that, for X ≥ X₀(η, A), at most ≪ X/L^A integers n ∈ [X + H, (1+η)X] are not good.
+Summing over the blocks X_k = X₀(1+η)^k then gives the theorem.
+
+**From integers to real x.** Let S_j(x) = Σ_{x ≤ m ≤ x+h_j} a_m. If n is not good, then S₁(x) = 0 for every real
+x ∈ (n − H, n − h₁ − 1), an interval of length h₁ − 1, because [x, x + h₁] ⊂ (n − H, n). Each real x lies in at most
+h₁ + 1 of these intervals. So
+
+  #{not-good n} ≤ ((h₁+1)/(h₁−1)) · meas{x ∈ [X, (1+η)X] : S₁(x) = 0} ≤ 2·meas{…}.
+
+## 2. The Parseval lemma (MR Lemma 14, with its parameters left free)
+
+Let A(s) = Σ a_m m^{-s} with real |a_m| ≤ 1, finitely supported, and let σ = Σ |a_m|/m.
+
+**Lemma 1.** Let 1 ≤ h₁ ≤ h₂ ≤ X and T₀ ≥ 1 with T₀h₂/X ≤ 1. Then
+
+  (1/X)∫_X^{2X} |S₁(x)/h₁ − S₂(x)/h₂|² dx
+   ≪ T₀⁴(h₂/X)²σ² + ∫_{T₀}^{X/h₁} |A(1+it)|² dt + (X/h₁)² ∫_{X/h₁}^{∞} |A(1+it)|² t^{-2} dt.
+
+*Proof.* This is the proof of Lemma 14 in Matomäki–Radziwiłł, *Multiplicative functions in short intervals*
+(Annals of Math. 183 (2016); arXiv:1501.04585), §7, followed line by line. That proof fixes T₀ = (log X)^{1/15} and
+h₂ = X/(log X)^{1/5}, and assumes Σ|a_m|/m ≪ 1. It nowhere uses these values except to evaluate the first term.
+
+By Perron's formula, S_j(x) = (1/2πi)∫_{(1)} A(s)((x+h_j)^s − x^s)/s ds. Split the integral at |t| = T₀.
+
+- *Low part U_j.* For |s| ≤ T₀ + 1 and u = h_j/x ≤ 1/T₀,
+  ((1+u)^s − 1)/s = u + O(|s|u²). So U_j(x)/h_j = (1/x)(1/2πi)∫_{|t|≤T₀} A(s)x^s ds + O(σT₀²h_j/X).
+  The main term is the same for j = 1 and j = 2, so U₁/h₁ − U₂/h₂ ≪ σT₀²h₂/X. Squaring gives the first term.
+  This is the only place MR use their parameter choice.
+- *High part V_j.* Write (x+h)^s − x^s = h⁻¹∫_{2h}^{3h}[((x+w)^s − x^s) − ((x+w)^s − (x+h)^s)] dw. Apply
+  Cauchy–Schwarz in w, insert a smooth weight g(x/X) supported on [1/2, 4], and expand the square. The x-integral is
+  X^{3}ĝ(3 + i(t₁−t₂)) ≪ X³/(1 + |t₁−t₂|²), and |((1+u)^s − 1)/s| ≪ min(h/X, 1/|t|). Use
+  |A(s₁)A(s₂)| ≤ |A(s₁)|² + |A(s₂)|², and ∫dt₂/(1+|t₁−t₂|²) ≪ 1. This gives
+  (1/X)∫|V_j/h_j|² ≪ ∫_{|t|≥T₀} |A(1+it)|² min(1, (X/(h_j t))²) dt.
+  For j = 2 this is at most the j = 1 bound, since h₂ ≥ h₁. Finally |A(1−it)| = |A(1+it)| because the a_m are real. ∎
+
+## 3. Analytic inputs
+
+**(I1) Prime number theorem in short intervals** (de la Vallée Poussin error). For y → ∞ and y/(log y)^B ≤ k ≤ y,
+π(y + k) − π(y) = (1 + o(1))k/log y, uniformly for fixed B.
+
+**(I2) Mean value theorem** (Montgomery–Vaughan; MR Lemma 6).
+∫_{−T}^{T} |Σ_{n≤N} b_n n^{−it}|² dt = (2T + O(N)) Σ|b_n|².
+
+**(I3) Pointwise bound for the prime polynomial.** Let 𝐏(s) = Σ_{p∈𝒫} p^{−s}. For 1 ≤ |t| ≤ X²,
+  |𝐏(1+it)| ≪_η 1/(|t|L) + exp(−c L^{1/3}(log L)^{−1/3}).
+
+*Proof.* Write 𝐏(1+it) = ∫_{P₁}^{P₂} w(u) dψ(u) + O(P₁^{−1/2}), with w(u) = u^{−1−it}/log u. The O-term covers prime
+powers. Integrate by parts, and use the truncated explicit formula ψ(u) = u − Σ_{|γ|≤T'} u^ρ/ρ + O(u log²(uT')/T')
+(Davenport, *Multiplicative Number Theory*, ch. 17) with T' = X³.
+- The main term ∫ u^{−1−it}/log u du becomes ∫ e^{−itv}/v dv after substituting v = log u, which is ≪ 1/(|t|L).
+- The remainder term contributes ≪ (1+|t|)L²/T' ≪ L²/X.
+- Each zero contributes ∫_{P₁}^{P₂} u^{ρ−2−it}/log u du ≪_η P₁^{β−1}L^{−1}/(1 + |γ−t|).
+  The sum over |γ| ≤ T' of 1/(1+|γ−t|) is ≪ L², and by the Vinogradov–Korobov zero-free region
+  (β ≤ 1 − c(log|γ|+3)^{−2/3}(log log(|γ|+3))^{−1/3}) with log T' ≍ log P₁ ≍ L, P₁^{β−1} ≤ exp(−c' L^{1/3}(log L)^{−1/3}). ∎
+
+## 4. Proof of Theorem C
+
+Let T₀ = L^{A+2} and h₂ = X/L^{3A+8}. Note that A(s) = 𝐏(s)𝐐(s) exactly, with 𝐐(s) = Σ_{q∈𝒬} q^{−s}.
+
+**Main term.** Let x ∈ [X, (1+η)X] and p ∈ 𝒫. Then [x/p, (x+h₂)/p] ⊂ (√X, 2√X), since (1+η)/(1−3η) < 2, so
+S₂(x) = Σ_{p∈𝒫} (π((x+h₂)/p) − π(x/p)). By (I1), each term is ≥ (1/2)(h₂/p)/log(2√X). By the prime number theorem,
+Σ_{p∈𝒫} 1/p = (1+o(1))·log((1−2η)/(1−3η))·2/L ≫_η 1/L. Hence S₂(x)/h₂ ≥ c₁(η)/L² on [X, (1+η)X].
+
+**Chebyshev.** If S₁(x) = 0 there, then |S₁/h₁ − S₂/h₂| ≥ c₁/L². So meas{x : S₁(x) = 0} ≪_η X L⁴ · (R₁ + R₂ + R₃),
+where R₁, R₂, R₃ are the three terms of Lemma 1. Here σ ≤ (Σ_{𝒫} 1/p)(Σ_{𝒬} 1/q) ≪ L^{−2}, and X/h₁ = 2√X/η.
+
+- **R₁** ≪ T₀⁴(h₂/X)²σ² ≪ L^{4A+8−6A−16−4} = L^{−2A−12}.
+- **R₂** ≤ sup_{T₀≤|t|≤X/h₁} |𝐏(1+it)|² · ∫_{−X/h₁}^{X/h₁} |𝐐(1+it)|² dt.
+  By (I3), the sup is ≪ (T₀L)^{−2}. By (I2) with N = 2√X, the integral is ≪_η √X · Σ_{q>√X} q^{−2} ≪ 1/L.
+  So R₂ ≪ L^{−2A−7}.
+- **R₃**, for t ∈ [X/h₁, X²]: split dyadically and apply (I3) and (I2). This gives
+  ≪ L^{−2A−6} · (X/h₁)² Σ_T T^{−2}(T + √X)/(√X L) ≪_η L^{−2A−7}.
+  For t ≥ X², apply (I2) to A itself: ∫_{−2T}^{2T}|A|² ≪ (T + 4X)·Σ a_m/m² ≪ (T + X)/(X L²).
+  This part is ≪ (X/h₁)²/X² ≪_η 1/X.
+
+So meas{x ∈ [X, (1+η)X] : S₁(x) = 0} ≪_{η,A} X/L^{2A+3}, and by §1 the same bound holds for the number of not-good n.
+Summing over the blocks [X_k, (1+η)X_k] proves Theorem C. ∎
+
+## 5. Open points and checks to do
+
+- (I3) is standard, but the exact constants in the VK region are irrelevant here: only log T' ≍ log P₁ is used.
+- Lemma 1 is stated as a direct re-run of MR's proof. An independent line-by-line check by a referee would be welcome.
+- Formalizing this in Lean is far off: Mathlib lacks the explicit formula and the VK zero-free region.

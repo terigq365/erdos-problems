@@ -24,6 +24,10 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   File: `erdos-385/TheoremB.lean`. `density_zero_official` states it for `Erdos385.F` from google-deepmind/formal-conjectures
   (Lean checks `F = Erdos385.F` by `rfl`). To check it, put the file in a formal-conjectures checkout and run `lake env lean`.
   Note: this is a density-one result. Erdős 385(i) and 385(ii) for all large n remain open.
+- **Theorem C** [paper proof, unrefereed]: for every η > 0, F(n) ≥ n + (1−η)√n for all n ≤ x outside a set of size
+  ≪ x/(log x)^A. Since F(n) < n + √n always, this gives F(n) − n ~ √n for almost all n. It sharpens Tao's 2024 sketch
+  (n^{1/2−o(1)}). The proof uses standard analytic inputs: the Matomäki–Radziwiłł Parseval bound, the mean value
+  theorem, and the Vinogradov–Korobov region. File: `erdos-385/theoremC_sqrt_almost_all.md`. Numerics: `scripts/sqrtcheck.py`.
 - Context: Tao (2024 blog comment) expects far stronger almost-all results (F(n) − n ≈ n^{1/2}) to be within reach
   with Huxley/Guth–Maynard methods. He gave a sketch only. Theorems A and B are modest by comparison.
 
