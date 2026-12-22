@@ -114,8 +114,8 @@ in [x² − H, x² + K].
 It remains to show **Q ≪_ε A³H/(xL⁴)**. Then Σ Z² ≪_ε (HA²/L²)²/K and the ratio is ≫_ε K.
 
 *Linear structure.* Write p = x − a, q = x + a + s, p' = x − a', q' = x + a' + s − k, where a, a' ∈ [A, 2A),
-s ∈ [0, 6A] and k ∈ ℤ. Then pq − p'q' = xk − a(a + s) + a'(a' + s − k) =: G_k(a, a', s).
-Since |a(a+s)|, |a'(a'+s−k)| ≤ 20A², the condition |G_k| < H forces |k| ≤ 50A²/x = 50x^{2ε}.
+s ∈ [−A, 6A] and k ∈ ℤ (both products in [x² − H, x² + K] force s into this range). Then pq − p'q' = xk − a(a + s) + a'(a' + s − k) =: G_k(a, a', s).
+Since |a(a+s)|, |a'(a'+s−k)| ≤ 20A² (for |k| ≤ A), the condition |G_k| < H forces |k| ≤ 50A²/x = 50x^{2ε}.
 So Q = Σ_{|k| ≤ 50x^{2ε}} Q_k, where Q_k counts (a, a', s) ∈ R_k := {box, |G_k| < H}
 at which the four linear forms
   f₁ = x − a, f₂ = x − a', f₃ = x + a + s, f₄ = x + a' + s − k
@@ -124,8 +124,9 @@ are all prime. They satisfy f₄ = f₁ + f₃ − f₂ − k.
 *Sieve.* Apply the Selberg upper-bound sieve of dimension 4 (Halberstam–Richert, *Sieve Methods*, Thm 5.1 / §5.3)
 to the set of v = (a, a', s) ∈ R_k ∩ ℤ³, sifting the product f₁f₂f₃f₄ by primes p < z := x^{ε/4}.
 - **Local densities.** Since (f₁, f₂, f₃) ↔ (a, a', s) is a bijection mod p, the proportion of v mod p with all fᵢ ≢ 0
-  equals #{(f₁,f₂,f₃) ∈ (𝔽_p^×)³ : f₁ + f₃ − f₂ ≢ k}/p³. This depends only on whether p | k.
-  Hence V(z) = ∏_{p<z}(1 − g(p)) ≪ 𝔖(k)(log z)^{−4} ≪_ε 𝔖(k)L^{−4}, with 𝔖(k) ≪ ∏_{p|k}(1 + O(1/p)).
+  equals #{(f₁,f₂,f₃) ∈ (𝔽_p^×)³ : f₁ + f₃ − f₂ ≢ k}/p³. This depends only on whether p | k. Counting gives proportion 1 − 4/p + 6/p² − 3/p³ if p | k and
+  1 − 4/p + 5/p² + O(p⁻³) if p ∤ k, so the two cases differ by O(1/p²).
+  Hence V(z) = ∏_{p<z}(1 − g(p)) ≪ 𝔖(k)(log z)^{−4} ≪_ε 𝔖(k)L^{−4}, with 𝔖(k) ≪ ∏_{p|k}(1 + O(1/p²)) ≪ 1 uniformly in k (k = 0 included).
   For p = 2 the count is zero when k is odd.
 - **Remainders.** On each line parallel to an axis, G_k is quadratic, so R_k meets it in ≤ 3 intervals.
   R_k lies in a box with all 2-dimensional projections ≪ A². By Davenport's lemma, each residue class v ≡ v₀ (mod d)
@@ -135,13 +136,13 @@ to the set of v = (a, a', s) ∈ R_k ∩ ℤ³, sifting the product f₁f₂f₃
 
 *Summing over k.* The remainders total ≪ x^{2ε}·x^{ε/2}L^{11}A² = x^{5ε/2}L^{11}A². This is o(A³H/(xL⁴)) = o(x^{3ε}A²L^{−4}).
 For the main terms, write vol(R_k) = ∫∫_{[A,2A)²} μ_k(a, a') da da', where μ_k is the measure of admissible s.
-G_k is linear in s with slope a' − a, so μ_k ≤ min(6A, 2H/|a − a'|).
-As k changes by 1, G_k moves by about x, while over s ∈ [0, 6A] it moves by only 6A|a − a'|.
-So for fixed (a, a'), μ_k ≠ 0 only for k in an interval I(a,a') of length ≤ 1 + 6A|a − a'|/x.
-Since Σ_{k∈I} 𝔖(k) ≪ |I| + (log log x)^{O(1)},
-  Σ_k 𝔖(k)vol(R_k) ≪ ∫∫ (6A|a−a'|/x + (log log x)^{O(1)})·min(6A, 2H/|a−a'|) da da'
-                 ≪ A³H/x + AH·L(log log x)^{O(1)} ≪ A³H/x,
-using A²/x = x^{2ε}. Hence Q ≪_ε A³H/(xL⁴), as required. ∎
+G_k is linear in s with slope a' − a, so μ_k ≤ min(7A, 2H/|a − a'|).
+As k changes by 1, G_k moves by about x, while over s ∈ [−A, 6A] it moves by only 7A|a − a'|.
+So for fixed (a, a'), μ_k ≠ 0 only for k in an interval I(a,a') of length ≤ 2 + 7A|a − a'|/(x − 2A).
+Since 𝔖(k) ≪ 1,
+  Σ_k 𝔖(k)vol(R_k) ≪ ∫∫ (A|a−a'|/x + 1)·min(A, H/|a−a'|) da da' ≪ A³H/x + AH·L ≪ A³H/x,
+using A² = x^{1+2ε} ≫ xL. (Lattice points on the diagonal a = a', k = 0 are the pairs themselves.
+They lie inside R₀ and are covered by the same bound.) Hence Q ≪_ε A³H/(xL⁴), as required. ∎
 
 ### Remarks
 - **Where it stops.** With A = x^{1/2}(log x)^{B}, the slices R_k are only polylog thick. Then the sieve level, and with it
@@ -149,3 +150,10 @@ using A²/x = x^{2ε}. Hence Q ≪_ε A³H/(xL⁴), as required. ∎
   although the data (Conjecture E) say it holds for almost all n.
 - **Why A < n^{1/4} fails structurally.** If A² < x, the products pq = x² + xs − a(a+s) cluster within A² of the points
   x² + xs. Most n then have no such product nearby. This is the same phenomenon that drives Theorem D.
+
+### Audit (self-check, 2026-12-22)
+- Each step was re-derived: window disjointness (x_{j+1}² − x_j² ≥ 16Ax_j > K), the first-moment containment, the
+  Paley–Zygmund comparison (needs xL² ≪ AH = x^{1+3ε}), the Davenport remainders, and both local-density cases.
+- Huxley's almost-all short-interval PNT (intervals y^{1/6+δ}) is more than enough for intervals of length x^{1/2+ε}.
+- Literature: no prior result of this type was found on the problem page or forum thread for Erdős 385
+  (forum checked 2026-12). Label: paper proof, unrefereed.
