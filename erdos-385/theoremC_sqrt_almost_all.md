@@ -722,3 +722,37 @@ factors.
   - *Answer.* **No**, this does not give 385(i). (Heuristic reason; we did not check Wu's paper for the size of p₁.)
 
 **Conclusion.** The literature has no estimate of type (★) and no "every interval" result for balanced semiprimes in windows ≲ √x·L². Our reduction of 385(i) to (★) appears to be new, and so does the identification of (★) as the single missing input, as far as this search reached. 385(i) is unproved.
+
+### 8.12 Calibrating (★): how hard is it? [heuristic analysis, 2026-12-22]
+
+**1. The analogue with one zero is Legendre-type.**
+- *Reformulation.* By the explicit formula with smooth dyadic weights at height T ≍ √x, the integral in (★) becomes a
+  sum over pairs of zeros:
+    Σ_{|γ−γ'|≲1} x^{i(γ+γ')/2}·(P/Q)^{i(γ−γ')/2}·W(γ − γ').
+  This is a 2-level correlation, with relative-difference frequency ≈ log(P/Q)/log T and an *oscillating centre*
+  x^{iγ̄} of frequency log x/log T ≈ 2.
+- *The single-zero analogue.* Σ_γ x^{iγ}h(γ/T) at T ≍ √x is, by Landau's formula with smooth weights, exactly
+  √x × (normalised prime count in a √x-window at x). A saving of L there is "a prime in every interval of
+  length ≍ √x", which is open even under RH: the best known window is √x·log x (Carneiro–Milinovich–Soundararajan).
+- *Known theory does not reach this range.* Rudnick–Sarnak n-level results need Fourier support Σ|ξᵢ| < 2.
+  Montgomery's pair-correlation theorem reaches |α| ≤ 1 and gives no information on oscillating centres.
+- *So.* (★) is the balanced-semiprime analogue of Legendre-type short-interval problems. Its extra bilinear
+  structure is the only extra lever, and §8.6–8.8 found no way to exploit it.
+
+**2. No standard one-dimensional prime hypothesis evidently implies 385(i).**
+- *Box arguments.* Any box argument (p ∈ (t, t+h], q ∈ (x/t − h', x/t]) produces windows ≳ (h + h')·√x. A window of
+  √x/2 forces h, h' < 1, i.e. primes in intervals of length < 1.
+- *Hyperbola arguments.* As p runs over the primes in (t, t+h], the values ⌊x/p⌋ form a sparse, deterministic
+  set of about h/L integers spread over an interval of length ≈ 16h. Short-interval hypotheses (Cramér gaps,
+  uniform PNT in intervals of length L^A) say nothing about primes in such a set.
+- *So.* 385(i) appears to need genuinely two-dimensional uniformity of the primes along hyperbolas: GUE- or
+  random-model-level information, not one-dimensional information. (We did not find a reference that addresses
+  this either way.)
+
+**3. Search on zero statistics (Dec 2026).**
+- Montgomery's pair-correlation conjecture remains unproved for α > 1 (Goldston–Lee–Schettler–Suriajaya 2026 work
+  *assumes* it).
+- So no known zero-statistics theorem reaches the range (★) needs.
+
+**Status.** 385(i) is unproved. Our assessment, with honest uncertainty, is that (★) is at least as deep as
+Legendre-type short-interval problems under RH. This explains why every method in §8 stops one or two logs short.
