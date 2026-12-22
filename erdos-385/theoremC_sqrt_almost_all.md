@@ -606,3 +606,40 @@ We tried three ways to decouple the floor-coincidence part of §8.7. Each one re
   error term along the family y = x/k, as in Route 3.
 
 **Status.** 385(i) is unproved. (★) is the single remaining input.
+
+### 8.9 New structures tried, and the literature on the reformulation [analysis, 2026-12-22]
+
+**The clean equivalent.** Write N = n − 1. Up to the small-p witnesses (which the CRT construction of §8.4
+neutralises), n is good iff the set {⌊N/p⌋ : p prime, p ≤ √N} contains a prime that is ≥ p. A sufficient
+condition is that every window (N − √N/2, N] contains a *balanced* semiprime pq with p, q ∈ (√N/2, 2√N).
+
+**Literature on that sufficient condition** (from search abstracts only; not checked line by line):
+- M. M. Ross (2026, Zenodo 23021154) treats "every interval of length about √x contains an exact semiprime" as
+  an open worst-case gap problem and attributes the difficulty to the parity barrier. That agrees with our
+  §8.4–8.8.
+- MathWorld's Semiprime entry reports a 2026 result of Henriksson: (x, x + 384√x(ln x)²] contains ≫ √x balanced
+  semiprimes. **Not verified.** If correct, the windows reached are √x·L², against the √x/2 that 385(i) needs.
+  That is a gap of order L², consistent with our one-log or two-log analysis.
+
+**New structures tested.**
+1. *Witnesses with three prime factors.* These survive a Liouville-parity conspiracy: if λ ≡ −1 on rough numbers
+   near n, semiprimes vanish but the three-factor numbers do not. But they need windows below n^{1/3}. The
+   Dirichlet-polynomial error there is ≍ √x·L^{O(1)} against a main term ≍ x^{1/3}/L³, a power short. Mixing
+   two- and three-factor witnesses does not help: at the scale √x where the semiprimes live, the three-factor
+   ones are absent.
+2. *Witnesses m = p·k with p ≈ x^{1/3} and k p-rough with Ω(k) ≤ 2.* This condition is not parity-sensitive. But
+   it requires a level of distribution of about x^{2/3} for a family of only x^{1/3} elements. That is the
+   family-size wall again (sift level ≈ family size, s ≈ 1).
+3. *Structure of the survivors* (n even, n − 1 prime, few semiprimes nearby). In the parity-conspiracy model,
+   every one of these properties holds with positive frequency. So they cannot by themselves exclude a bad n.
+   (Heuristic.)
+4. *Longer stretches.* Theorem I′ forces a deficit only over stretches of length ≍ √X, because the semiprime
+   count over [n, n + h) grows linearly in h. Averaged results over x^{1/2+δ}-stretches, which are provable,
+   therefore never come into play.
+
+**Conclusion.**
+- *Same wall in every variant.* Every variant we tested is either a power short (three factors, small p, long
+  stretches) or meets the same wall as (★) (balanced semiprimes in √x-windows, with known results L² short).
+- *What a breakthrough needs.* A genuinely parity-breaking input for balanced semiprimes in √x-windows, i.e.
+  (★). We found no further reduction that avoids it.
+- *Status.* 385(i) is unproved.
