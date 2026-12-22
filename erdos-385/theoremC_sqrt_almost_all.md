@@ -506,3 +506,53 @@ What the table shows:
 4-point correlations of primes on floor-rectangles. Concretely, this is minor-arc control of G_h(t) in the
 pinned range |t| + 32|h|P ≍ P², or a way around that range. The numerics say the statement is true by a wide
 margin; no proof is known.
+
+### 8.7 Audit of §8.6 and the sharpened target [numerics + analysis, 2026-12-22]
+
+**Numerical audit of the moment route** (`scripts/fourcycle_split.py`). We split
+tr((MM*)²) = Σ_{a₁,a₂} C(a₁,a₂)² three ways:
+- diagonal, a₁ = a₂;
+- small-ratio pairs, a₁/a₂ = u/v with max(u,v) ≤ 10;
+- generic pairs, everything else.
+
+| x | A = B | diagonal | small-ratio: share of pairs → share of trace | generic | trace / shuffled |
+|---|---|---|---|---|---|
+| 10¹² | 1000 | 0.524 (shuffled 0.525) | 0.0029 → 0.0010 | 0.475 (0.474) | 0.93 |
+| 10¹⁴ | 3162 | 0.509 (0.511) | 0.0009 → 0.0002 | 0.490 (0.489) | 0.92 |
+
+This supports §8.6(a) and (b):
+- the diagonal is about half of the trace;
+- the parity-type small-ratio pairs carry even less than their share of the pairs, so they are negligible;
+- the generic pairs behave exactly like the shuffled control.
+
+**The obstruction, located more precisely** (heuristic analysis; nothing here is proved).
+1. *Exact identity.* tr((MM*)²) = Σ_{k₁k₄=k₂k₃} w(k)·θ'(k₁)θ'(k₂)θ'(k₃)θ'(k₄), where w counts the
+   factorizations k₁ = a₁b, k₂ = a₂b, k₃ = a₁b', k₄ = a₂b' in the ranges. So the target is a **weighted
+   multiplicative energy of θ' = θ − m**. In words: the multiplicative energy of the floor-image of the primes,
+   {⌊x/p⌋ : p ≍ √x}, should equal that of the floor-image of all integers, up to a relative error L^{−C}.
+   Without the floors, unique factorization would leave only the diagonal. All off-diagonal energy comes from
+   prime quadruples with p₁p₄ − p₂p₃ = h, |h| ≲ P/16, whose floors happen to coincide.
+2. *Smooth part: looks fine under RH.* Average the coincidence condition over the fractional parts {x/p_i}.
+   What remains is a sum of Π(Λ − 1) over near-rectangles |n₁n₄ − n₂n₃| ≲ P/16, weighted by about 1/K. In
+   Mellin form this is ∫_{|t|≲P} |E(t)|⁴ dt/(2T·K), with E(t) = Σ_{n∼P} (Λ(n) − 1) n^{−1/2−it}. RH gives
+   sup |E| ≪ L², and with ∫|E|² ≪ T·L this is ≪ P·L⁵, against a target ≍ P²L^{−C}. So the smooth part
+   carries no obstruction.
+3. *Coincidence part: this is the whole obstruction.* The fluctuation of the floor-coincidence condition in the
+   fractional parts {x/p_i} has frequencies up to about K. Expanded, it needs log-power cancellation in sums
+   Σ_p e(h·x/p)·(…) with h up to about K, which is the pinned range of §8.6.
+   - The large sieve over h shows these sums are square-root small *on average over h*.
+   - The coupling inside the energy (the frequency attached to one prime involves another prime's floor)
+     prevents using that average directly.
+4. *Audit note: additive twists are not controlled by RH.* Γ(ξ) := Σ_{n∼P} (Λ(n) − 1)e(ξx/n) has, under RH,
+   about 8ξPL zero-terms of size ≍ ξ^{−1/2}. Absolute values give only ≪ √ξ·P·L, which is trivial for
+   ξ ≫ L^{−2}. So any route through additive Fourier analysis of the floor sequence hits the same wall. RH helps
+   only with multiplicative twists n^{it}.
+
+**Sharpened target.**
+- *Statement.* Show that the multiplicative energy of θ' (weighted as in point 1) is ≪ (AB)²·mean(m)⁴·L^{−C}
+  for A ∈ [x^δ, x^{1/4}].
+- *What suffices.* Point 2 handles the smooth part under RH. What remains is decoupling the floor-coincidence
+  condition well enough to use the large-sieve average over h.
+- *How much is needed.* The numerics show the truth is smaller than the target by a factor of about
+  N/L^{O(1)}, so only a log-power saving over the trivial bound is required.
+- *Status.* This is the most concentrated form of the 385(i) obstruction found so far. 385(i) is unproved.
