@@ -19,12 +19,18 @@ comments on Tao's Aug 2024 post):
   Huxley/Guth–Maynard-type methods give F(n) = n + n^{1/2−o(1)} for almost all n. He gave no written proof.
   Theorem C proves a sharper form, with constant 1 − o(1) and exceptions ≪ x/(log x)^A, and needs only the classical
   mean value theorem plus the Vinogradov–Korobov region. No zero-density estimates are used.
+- **Erdős–Eggleton–Selfridge** wrote that possibly F(n) ≥ n + (1 − o(1))√n for *all* n. This is
+  `erdos_385.variants.lb` in google-deepmind/formal-conjectures, and it is open. Theorem C proves this inequality for
+  almost all n. The all-n version would imply 385(i) and (ii), so it is at least as hard.
 - It implies our Theorem B (density form). Theorem B stays useful because its proof is elementary and Lean-checked.
 - It says nothing about 385(i) or 385(ii), which concern every large n. Those remain open.
 
 Numerics (a full sieve to 10^8): the median of (F(n) − n)/√n over [10^k, 10^{k+1}) is
 0.603, 0.723, 0.813, 0.879 for k = 4…7. The share below 0.5 is 0.31, 0.084, 0.0046, 0.0000.
 This is consistent with slow convergence to 1. Script: `scripts/sqrtcheck.py`.
+Worst case per dyadic range (script `scripts/sqrtmin.py`): min (F(n) − n)/√n over [2^j·1000, 2^{j+1}·1000) is
+0.213, 0.247, 0.352, 0.329, 0.422, 0.501, 0.514, 0.545 from 5·10^5 to 10^8. The last zero is at n = 267,672,
+next to the last exception 267,680. This is consistent with the all-n EES version, slowly.
 
 ---
 
