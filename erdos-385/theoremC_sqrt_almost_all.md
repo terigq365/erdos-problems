@@ -231,3 +231,41 @@ in the L² bound, while the window budget is η³L^{−4}. Pointwise, such a zer
 amount y^{2(β−1)} = o(1). So the loss is an artifact of L² averaging. It could be removed if zeros near the
 1-line do not cluster in t-windows of length n^{δ}, i.e. if there were a zero-density estimate N(σ; T, T + T^{κ})
 in very short windows. Such estimates are not known.
+
+## 8. Theorem H (exceptions to 385(i) number ≪ x^{1/2+o(1)}, using RH) [paper proof, unrefereed; uses RH]
+
+**Theorem H.** Assume RH (announced proved, Nov 2026, Lean-verified, not yet human-refereed; see §7). Then
+
+  #{n ≤ x : F(n) < n + √n/2} ≪ x^{1/2}(log x)^{7}.
+
+In particular the exceptions to Erdős 385(i), the n with F(n) ≤ n, number ≪ x^{1/2+o(1)}.
+Previously known: they number ≤ π(x), since each is a prime + 1. Theorem A gives o(π(x)).
+
+*Proof.* Use §7 with **η = 1/10 fixed** and windows n ∈ [X, (1+η)X]: y = √X, 𝒫 = primes in ((1−3η)y, (1−2η)y],
+𝒬 = primes in (y, 2y], H = ηy, h₁ = H/2. A good n has a witness m = pq ∈ (n − H, n) with p > H, so
+F(n) ≥ m + p > n + (1 − 4η)y ≥ n + √n/2. Under RH, for |t| ≤ y^{10}:
+  𝐏 = m_P + e_P and 𝐐 = m_Q + e_Q, with m_P, m_Q ≪ min(1, 1/|t|)/L and e_P, e_Q ≪ y^{−1/2}L².
+
+*Low frequencies, T₀ = y^{1−ε}.* Pointwise, U₁/h₁ = Low(x) + O((h₁/X)∫_{|t|≤T₀}(1+|t|)|A(1+it)|dt).
+Here |A| ≤ |m_Pm_Q| + |m_Pe_Q| + |e_Pm_Q| + |e_Pe_Q|, so the error is
+≪ y^{−1}(L^{−2}log T₀ + T₀y^{−1/2}L³ + T₀²y^{−1}L⁴) = o(L^{−2}).
+As in §7, Low(x) = σ′(1 + O(1/T₀)) + O(y^{−1/2}L³ + T₀y^{−1}L⁴), with σ′ ≍ L^{−2}.
+The error terms use ∫_{|t|≤T₀}|m_P| ≪ log T₀/L.
+
+*High frequencies.* By (I2), ∫_{|t|≤T}|𝐏|² ≪ (T + y)/(yL).
+- The m_Q part: Σ_{T≥T₀}(T + y)/(yL)·(TL)^{−2} ≪ y^{−2+2ε}.
+- The e_Q part: y^{−1}L⁴·∫_{|t|≤40y}|𝐏|² ≪ y^{−1}L³. The dyadic tail beyond X/h₁ = 20y is no larger,
+  and t ≥ y^{10} is handled by (I2) for A.
+So (1/X)∫_X^{2X}|V₁/h₁|² ≪ y^{−1}L³.
+
+*Chebyshev.* If no m in (n − H, n) has a_m = 1, then S₁ = 0 on an interval of x of length ≍ y, and there
+|V₁/h₁| ≥ σ′/2. So the bad n in a window number ≪ X·L⁴·y^{−1}L³ = X^{1/2}L⁷.
+There are O(1) windows per dyadic block. ∎
+
+**Remarks.**
+- This does not settle 385(i), which needs the exceptional set to be finite. As Tao (2024) explains, that needs
+  every interval (n − n^{1/2−θ}, n] to contain a semiprime with both factors > n^{1/2−θ}: a parity-sensitive
+  statement that RH, GRH and the absence of Siegel zeros do not by themselves give.
+- The exponent 1/2 comes from the bound |e_Q| ≪ y^{−1/2}. Going below it needs the joint smallness of 𝐏 and 𝐐
+  (pair correlation of zeros or primes), as in §7.
+- Data: the exceptions found up to about 10^12 are the 100 values of OEIS A322293, all ≤ 267,680.

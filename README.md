@@ -40,6 +40,9 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   β ≤ 1 − θ gives d(n) ≤ n^{1/2−δ/2} for every δ < 2θ/3. RH was announced as proved in Nov 2026 (Alpöge with Claude;
   Lean-verified, not yet human-refereed). Taking that as input, n^{1/4−ε} ≤ d(n) ≤ n^{1/3+ε} for almost all n. See §7 of the Theorem C file,
   which also explains what blocks an unconditional version: possible clusters of zeros near the 1-line.
+- **Theorem H** [paper proof, unrefereed; uses RH]: the n ≤ x with F(n) < n + √n/2, which include every exception to
+  385(i), number ≪ x^{1/2}(log x)^7. This is a power saving over the previous ≤ π(x). It does not settle 385(i),
+  which needs finitely many exceptions (a parity-type statement, per Tao 2024). See §8 of the Theorem C file.
 - **Theorem D, elementary form, is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremD.density_zero_deficit`.
   For any g(n) → 0, the set {n : F n > n + √n − g(n)·n^{1/4}} has natural density 0, for the official `Erdos385.F`.
   No `sorry`; axioms propext, Classical.choice, Quot.sound. File: `erdos-385/TheoremD.lean`, about 200 lines.
