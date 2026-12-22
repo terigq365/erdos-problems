@@ -37,7 +37,7 @@ Hence #{n ∈ (X, 2X] : d(n) ≤ E} ≤ E · Σ_{0≤h≤3E} #{p ≤ √(2X) : p
 So the count is ≪ E√X/L + E² + E²√X/L² ≪ u²X + uX^{3/4}. Summing over dyadic X proves the theorem. ∎
 
 *Elementary version.* Counting all integer pairs (p, q) instead of prime pairs gives
-#{n ≤ x : d(n) ≤ n^{1/4}/ψ(n)} = o(x) with no sieve at all. This version should be formalizable in Lean like Theorem B.
+#{n ≤ x : d(n) ≤ n^{1/4}/ψ(n)} = o(x) with no sieve at all. **This version is now Lean-checked**: `density_zero_deficit` in `TheoremD.lean` (any g → 0; standard axioms only).
 
 ## Conjecture E (limit law) [conjecture, strong numerical support]
 
