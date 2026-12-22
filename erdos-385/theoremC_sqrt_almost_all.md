@@ -142,3 +142,40 @@ is still needed.
 - (I3) is standard, but the exact constants in the VK region are irrelevant here: only log T' ≍ log P₁ is used.
 - Lemma 1 is stated as a direct re-run of MR's proof. An independent line-by-line check by a referee would be welcome.
 - Formalizing this in Lean is far off: Mathlib lacks the explicit formula and the VK zero-free region.
+
+## 6. Theorem C⁺ (quantitative) [paper proof, unrefereed]
+
+**Theorem C⁺.** There is c > 0 such that, for all n ≤ x outside a set of size ≪ x/log x,
+
+  F(n) ≥ n + √n − √n · exp(−c (log n)^{1/3}(log log n)^{−1/3}).
+
+So the deficit d(n) = √n − (F(n) − n) satisfies n^{1/4−o(1)} ≤ d(n) ≤ √n·exp(−c(log n)^{1/3−o(1)}) for almost all n.
+The lower bound is Theorem D.
+
+*Proof.* Same framework as §§1–4, with two changes.
+- **Short p-range.** η = η(X) = exp(−c₁ L^{1/3}(log L)^{−1/3}), where c₁ is small relative to the VK constant c in (I3).
+  Let 𝒫 = primes in (P₁, (1+η)P₁], with P₁ = (1−3η)√X. Keep 𝒬 = primes in (√X, 2√X], a long range.
+  Work in windows n ∈ [X, (1+η)X], with H = η√X and h₁ = H/2. Good n then satisfy F(n) − n ≥ (1 − 4η)√X ≥ √n − 5η√n.
+- **Swapped roles.** Bound R₂ by sup|𝐐|² times ∫|𝐏|², instead of sup|𝐏|² times ∫|𝐐|².
+
+Parameters: T₀ = L³η^{−3/2}, and h₂ = X·η^{7/2}L^{−7}, so T₀⁴(h₂/X)² ≤ η/L².
+
+- **Main term.** Use the VK form of the PNT, π(y+z) − π(y) = z/log y·(1 + o(1)) for z ≥ y·exp(−(log y)^{1/2}),
+  for both the p-range and the q-intervals. The relative lengths here are exp(−O(L^{1/3})).
+  This gives S₂(x)/h₂ ≥ c₂η/L² on the window, and σ ≍ η/L².
+- **R₁** ≪ T₀⁴(h₂/X)²σ² ≪ η³/L⁶.
+- **R₂.** By (I2) with N = 2√X ≤ T = X/h₁ = 2√X/η: ∫_{|t|≤X/h₁}|𝐏(1+it)|² ≪ (√X/η)·(η√X/L)/X ≪ 1/L.
+  By (I3) applied to 𝐐: sup_{T₀≤|t|≤X²}|𝐐(1+it)| ≪ 1/(T₀L) + L·exp(−cL^{1/3}(log L)^{−1/3}) ≪ η^{3/2}L^{−4}.
+  The last step uses c₁ < 2c/3. Hence R₂ ≪ η³L^{−9}.
+- **R₃.** The dyadic argument of §4, with 𝐏 and 𝐐 swapped, gives the same bound. The range t ≥ X² is as before.
+
+By Chebyshev, the measure of bad x in the window is ≪ X·(L⁴/η²)·η³L^{−6} = ηX/L².
+The windows tile [X, 2X] with about 1/η pieces, so the exceptions total ≪ X/L². ∎
+
+**Why this method stops at exp(−c(log n)^{1/3}).** Getting d(n) ≤ n^{1/2−δ} would need η = n^{−δ}.
+- R₂ then needs sup|𝐐(1+it)| ≪ η^{3/2} over T₀ ≤ |t| ≤ √X/η. That is a power saving for a long prime polynomial,
+  equivalent to a zero-free strip for ζ.
+- Zero-density estimates (Huxley, Guth–Maynard) do not rescue this split. On the large-value set of 𝐐, the short
+  polynomial 𝐏 still costs its diagonal N·Σ|b_p|² ≍ η/L in any mean value theorem, and that is too big by a factor η².
+- A power saving would need a different decomposition of the pq's, e.g. a Heath-Brown identity for 𝐐 with Type I/II
+  information in short ranges. That is an open direction.

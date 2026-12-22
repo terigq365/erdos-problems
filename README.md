@@ -29,6 +29,8 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   ≪ x/(log x)^A. Since F(n) < n + √n always, this gives F(n) − n ~ √n for almost all n. It sharpens Tao's 2024 suggestion
   (n^{1/2−o(1)}), and proves the Erdős–Eggleton–Selfridge bound (`erdos_385.variants.lb`, open for all n) for almost all n. The proof uses standard analytic inputs: the Matomäki–Radziwiłł Parseval bound, the mean value
   theorem, and the Vinogradov–Korobov region. File: `erdos-385/theoremC_sqrt_almost_all.md`. Numerics: `scripts/sqrtcheck.py`.
+- **Theorem C⁺** [paper proof, unrefereed]: quantitative Theorem C. For almost all n, F(n) ≥ n + √n − √n·exp(−c(log n)^{1/3−o(1)}).
+  It also explains why power savings need a new decomposition. See §6 of `erdos-385/theoremC_sqrt_almost_all.md`.
 - **Theorem D, elementary form, is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremD.density_zero_deficit`.
   For any g(n) → 0, the set {n : F n > n + √n − g(n)·n^{1/4}} has natural density 0, for the official `Erdos385.F`.
   No `sorry`; axioms propext, Classical.choice, Quot.sound. File: `erdos-385/TheoremD.lean`, about 200 lines.
