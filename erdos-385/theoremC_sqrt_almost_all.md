@@ -269,3 +269,31 @@ There are O(1) windows per dyadic block. ∎
 - The exponent 1/2 comes from the bound |e_Q| ≪ y^{−1/2}. Going below it needs the joint smallness of 𝐏 and 𝐐
   (pair correlation of zeros or primes), as in §7.
 - Data: the exceptions found up to about 10^12 are the 100 values of OEIS A322293, all ≤ 267,680.
+
+### 8.1 Why x^{1/2} is the limit of the method (barrier analysis, 2026-12-22)
+
+We tried four ways to push the exponent in Theorem H below 1/2. All of them stop at 1/2, for one shared reason.
+
+**The shared reason.** A candidate n has on average about μ(n) ≍ √n/log²n witnesses: pairs p ≤ √n with ⌊n/p⌋ prime.
+Every method below bounds P(no witness) by a *second moment*, Var/μ², and at best that gives ≍ 1/μ ≈ n^{−1/2}.
+Beating 1/2 needs P(no witness) ≪ μ^{−1−δ}. That requires third or higher correlations of the witness events, i.e.
+k-point correlations of primes ⌊n/p₁⌋, …, ⌊n/p_k⌋, which RH does not control.
+
+1. **Better windows or scales.** With p ~ P, the window must be ≤ P, because the witness's least prime factor has to
+   exceed the distance to n. That gives #bad ≪ X·L^{O(1)}/P, and P ≤ √X. Combining all dyadic scales only changes
+   μ by a constant.
+2. **Swapping the roles of 𝐏 and 𝐐, or other splits.** Under RH, sup|e_𝐏|²·∫|𝐐|² and sup|e_𝐐|²·∫|𝐏|² both equal
+   1/(P·L): the same X/P.
+3. **Halász–Montgomery large values over zeros.** A bad n is a large value of Σ_ρ a_ρ x^{iγ}. The off-diagonal kernel
+   Σ_γ e^{iγv} ≪ L/|v| (Landau–Gonek) helps only when there are more than T = X/H bad points. Below that it
+   reproduces Chebyshev.
+4. **Sieving the bad set directly** (all ⌊n/p⌋ non-prime). "Non-prime" is not a residue condition. Sieving for
+   "has a small factor" leaves out composite rough values: the parity problem again. A dimension-s Selberg sieve with
+   s ≍ log X/log log X loses s^s, so at best it saves (log X)^{−k}.
+- Restricting to n with n − 1 prime gains only a factor of log X.
+
+**Conclusion.** Under RH alone, #{n ≤ x : F(n) ≤ n} ≪ x^{1/2+o(1)} appears to be the natural limit. Exponent < 1/2 is
+plausible from a pair-correlation input: Montgomery's F(α) for α > 1, or a uniform Hardy–Littlewood k-tuples bound
+for the triples (n − 1, ⌊n/p⌋, ⌊n/p′⌋). With all k-point correlations, Janson-type bounds would give
+exp(−c√n/log²n), so only finitely many exceptions. That is the "plausible conjectures on primes" route that
+Erdős–Eggleton–Selfridge mention.
