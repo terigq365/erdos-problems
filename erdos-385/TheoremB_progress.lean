@@ -1,8 +1,222 @@
+import FormalConjecturesForMathlib
 import Mathlib
 
-open Finset
+/-!
+# Erdős 385, Theorem B (almost-all form), Lean formalization in progress.
+F(n) = max{m + minFac m : m < n composite}. Goal: for each K, {n : F n < n + K} has density 0.
+-/
+
+open Finset Real Chebyshev Filter Topology
 
 namespace Erdos385.TheoremB
+
+/-- Same definition as `Erdos385.F` in formal-conjectures. -/
+noncomputable def F (n : ℕ) : ℕ := sSup {m + m.minFac | (m < n) (_ : m.Composite)}
+
+/-- The set defining `F n` is bounded above (by `2 * n`). -/
+lemma bddAbove_set (n : ℕ) : BddAbove {x | ∃ m, m < n ∧ ∃ (_ : m.Composite), m + m.minFac = x} := by
+  refine ⟨2 * n, ?_⟩
+  rintro x ⟨m, hm, hc, rfl⟩
+  have : m.minFac ≤ m := Nat.minFac_le (by have := hc.1; omega)
+  omega
+
+/-- **Witness lemma.** A composite `m < n` with `n - m + K ≤ minFac m` gives `n + K ≤ F n`. -/
+lemma le_F_of_witness {n m K : ℕ} (hm : m < n) (hc : m.Composite) (hK : n - m + K ≤ m.minFac) :
+    n + K ≤ F n := by
+  have h : m + m.minFac ≤ F n := le_csSup (bddAbove_set n) ⟨m, hm, hc, rfl⟩
+  omega
+
+
+/-- Primes above `√n` are few: their count times `log (√n + 1)` is at most `θ n ≤ n log 4`. -/
+lemma card_large_primes_mul_log_le (n : ℕ) :
+    (((Nat.primesLE n).filter (fun p => Nat.sqrt n < p)).card : ℝ) * Real.log (Nat.sqrt n + 1)
+      ≤ Real.log 4 * n := by
+  set s := Nat.sqrt n
+  calc (((Nat.primesLE n).filter (fun p => s < p)).card : ℝ) * Real.log (s + 1)
+      = ∑ p ∈ (Nat.primesLE n).filter (fun p => s < p), Real.log ((s : ℝ) + 1) := by
+        rw [sum_const, nsmul_eq_mul]
+    _ ≤ ∑ p ∈ (Nat.primesLE n).filter (fun p => s < p), Real.log (p : ℝ) := by
+        apply sum_le_sum
+        intro p hp
+        rw [mem_filter] at hp
+        apply Real.log_le_log (by positivity)
+        exact_mod_cast (show s + 1 ≤ p by omega)
+    _ ≤ ∑ p ∈ Nat.primesLE n, Real.log (p : ℝ) := by
+        apply sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+        intro p hp _
+        exact Real.log_nonneg (by exact_mod_cast (Nat.mem_primesLE.1 hp).2.one_lt.le)
+    _ = θ n := (theta_eq_sum_primesLE_log n).symm
+    _ ≤ Real.log 4 * n := theta_le_log4_mul_x (by positivity)
+
+/-- Chebyshev-type bound: `π n ≤ √n + 1 + n log 4 / log (√n + 1)`. -/
+lemma primeCounting_le (n : ℕ) :
+    (Nat.primeCounting n : ℝ) ≤ (Nat.sqrt n + 1) + Real.log 4 * n / Real.log (Nat.sqrt n + 1) := by
+  set s := Nat.sqrt n
+  have hsplit : (Nat.primesLE n).card ≤ ((Nat.primesLE n).filter (fun p => ¬ s < p)).card
+      + ((Nat.primesLE n).filter (fun p => s < p)).card := by
+    rw [add_comm, card_filter_add_card_filter_not]
+  have hsmall : ((Nat.primesLE n).filter (fun p => ¬ s < p)).card ≤ s + 1 := by
+    calc _ ≤ (range (s + 1)).card := by
+          apply card_le_card
+          intro p hp
+          rw [mem_filter] at hp
+          rw [mem_range]; omega
+      _ = s + 1 := card_range _
+  rw [← Nat.primesLE_card_eq_primeCounting]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [Nat.primesLE]
+    positivity
+  have hlog : 0 < Real.log ((s : ℝ) + 1) := by
+    apply Real.log_pos
+    have : 1 ≤ s := Nat.le_sqrt.mpr (by omega)
+    have : (1 : ℝ) ≤ s := by exact_mod_cast this
+    linarith
+  have hbig := card_large_primes_mul_log_le n
+  have hbig' : (((Nat.primesLE n).filter (fun p => s < p)).card : ℝ)
+      ≤ Real.log 4 * n / Real.log ((s : ℝ) + 1) := by
+    rw [le_div_iff₀ hlog]; exact hbig
+  have h1 : ((Nat.primesLE n).card : ℝ) ≤ (((Nat.primesLE n).filter (fun p => ¬ s < p)).card : ℝ)
+      + (((Nat.primesLE n).filter (fun p => s < p)).card : ℝ) := by exact_mod_cast hsplit
+  have h2 : (((Nat.primesLE n).filter (fun p => ¬ s < p)).card : ℝ) ≤ (s : ℝ) + 1 := by
+    exact_mod_cast hsmall
+  linarith
+
+lemma tendsto_sqrt_atTop : Tendsto (fun n : ℕ => ((Nat.sqrt n : ℕ) : ℝ)) atTop atTop := by
+  apply tendsto_natCast_atTop_atTop.comp
+  rw [tendsto_atTop_atTop]
+  intro b
+  exact ⟨b * b, fun n hn => Nat.le_sqrt.mpr hn⟩
+
+/-- **L8.** The primes have natural density zero: `π n / n → 0`. -/
+theorem tendsto_primeCounting_div : Tendsto (fun n : ℕ => (Nat.primeCounting n : ℝ) / n) atTop (𝓝 0) := by
+  -- upper envelope g(t) = 2/t + log 4 / log (t+1), evaluated at t = √n
+  have hg : Tendsto (fun t : ℝ => 2 / t + Real.log 4 / Real.log (t + 1)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun t : ℝ => 2 / t) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
+    have h2 : Tendsto (fun t : ℝ => Real.log 4 / Real.log (t + 1)) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop
+        (Real.tendsto_log_atTop.comp (tendsto_atTop_add_const_right _ 1 tendsto_id))
+    simpa using h1.add h2
+  have hcomp := hg.comp tendsto_sqrt_atTop
+  apply squeeze_zero' (Eventually.of_forall fun n => by positivity) _ hcomp
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  simp only [Function.comp]
+  set s := Nat.sqrt n
+  have hs1 : 1 ≤ s := Nat.le_sqrt.mpr (by omega)
+  have hsR : (1 : ℝ) ≤ s := by exact_mod_cast hs1
+  have hss : s * s ≤ n := Nat.sqrt_le n
+  have hnR : ((s : ℝ) * s) ≤ n := by exact_mod_cast hss
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlog : 0 < Real.log ((s : ℝ) + 1) := Real.log_pos (by linarith)
+  have hb := primeCounting_le n
+  rw [div_le_iff₀ hnpos]
+  -- π n ≤ (s+1) + log4·n/log(s+1) ≤ (2/s)·n + (log4/log(s+1))·n
+  have e1 : ((s : ℝ) + 1) ≤ 2 / s * n := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by linarith)]
+    nlinarith
+  have e2 : Real.log 4 * n / Real.log ((s : ℝ) + 1) = Real.log 4 / Real.log ((s : ℝ) + 1) * n := by
+    ring
+  nlinarith [e1, e2, hb]
+
+
+/-- Primes in the dyadic block `(2^j, 2^(j+1)]`. -/
+def block (j : ℕ) : Finset ℕ := (Nat.primesLE (2 ^ (j + 1))).filter (fun p => 2 ^ j < p)
+
+/-- **L2a.** `#block j · (j · log 2) ≤ log 4 · 2^(j+1)` (from `θ x ≤ x log 4`). -/
+lemma card_block_mul_le (j : ℕ) :
+    ((block j).card : ℝ) * (j * Real.log 2) ≤ Real.log 4 * 2 ^ (j + 1) := by
+  calc ((block j).card : ℝ) * (j * Real.log 2)
+      = ∑ p ∈ block j, Real.log ((2 : ℝ) ^ j) := by
+        rw [sum_const, nsmul_eq_mul, Real.log_pow]
+    _ ≤ ∑ p ∈ block j, Real.log (p : ℝ) := by
+        apply sum_le_sum
+        intro p hp
+        simp only [block, mem_filter] at hp
+        apply Real.log_le_log (by positivity)
+        exact_mod_cast hp.2.le
+    _ ≤ ∑ p ∈ Nat.primesLE (2 ^ (j + 1)), Real.log (p : ℝ) := by
+        apply sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+        intro p hp _
+        exact Real.log_nonneg (by exact_mod_cast (Nat.mem_primesLE.1 hp).2.one_lt.le)
+    _ = θ ((2 ^ (j + 1) : ℕ) : ℝ) := (theta_eq_sum_primesLE_log _).symm
+    _ ≤ Real.log 4 * ((2 ^ (j + 1) : ℕ) : ℝ) := theta_le_log4_mul_x (by positivity)
+    _ = Real.log 4 * 2 ^ (j + 1) := by push_cast; ring
+
+/-- **L2b.** For `j ≥ 1`, the reciprocals of the primes in block `j` sum to at most `4 / j`. -/
+lemma sum_inv_block_le {j : ℕ} (hj : 1 ≤ j) :
+    ∑ p ∈ block j, (1 : ℝ) / p ≤ 4 / j := by
+  have hjR : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hl4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; push_cast; ring
+  have h2j : (0 : ℝ) < 2 ^ j := by positivity
+  -- each term is at most 1/2^j
+  have hterm : ∑ p ∈ block j, (1 : ℝ) / p ≤ (block j).card * (1 / 2 ^ j) := by
+    rw [← nsmul_eq_mul, ← sum_const]
+    apply sum_le_sum
+    intro p hp
+    simp only [block, mem_filter] at hp
+    apply one_div_le_one_div_of_le h2j
+    exact_mod_cast hp.2.le
+  have hc := card_block_mul_le j
+  rw [hl4] at hc
+  -- card ≤ 4·2^j / j
+  have hcard : ((block j).card : ℝ) ≤ 4 * 2 ^ j / j := by
+    rw [le_div_iff₀ (by linarith)]
+    have : ((block j).card : ℝ) * j * Real.log 2 ≤ 4 * 2 ^ j * Real.log 2 := by
+      calc ((block j).card : ℝ) * j * Real.log 2 = ((block j).card : ℝ) * (j * Real.log 2) := by ring
+        _ ≤ 2 * Real.log 2 * 2 ^ (j + 1) := hc
+        _ = 4 * 2 ^ j * Real.log 2 := by ring
+    nlinarith
+  calc ∑ p ∈ block j, (1 : ℝ) / p ≤ (block j).card * (1 / 2 ^ j) := hterm
+    _ ≤ (4 * 2 ^ j / j) * (1 / 2 ^ j) := by gcongr
+    _ = 4 / j := by field_simp
+
+/-- Primes in `(2^a, 2^b]`. -/
+def primesBetween (a b : ℕ) : Finset ℕ := (Nat.primesLE (2 ^ b)).filter (fun p => 2 ^ a < p)
+
+/-- **L2c.** For `a ≥ 1`: `∑_{2^a < p ≤ 2^b} 1/p ≤ ∑_{a ≤ j < b} 4/j`. -/
+lemma sum_inv_primesBetween_le {a : ℕ} (ha : 1 ≤ a) (b : ℕ) :
+    ∑ p ∈ primesBetween a b, (1 : ℝ) / p ≤ ∑ j ∈ Ico a b, (4 : ℝ) / j := by
+  induction b with
+  | zero =>
+    have hempty : primesBetween a 0 = ∅ := by
+      apply Finset.eq_empty_of_forall_notMem
+      intro p hp
+      simp only [primesBetween, mem_filter, Nat.mem_primesLE] at hp
+      have : 1 ≤ 2 ^ a := Nat.one_le_two_pow
+      simp at hp; omega
+    rw [hempty, sum_empty]
+    exact sum_nonneg fun j _ => by positivity
+  | succ b ih =>
+    by_cases hab : a ≤ b
+    · have hsub : primesBetween a (b + 1) ⊆ primesBetween a b ∪ block b := by
+        intro p hp
+        simp only [primesBetween, block, mem_filter, Nat.mem_primesLE, mem_union] at hp ⊢
+        by_cases h : p ≤ 2 ^ b
+        · left; exact ⟨⟨h, hp.1.2⟩, hp.2⟩
+        · right; exact ⟨hp.1, by omega⟩
+      calc ∑ p ∈ primesBetween a (b + 1), (1 : ℝ) / p
+          ≤ ∑ p ∈ primesBetween a b ∪ block b, (1 : ℝ) / p :=
+            sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => by positivity)
+        _ ≤ ∑ p ∈ primesBetween a b, (1 : ℝ) / p + ∑ p ∈ block b, (1 : ℝ) / p := by
+            rw [← sum_union_inter]
+            have : 0 ≤ ∑ p ∈ primesBetween a b ∩ block b, (1 : ℝ) / p :=
+              sum_nonneg fun p _ => by positivity
+            linarith
+        _ ≤ ∑ j ∈ Ico a b, (4 : ℝ) / j + 4 / b := by
+            gcongr
+            exact sum_inv_block_le (by omega)
+        _ = ∑ j ∈ Ico a (b + 1), (4 : ℝ) / j := by
+            rw [sum_Ico_succ_top hab]
+    · have hempty : primesBetween a (b + 1) = ∅ := by
+        apply Finset.eq_empty_of_forall_notMem
+        intro p hp
+        simp only [primesBetween, mem_filter, Nat.mem_primesLE] at hp
+        have : 2 ^ (b + 1) ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (by omega)
+        omega
+      rw [hempty, sum_empty]
+      exact sum_nonneg fun j _ => by positivity
+
 
 /-- **L3a (CRT counting, two moduli).** For coprime nonzero `a, b`, counting `n < a*b` by the residues
 `n % a`, `n % b` factors as a product. -/
@@ -187,7 +401,7 @@ lemma offdiag_bound (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) {z : ℕ} (hz :
           simp only [hg]
           rw [prod_ite, prod_const_one, mul_one]
       _ ≤ ∏ q ∈ S.filter (fun q => d % q = d' % q), (z : ℝ) / (z - 1) := by
-          apply prod_le_prod
+          apply Finset.prod_le_prod
           · intro q hq
             have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast (hS q (mem_filter.1 hq).1).two_le
             exact div_nonneg (by linarith) (by linarith)
@@ -205,7 +419,7 @@ lemma offdiag_bound (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) {z : ℕ} (hz :
     · norm_num
   rw [← prod_mul_distrib, sq, ← prod_mul_distrib]
   calc ∏ q ∈ S, ((((range q).filter (fun r => r ≠ d % q ∧ r ≠ d' % q)).card : ℝ) * q)
-      ≤ ∏ q ∈ S, ((((q : ℝ) - 1) * ((q : ℝ) - 1)) * g q) := prod_le_prod hg_nonneg hpt
+      ≤ ∏ q ∈ S, ((((q : ℝ) - 1) * ((q : ℝ) - 1)) * g q) := Finset.prod_le_prod hg_nonneg hpt
     _ = (∏ q ∈ S, (((q : ℝ) - 1) * ((q : ℝ) - 1))) * ∏ q ∈ S, g q := prod_mul_distrib
     _ ≤ (∏ q ∈ S, (((q : ℝ) - 1) * ((q : ℝ) - 1))) * ((z : ℝ) / (z - 1)) ^ k := by
         apply mul_le_mul_of_nonneg_left hgprod
@@ -336,5 +550,72 @@ lemma card_common_le (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) {z k d d' : �
     · exact h0
   have : z ^ (k + 1) ≤ z ^ T.card := Nat.pow_le_pow_right hz1 h
   omega
+
+/-- **L8a (CRT counting, relation form).** For coprime nonzero `a, b`:
+`#{n < a*b : R (n % a) (n % b)} = ∑_{r < a} #{s < b : R r s}`. -/
+lemma crt_card_rel {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (co : a.Coprime b)
+    (R : ℕ → ℕ → Prop) [∀ r, DecidablePred (R r)] :
+    ((range (a * b)).filter (fun n => R (n % a) (n % b))).card
+      = ∑ r ∈ range a, ((range b).filter (R r)).card := by
+  have hprod : ((range a ×ˢ range b).filter (fun x => R x.1 x.2)).card
+      = ∑ r ∈ range a, ((range b).filter (R r)).card := by
+    rw [card_eq_sum_ones, sum_filter, sum_product]
+    apply sum_congr rfl; intro r _
+    rw [card_eq_sum_ones, sum_filter]
+  rw [← hprod]
+  apply card_nbij' (fun n => (n % a, n % b)) (fun x => (Nat.chineseRemainder co x.1 x.2 : ℕ))
+  · intro n hn
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq, mem_product] at hn ⊢
+    exact ⟨⟨Nat.mod_lt _ (Nat.pos_of_ne_zero ha), Nat.mod_lt _ (Nat.pos_of_ne_zero hb)⟩, hn.2⟩
+  · intro x hx
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq, mem_product] at hx ⊢
+    have h1 : (Nat.chineseRemainder co x.1 x.2 : ℕ) % a = x.1 := by
+      rw [(Nat.chineseRemainder co x.1 x.2).prop.1, Nat.mod_eq_of_lt hx.1.1]
+    have h2 : (Nat.chineseRemainder co x.1 x.2 : ℕ) % b = x.2 := by
+      rw [(Nat.chineseRemainder co x.1 x.2).prop.2, Nat.mod_eq_of_lt hx.1.2]
+    refine ⟨Nat.chineseRemainder_lt_mul co _ _ ha hb, ?_⟩
+    rw [h1, h2]; exact hx.2
+  · intro n hn
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hn
+    have hu := Nat.chineseRemainder_modEq_unique co (z := n) (Nat.mod_modEq n a).symm (Nat.mod_modEq n b).symm
+    have hlt := Nat.chineseRemainder_lt_mul co (n % a) (n % b) ha hb
+    unfold Nat.ModEq at hu
+    rw [Nat.mod_eq_of_lt hn.1, Nat.mod_eq_of_lt hlt] at hu
+    exact hu.symm
+  · intro x hx
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq, mem_product] at hx
+    ext
+    · show (Nat.chineseRemainder co x.1 x.2 : ℕ) % a = x.1
+      rw [(Nat.chineseRemainder co x.1 x.2).prop.1, Nat.mod_eq_of_lt hx.1.1]
+    · show (Nat.chineseRemainder co x.1 x.2 : ℕ) % b = x.2
+      rw [(Nat.chineseRemainder co x.1 x.2).prop.2, Nat.mod_eq_of_lt hx.1.2]
+
+/-- **L8b (periodic counting).** Counting `n < T*m` by `n % T` gives exactly `m` copies of one period. -/
+lemma card_filter_mod_range_mul (T m : ℕ) (_hT : 0 < T) (B : ℕ → Prop) [DecidablePred B] :
+    ((range (T * m)).filter (fun n => B (n % T))).card = m * ((range T).filter B).card := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.mul_succ, range_add, filter_union, card_union_of_disjoint, ih, filter_map, card_map]
+    · rw [Nat.succ_mul]
+      congr 1
+      congr 1
+      apply filter_congr
+      intro r hr
+      simp only [Function.comp, addLeftEmbedding_apply]
+      rw [Nat.add_mod, Nat.mul_mod_right, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (mem_range.1 hr)]
+    · exact disjoint_filter_filter (disjoint_range_addLeftEmbedding _ _)
+
+/-- **L8c.** For any `x`, `#{n < x : B (n % T)} ≤ (x / T + 1) · #{r < T : B r}`. -/
+lemma card_filter_mod_le (T x : ℕ) (hT : 0 < T) (B : ℕ → Prop) [DecidablePred B] :
+    ((range x).filter (fun n => B (n % T))).card ≤ (x / T + 1) * ((range T).filter B).card := by
+  rw [← card_filter_mod_range_mul T (x / T + 1) hT B]
+  apply card_le_card
+  apply filter_subset_filter
+  intro n hn
+  have h := Nat.lt_div_mul_add hT (a := x)
+  have e : T * (x / T + 1) = x / T * T + T := by ring
+  rw [mem_range] at hn ⊢
+  rw [e]; omega
 
 end Erdos385.TheoremB

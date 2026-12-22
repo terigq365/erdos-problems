@@ -1,5 +1,5 @@
 # Lean blueprint: Theorem B (Erdős 385, almost-all form of part (ii))
-File: fc/Scratch385/TheoremB.lean (compiles against the local Mathlib).
+File: erdos-385/TheoremB_progress.lean (one file, no sorry, compiles against Mathlib + formal-conjectures).
 Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 
 ## Done (compiles, no sorry)
@@ -14,6 +14,8 @@ Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 - L4 `sum_Y`: Σ_{n<P} Y(n) = |D|·∏(q−1), exact.
 - L5 `sum_Y_sq`: exact second moment, with per-prime count `card_filter_ne_ne` (q−1 or q−2).
 - L6 `sq_sum_le_card_pos_mul`: (ΣY)² ≤ #{Y>0}·ΣY² (Cauchy–Schwarz).
+- L7a `offdiag_bound`, L7b `card_Y_zero_le` (key inequality), L7c `card_common_le`.
+- L8a `crt_card_rel` (CRT, relation form), L8b/L8c periodic counting.
 
 ## Remaining lemmas (in proof order)
 - L2 Prime sums by dyadic blocks: from Mathlib `theta_le_log4_mul_x`, the primes in (2^j, 2^{j+1}] number ≤ 4·2^j/j.
@@ -31,3 +33,10 @@ Target: `density_zero (K) : density {n | F n < n + K} = 0`.
 
 Effort estimate: roughly 1,500–3,000 Lean lines, i.e. multiple sessions. L3 and L5 are the heaviest.
 Not an Erdős-problem solution: it is a machine-checked partial result toward 385(ii).
+
+## Remaining (updated)
+1. Product lower bound ∏_{2^a<q≤2^b}(1−1/q) ≥ exp(−8 Σ_{a≤j<b} 1/j) (via 1−t ≥ e^{−2t}, L2c, harmonic bound).
+2. Local step: for n ≥ d, if n−d is coprime to all primes ≤ 2^b and not prime, then F n ≥ n + K (witness lemma).
+3. Parameters by one integer a: z = 2^a, b = 3·2^a, y = 2^{b−1}, Q = primorial(2^a) ≤ 4^{2^a}, D_r = {r' + Q(j+1) : j < 2^{2^a−2}}.
+   Show 1/μ(a) + ρ(a) − 1 → 0.
+4. Assembly: bad set ⊆ periodic set (L8a + L7b) ∪ prime shifts (L8) ∪ finite set; then the density limit.

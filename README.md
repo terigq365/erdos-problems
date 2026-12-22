@@ -20,7 +20,7 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   The proof is elementary (CRT, Chebyshev, a second moment).
 - **Lean formalization of Theorem B** (in progress) [Lean-checked pieces]: the witness lemma, π(n)/n → 0,
   dyadic prime-sum bounds, CRT counting, exact first and second moments, Cauchy–Schwarz, and the key second-moment
-  inequality. Files: `erdos-385/*.lean`. Plan: `erdos-385/theoremB_lean_blueprint.md`.
+  inequality. File: `erdos-385/TheoremB_progress.lean`. Plan: `erdos-385/theoremB_lean_blueprint.md`.
 - Context: Tao (2024 blog comment) expects far stronger almost-all results (F(n) − n ≈ n^{1/2}) to be within reach
   with Huxley/Guth–Maynard methods. He gave a sketch only. Theorems A and B are modest by comparison.
 
