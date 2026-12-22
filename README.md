@@ -32,6 +32,8 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 - **Theorem F** [paper proof, unrefereed]: for every ε > 0, a positive proportion of n have F(n) ≥ n + √n − n^{1/4+ε}.
   With Theorem D, this shows the exponent 1/4 is sharp. The method is a second moment plus a 4-dimensional Selberg sieve.
   See `erdos-385/theoremD_second_order.md`.
+- **Theorem F′** [paper proof, unrefereed]: a positive proportion of n have F(n) ≥ n + √n − U·n^{1/4} log n.
+  With Theorem D, the deficit is ≍ n^{1/4} log n on a positive proportion, the scale of Conjecture E.
 - **Theorem C⁺** [paper proof, unrefereed]: quantitative Theorem C. For almost all n, F(n) ≥ n + √n − √n·exp(−c(log n)^{1/3−o(1)}).
   It also explains why power savings need a new decomposition. See §6 of `erdos-385/theoremC_sqrt_almost_all.md`.
 - **Theorem D, elementary form, is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremD.density_zero_deficit`.

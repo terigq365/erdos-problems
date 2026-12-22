@@ -157,3 +157,56 @@ They lie inside R₀ and are covered by the same bound.) Hence Q ≪_ε A³H/(xL
 - Huxley's almost-all short-interval PNT (intervals y^{1/6+δ}) is more than enough for intervals of length x^{1/2+ε}.
 - Literature: no prior result of this type was found on the problem page or forum thread for Erdős 385
   (forum checked 2026-12). Label: paper proof, unrefereed.
+
+## Theorem F′ (the order n^{1/4} log n is attained on a positive proportion) [paper proof, unrefereed]
+
+**Theorem F′.** There is an absolute constant U such that {n : d(n) ≤ U·n^{1/4} log n} has positive lower density.
+
+With Theorem D (sharp form: #{n ≤ x : d(n) ≤ u·n^{1/4} log n} ≪ u²x), this pins down the true size of the deficit
+on a positive proportion of n: it is ≍ n^{1/4} log n. That is exactly the scale of Conjecture E.
+
+### Changes from the proof of Theorem F
+Take A = √x·L and H = √x·L, so 4A + H ≪ n^{1/4} log n. The windows, good x (Huxley), first moment and
+Paley–Zygmund steps are unchanged. The diagonal condition xL² ≪ AH now holds with ≍, which still gives a positive
+proportion. Only the bound **Q ≪ A³H/(xL⁴)** needs a new proof, because the sieve level must now be a power of x.
+
+**Hyperbola coordinates.** Put b = x − a' (so p' = b), u = a − a' and w = a + a' + s. This is a unimodular change of
+variables. The four primes become
+  p = b − u, p' = b, q = b + w, q' = b − u + w − k,
+and the closeness condition becomes |kb − uw| < H, with w ∈ [A, 10A] and |k| ≤ 20L².
+- **k = 0:** |u| < H/w ≤ 1, so u = 0. Those are the diagonal pairs, which are excluded.
+- **k ≠ 0:** |u| ≥ x/(20A) = A/(20L²).
+
+**Sieve with smooth weights.** For each fixed k ≠ 0, apply the 4-dimensional Selberg upper-bound sieve, at level
+D = z² = x^{1/9}, to the weight
+  Φ(b,u,w) = ω₁(b)·ω₂(x − b + u)·ω₃(w)·φ((uw − kb)/H) ≥ 1_{region}.
+Here the ω's are smooth majorants of the box conditions at scale A, and φ is a smooth majorant of 1_{[−1,1]}
+supported in [−2,2]. The local densities are as in Theorem F (𝔖(k) ≪ 1), and V(z) ≍ L⁻⁴.
+
+**Remainders via Poisson + van der Corput.** Fix d ≤ D, a class (c₁, c₂) of (u, w) mod d, and b.
+- Poisson summation in w gives
+  Σ_{w≡c₂} Φ = (1/d) Σ_h Φ̂(h/d) e(hc₂/d), with Φ̂(ξ) = (H/u)·e(−ξkb/u)·I_u(ξ).
+  Here I_u is smooth in u and negligible once |ξ| > u·x^{ε}/H. So only |h| ≤ H′ := d·x^{ε} matter.
+- **h = 0** gives the main term (1/d²)∫∫Φ, up to an Euler–Maclaurin error ≪ L²/d.
+- **h ≠ 0:** write u = c₁ + dt, with t ≤ T = A/d. The phase is g(t) = hkb/(d(c₁+dt)), and g'' ≍ hλ with
+  λ = kb·d/u³ ∈ [d/A, dL⁶/A]. Van der Corput's second-derivative test, with partial summation for the smooth
+  amplitude H/u ≤ 20L²H/A, gives
+  Σ_{0<|h|≤H′} |…| ≪ x^{ε}(H/(dA))·[T(H′λ)^{1/2}H′ + (λ)^{−1/2}H′^{1/2}] ≪ x^{2ε}(A/H^{1/2} + H^{1/2}/d).
+- **Totals.** Sum over b ≡ c₃ (≪ A/d values), over the ≪ 12^{ω(d)}d² classes in which d | ∏fᵢ, and over d ≤ D:
+  Σ_d |r_d| ≪ x^{3ε}·D²·A^{3/2} = x^{3ε}·x^{2/9}·x^{3/4}L^{3/2},
+  which is o(AH/L⁴) = o(xL^{−2}). The main term per k is ≪ AH/L⁴. Summing over the ≤ 40L² values of k
+  gives Q ≪ L²·AH/L⁴ = A³H/(xL⁴), as required. ∎
+
+### Audit (self-check, 2026-12-22)
+- The change of variables is unimodular: a' = x − b, a = a' + u, s = w − a − a'.
+- Lower bound w ≥ A: s ≥ −A and a + a' ≥ 2A. Hence u ≠ 0 forces k ≠ 0, and |u| ≥ |kb|/(10A) − H/A.
+- Van der Corput requires g'' ≍ hλ on each dyadic u-range. Dyadic splitting costs one log.
+  The ratio of λ's across the u-range is L⁶, absorbed into x^{ε}.
+- The Fourier truncation |h| ≤ d·x^{ε}: I_u(ξ) is an integral over y ∈ [−2,2] of a smooth function times e(−ξHy/u),
+  whose integrand has bounded y-derivatives: w moves by only 4H/u ≤ 80L² over y ∈ [−2,2], while ω₂ and ω₃
+  vary at scale A. Hence I_u(ξ) ≪_N (1 + |ξ|H/u)^{−N}.
+- Van der Corput, term by term: amplitude (1/d)(H/u) ≤ 20L²H/(dA), times T·λ^{1/2}H′^{3/2} + λ^{−1/2}H′^{1/2}.
+  With T = A/d, λ ≤ dL⁶/A and H′ = d·x^{ε}, this gives H·A^{−1/2}x^{2ε} + H·A^{−1/2}x^{2ε}/d, as stated (A = H).
+- The exponents leave a power to spare: D²A^{3/2} = x^{2/9}·x^{3/4+o(1)} = x^{35/36+o(1)}, versus AH/L⁴ = x^{1−o(1)}.
+- **Not proved:** almost all n (Conjecture E predicts d(n) ≍ n^{1/4} log n for almost all n, with Rayleigh law).
+  The second-moment method only gives a positive proportion.
