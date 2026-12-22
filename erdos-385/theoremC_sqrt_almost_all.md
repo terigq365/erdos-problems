@@ -652,3 +652,44 @@ condition is that every window (N − √N/2, N] contains a *balanced* semiprime
 - *What a breakthrough needs.* A genuinely parity-breaking input for balanced semiprimes in √x-windows, i.e.
   (★). We found no further reduction that avoids it.
 - *Status.* 385(i) is unproved.
+
+### 8.10 Henriksson's proof, read in full: a "box" method, with no phase information [analysis, 2026-12-22]
+
+We read the Zenodo PDF (v3, 21 Nov 2026, extracted locally). Below, N = √x, L = log N, and θ(y) = Σ_{p≤y} log p.
+
+**The method.**
+- *Analytic input.* The only analytic input is the RH mean-square estimate of Chirre–Hagen (Thm 3):
+    ∫₁^Y |θ((1+δ)v) − θ(v) − δv|² dv ≤ 2.5571·δY²·log²(2.0001/δ).
+  This is a Selberg-type estimate, explicit.
+- *Choosing the intervals.* Take δ = 512L²/N, so each factor interval (v, (1+δ)v] has length h = δv ≍ L².
+- *Exceptional starts.* By Chebyshev's inequality, the starts v where θ((1+δ)v) − θ(v) < δv/2 have measure
+  ≤ N/24 in both I = [3N/2, 2N] and J = [N/2, 2N/3].
+- *Good starts.* So a set of t ∈ I of measure ≥ 7N/24 is good for both t and x/t, i.e. both intervals are
+  prime-rich.
+- *Counting.* Integrate A(t)A(x/t) over the good t, where A counts primes in (t, (1+δ)t]. Each product pq is
+  counted on a set of t of length ≤ 2δN. This gives ≥ (14/3)N distinct pq in (x, x + 3δx], and 3δx = 384√x(log x)².
+  We checked this arithmetic.
+
+**What the method does not use.** Phase information. Each factor is controlled separately, in mean square, and the
+two "good" sets are intersected by measure alone. No cancellation is used in any correlation between the two
+factors.
+
+**Where the L² comes from, and the floor of this approach.**
+- *Floor under RH.* Under RH, the mean square gives prime-count error ≈ √h·L for a typical interval of length h.
+  The intervals are typically prime-rich iff h ≫ L². This is Selberg's classical barrier; it costs L² for every
+  box method under RH.
+- *Floor under pair correlation.* Under the pair-correlation conjecture, via the Goldston–Montgomery equivalence
+  (variance ≈ h·log(Y/h)), the threshold drops to h ≫ L^{1+ε}. That gives a window √x·L^{1+ε}. This is heuristic
+  and not checked in detail.
+- *Hard floor below h ≍ L.* Below h ≍ L, a typical box interval contains no prime. The good sets then have
+  measure o(N), and intersecting them by measure fails.
+- *What is left below that floor.* Below h ≍ L one must show that A(t) and A(x/t) are positive simultaneously,
+  more often than independence-by-measure allows. That is the correlation ∫A(t)A(x/t)dt as a genuine correlation.
+  At h ≍ 1 (the 385(i) window √x/2) it is exactly the hyperbola sum N(x) of §8.5 and the inequality (★).
+
+**Conclusion.**
+- *Same barrier.* Henriksson's argument confirms the picture of §8.5–8.9.
+- *Within box methods.* Box methods can reach √x·L^{1+ε} at best (conditionally), never √x.
+- *What closing 385(i) needs.* Phase or correlation input between the two factors, i.e. (★).
+- *What the paper does not offer.* No step of the paper supplies or suggests such input.
+- *Status.* 385(i) is unproved.
