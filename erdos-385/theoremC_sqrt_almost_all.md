@@ -15,8 +15,10 @@ So (F(n) − n)/√n → 1 along a set of density one, and the trivial upper bou
 
 **Relation to prior work** (checked 2026-12-21 against erdosproblems.com/385, its forum thread, and the
 comments on Tao's Aug 2024 post):
-- Tao (comment, 19 Aug 2024) sketched F(n) = n + n^{1/2−o(1)} for almost all n and called it "well within reach".
-  Theorem C is a complete proof of a sharper form: constant 1 − o(1), and exceptions ≪ x/(log x)^A.
+- Tao (comment, 19 Aug 2024) called the density-zero version "well within reach" and suggested that
+  Huxley/Guth–Maynard-type methods give F(n) = n + n^{1/2−o(1)} for almost all n. He gave no written proof.
+  Theorem C proves a sharper form, with constant 1 − o(1) and exceptions ≪ x/(log x)^A, and needs only the classical
+  mean value theorem plus the Vinogradov–Korobov region. No zero-density estimates are used.
 - It implies our Theorem B (density form). Theorem B stays useful because its proof is elementary and Lean-checked.
 - It says nothing about 385(i) or 385(ii), which concern every large n. Those remain open.
 
@@ -60,7 +62,11 @@ Let A(s) = Σ a_m m^{-s} with real |a_m| ≤ 1, finitely supported, and let σ =
 (Annals of Math. 183 (2016); arXiv:1501.04585), §7, followed line by line. That proof fixes T₀ = (log X)^{1/15} and
 h₂ = X/(log X)^{1/5}, and assumes Σ|a_m|/m ≪ 1. It nowhere uses these values except to evaluate the first term.
 
-By Perron's formula, S_j(x) = (1/2πi)∫_{(1)} A(s)((x+h_j)^s − x^s)/s ds. Split the integral at |t| = T₀.
+By Perron's formula, S_j(x) = (1/2πi)∫_{(1)} A(s)((x+h_j)^s − x^s)/s ds, as a symmetric limit. This counts the
+endpoints m = x and m = x + h_j with weight 1/2. That is harmless: S₁ = 0 whenever [x, x+h₁] has no m, and the
+lower bound for S₂ in §4 counts only interior m. Split the integral at |t| = T₀.
+(*Interchange of integrals.* Below, carry out each step with the s-integral truncated at |t| ≤ T'. The resulting
+bound is uniform in T', and the truncated V_j → V_j for almost every x, so Fatou's lemma gives the claim.)
 
 - *Low part U_j.* For |s| ≤ T₀ + 1 and u = h_j/x ≤ 1/T₀,
   ((1+u)^s − 1)/s = u + O(|s|u²). So U_j(x)/h_j = (1/x)(1/2πi)∫_{|t|≤T₀} A(s)x^s ds + O(σT₀²h_j/X).
@@ -88,7 +94,10 @@ By Perron's formula, S_j(x) = (1/2πi)∫_{(1)} A(s)((x+h_j)^s − x^s)/s ds. Sp
 powers. Integrate by parts, and use the truncated explicit formula ψ(u) = u − Σ_{|γ|≤T'} u^ρ/ρ + O(u log²(uT')/T')
 (Davenport, *Multiplicative Number Theory*, ch. 17) with T' = X³.
 - The main term ∫ u^{−1−it}/log u du becomes ∫ e^{−itv}/v dv after substituting v = log u, which is ≪ 1/(|t|L).
-- The remainder term contributes ≪ (1+|t|)L²/T' ≪ L²/X.
+- The smooth terms of the explicit formula (u itself, and −log 2π − ½log(1 − u^{−2})) are integrated back as
+  ∫w(u)c'(u)du; for these, c' ≪ u^{−3}. Do *not* bound them through w', which is of size |t|/u², with |t| up to X².
+  Only the genuine remainder R(u) = O(u log²(uT')/T' + log u·min(1, u/(T'⟨u⟩))) goes through ∫R w'. With T' = X³
+  and |t| ≤ X², that gives ≪ (1+|t|)L/T' ≪ L/X. The boundary terms [wR] are ≪ 1/P₁.
 - Each zero contributes ∫_{P₁}^{P₂} u^{ρ−2−it}/log u du ≪_η P₁^{β−1}L^{−1}/(1 + |γ−t|).
   The sum over |γ| ≤ T' of 1/(1+|γ−t|) is ≪ L², and by the Vinogradov–Korobov zero-free region
   (β ≤ 1 − c(log|γ|+3)^{−2/3}(log log(|γ|+3))^{−1/3}) with log T' ≍ log P₁ ≍ L, P₁^{β−1} ≤ exp(−c' L^{1/3}(log L)^{−1/3}). ∎
@@ -111,12 +120,18 @@ where R₁, R₂, R₃ are the three terms of Lemma 1. Here σ ≤ (Σ_{𝒫} 1/
 - **R₃**, for t ∈ [X/h₁, X²]: split dyadically and apply (I3) and (I2). This gives
   ≪ L^{−2A−6} · (X/h₁)² Σ_T T^{−2}(T + √X)/(√X L) ≪_η L^{−2A−7}.
   For t ≥ X², apply (I2) to A itself: ∫_{−2T}^{2T}|A|² ≪ (T + 4X)·Σ a_m/m² ≪ (T + X)/(X L²).
-  This part is ≪ (X/h₁)²/X² ≪_η 1/X.
+  So this part is ≪ (X/h₁)² Σ_{T≥X²} T^{−1}/(X L²) ≪ (4X/η²)·X^{−3} ≪_η X^{−2}.
 
 So meas{x ∈ [X, (1+η)X] : S₁(x) = 0} ≪_{η,A} X/L^{2A+3}, and by §1 the same bound holds for the number of not-good n.
 Summing over the blocks [X_k, (1+η)X_k] proves Theorem C. ∎
 
-## 5. Open points and checks to do
+## 5. Audit (2026-12-21) and open points
+
+Self-audit completed: the reduction, the integer → real counting, every exponent (R₁ = L^{−2A−12}, R₂, R₃ = L^{−2A−7}),
+Lemma 1 against MR's text, and (I3). Fixed in this version: the Perron endpoint convention, the Fatou justification,
+the smooth terms in (I3), and the t ≥ X² arithmetic. No mathematical error was found. An independent expert check
+is still needed.
+
 
 - (I3) is standard, but the exact constants in the VK region are irrelevant here: only log T' ≍ log P₁ is used.
 - Lemma 1 is stated as a direct re-run of MR's proof. An independent line-by-line check by a referee would be welcome.

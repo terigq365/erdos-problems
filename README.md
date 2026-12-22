@@ -16,7 +16,8 @@ Novelty: **[no prior source found]** means we searched and found none. It is not
 F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of m.
 - **Theorem A** [paper proof, unrefereed]: F(p+1) > p+1 for all but o(π(x)) primes p ≤ x.
   So the exceptional n, which all have the form prime + 1, are rare even among those. File: `erdos-385/erdos385_almost_all_primes.md`.
-- **Theorem B** [Lean-checked; see below]: for every g(n) → ∞ with g = o(log n), F(n) − n ≥ g(n) on a set of density one.
+- **Theorem B** [paper proof; its fixed-K form is Lean-checked, see below]: for every g(n) → ∞ with g = o(log n),
+  F(n) − n ≥ g(n) on a set of density one. Lean checks the fixed-K form: for each K, F(n) ≥ n + K on a set of density one.
   The proof is elementary (CRT, Chebyshev, a second moment).
 - **Theorem B is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremB.density_zero (K)` says that for every K,
   {n : F n < n + K} has natural density 0. No `sorry`; it depends only on the standard axioms
