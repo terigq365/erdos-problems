@@ -556,3 +556,53 @@ This supports §8.6(a) and (b):
 - *How much is needed.* The numerics show the truth is smaller than the target by a factor of about
   N/L^{O(1)}, so only a log-power saving over the trivial bound is required.
 - *Status.* This is the most concentrated form of the 385(i) obstruction found so far. 385(i) is unproved.
+
+### 8.8 Attacking the decoupling: every route closes onto one statement (★) [analysis, 2026-12-22]
+
+We tried three ways to decouple the floor-coincidence part of §8.7. Each one reduces to the same t-integral.
+
+**Route 1: Bessel / large sieve over dilates.**
+- *Reduction.* By Cauchy–Schwarz over b, Type II reduces to Σ_{b∼B} |⟨Θ', D_b α̃⟩|², where Θ' is the additive
+  Fourier transform of θ' and D_b α̃(ξ) = α̃(bξ).
+- *Gram matrix.* The dilates are almost orthogonal: the Gram entries vanish unless b/b' has a small reduced
+  form, and ‖Gram‖ ≪ A·τ(b)·L.
+- *Result.* Bessel gives Type II ≪ L·(main term). It recovers the trivial bound, up to √τ, and misses the
+  needed L^{−C} by L^{C+1}. That is sharp for Bessel. The truth would follow from Θ' having small projection
+  onto the span of the dilates. But that span is exactly the set of bilinear sequences α ⋆ c, so the
+  statement is Type II again.
+
+**Route 2: un-pinning by regrouping.**
+- *Idea.* In Σ α_a c_b Λ'(n)·1[abn ∈ (x − n, x]], every single variable is pinned. The pair m = an is not:
+  its interval has length P/b ≫ 1. That turns the problem into a genuine Type II sum in (b, m) over short
+  intervals.
+- *Result.* By Mellin it becomes
+    (P/√x)·∫_{|t|≤16P} α̃(t) c̃(t) E(t) x^{it} dt,   with E(t) = Σ_{n∼P} (Λ(n) − 1) n^{−1/2−it}.
+  - The RH sup bound on E loses L^{C+2}.
+  - Plain or |E|-weighted Cauchy–Schwarz loses L^{C+1/2}.
+  - Choosing α, c concentrated near a single height t₀ is harmless (≪ L√P).
+  The danger is spread-out α, c, and against those only phase cancellation helps.
+
+**Route 3: zeros.**
+- *Idea.* Under RH, E(t) ≈ Σ_γ P^{iγ}c(γ − t), so the integral becomes Σ_k (α⋆c)(k)k^{−1/2} Σ_{|γ|≤16P} (x/k)^{iγ}.
+- *Landau–Gonek.* At y = x/k ≍ P and T = 16P, its main term (T/2π)Λ(y)/√y and its error term O(√y·L·log log y)
+  are of the same size, so this route is **borderline**. It would close with a uniform Landau–Gonek error
+  ≪ √y·L^{−C−1} along the family y = x/k.
+- *Why Montgomery's theorem is not enough.* His pair-correlation theorem (under RH, α = log P/log T ≈ 1 − o(1),
+  inside his proven range) controls only the mean square ∫|Σ_γ y^{iγ}K(t − γ)|² dt. Under Cauchy–Schwarz that
+  recovers ∫|E|², and the phase x^{it} is lost.
+
+**Conclusion.**
+- *The common statement.* All routes in §8.2–8.8 (fourth moment, hyperbola Type II, operator norm, multiplicative
+  energy, decoupling) reduce to:
+  (★) |∫_{|t|≤16P} α̃(t) β̃(t) E(t) x^{it} dt| ≪ P·L^{−C} for all |α_a|, |β_b| ≤ 1 with a ∼ A, b ∼ B,
+      AB ≍ 16P, A ∈ [x^δ, x^{1/4}].
+- *What is known about (★).*
+  - Numerically it holds with a power saving (§8.6).
+  - Every argument that does not use the phase x^{it} jointly with α̃β̃ falls short by √L·L^C.
+  - It is beyond RH, and beyond Montgomery's pair-correlation theorem in its proven range.
+- *Why this is the right place for the problem.* (★) is a log-saving Type II estimate for Dirichlet polynomials
+  at T ≍ length, and it is where the parity phenomenon of 385(i) lives. A proof of (★), even under a named
+  hypothesis on zeros, would give 385(i). The most natural candidate hypothesis is a uniform Landau–Gonek
+  error term along the family y = x/k, as in Route 3.
+
+**Status.** 385(i) is unproved. (★) is the single remaining input.
