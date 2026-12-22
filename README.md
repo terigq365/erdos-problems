@@ -13,6 +13,18 @@ Novelty: **[no prior source found]** means we searched and found none. It is not
 ## 1. Possibly new (no prior source found)
 
 ### Erdős 385 / 430
+
+> **Priority correction (2026-12-22).** A later literature check found prior work that we had missed. Credit goes to it:
+> - **Theorem A is superseded.** Gafni–Tao, *Rough numbers between consecutive primes*, arXiv:2508.06463 (Aug 2025),
+>   Thm 1.1, already gives O(X/log²X) exceptions to 385(i), which is stronger.
+> - **Theorem B is prior work.** Aafimalek, github.com/Aafimalek/erdos-385-almost-all (26 Nov 2026), proves it in Lean,
+>   for thresholds T(X) = o(log X) too.
+> - **Theorem C is prior work.** M. Tong, *Erdős problems #385 and #463 for almost all integers*, preprint (Nov 2026),
+>   hexagon:2611.01517, Thm 1.1, gets margin 1 − (log n)^{−κ} with X(log X)^{−A} exceptions. The Aafimalek note,
+>   Theorem 5, has a Lean proof of the density-zero form.
+> Our proofs of A, B and C were found independently, but they are **not new**.
+> For C⁺, D, F, F′, G and H we found no prior source. We checked the Aafimalek note, its references and Gafni–Tao.
+> We could not read Tong's preprint directly, so overlap with it is not ruled out.
 F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of m.
 - **Theorem A** [paper proof, unrefereed]: F(p+1) > p+1 for all but o(π(x)) primes p ≤ x.
   So the exceptional n, which all have the form prime + 1, are rare even among those. File: `erdos-385/erdos385_almost_all_primes.md`.
