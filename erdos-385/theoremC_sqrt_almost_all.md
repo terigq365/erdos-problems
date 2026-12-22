@@ -369,15 +369,24 @@ the prime Dirichlet polynomials in p and q. Then sup_n |S − μ| ≤ ‖h‖₁
   and the target in I′(c) is L^{−8}. **So a method that uses only |h| should not be expected to prove 385(i).** It
   needs cancellation in t at each individual n. That is the Mellin form of the parity problem in Tao's analysis.
 - **Under RH** the gap is worse: sup|Q − main| ≪ √(X/P)·L² gives ‖h‖₁ ≪ √X·L^{3/2}, which is L^{3.5} short.
-- **Parity-free witnesses do exist, but they are too sparse to detect.** If r = n mod p ≤ √k, the witness condition
-  needs only k to be r-rough, not prime. Then k may have one or two prime factors, so its Ω takes both parities
-  and the parity objection does not apply. The expected number of such witnesses is ≍ X^{1/4}/L. A lower bound
-  for them needs to detect {n/p} < X^{−1/4} for primes p ∼ √X, that is, Σ_{h≤X^{1/4}}|Σ_{p∼P} e(hn/p)| ≪ X^{1/2−ε}.
-  That is square-root cancellation in a prime sum with phase N/p. RH does not give it: by Mellin and stationary
-  phase, RH bounds each sum only by ≪ P·h^{1/2}L², which is worse than the trivial bound. This is the one route we
-  found that is not blocked by parity in principle. Its input is a power-saving estimate for Σ_p e(N/p) in the
-  √N range.
+- **Parity-free witnesses: what they would need (corrected 2026-12-22).** An earlier version of this bullet said
+  this route needs only square-root cancellation in Σ_p e(hn/p). **That was wrong**; the obstruction is structural.
+  Exact form: m = n − r is a witness iff m is composite and p(m) > r. When r ≤ m^{1/3}, such an m need not be a
+  semiprime: Ω(m) can take both parities, so parity does not block it. Two facts show this route is not easier.
+  (i) **CRT kills small r.** If every prime ≤ R divides n, then for 2 ≤ r ≤ R some prime ℓ | r with ℓ ≤ r also
+      divides n − r, so no witness has r ≤ R. This is compatible with n − 1 prime. Checked numerically for
+      R ≤ 13 (`scripts/crt_check.py`). Such n ≤ 2X exist for R ≍ log X, and Rankin-type coverings push this to
+      R ≍ log X·log log X·(…). So witnesses with small r cannot settle (i) for all n.
+  (ii) **Sieve dimension.** To show that for every n some m ∈ [n − R, n) has p(m) > n − m, one must sieve a set of
+      R consecutive integers up to level ≈ R. A lower-bound sieve needs the interval length ≥ level^{2+ε}. Even
+      showing that such an interval contains one R-rough number is the Jacobsthal problem, where the best bound
+      (Iwaniec, ≪ z² log² z) needs length z² for level z. With R ≤ √n and level r ≍ R, this is short by a power,
+      for any amount of exponential-sum cancellation. The counting form, more rough composites than primes, is
+      harder still.
+  So the parity-free route reduces to a strong, counting form of the Jacobsthal conjecture (length z^{1+o(1)} for
+  level z), which is a famous open problem. It is a reformulation, not an easier target.
 
 **Status.** 385(i) is unproved. The remaining inputs, each sufficient on its own:
 (1) M₄ ≤ X^{5/2}L^{−8−δ}, which needs t-cancellation, i.e. averaged 4-point correlations of semiprimes;
-(2) square-root cancellation on average in Σ_{p∼√N} e(hN/p) for h ≤ N^{1/4}, which is parity-free.
+(2) a counting Jacobsthal-type bound, for every n, at scale R ≈ X^{1/4} (parity-free, but beyond current sieve
+    methods by a power; see the corrected bullet above).
