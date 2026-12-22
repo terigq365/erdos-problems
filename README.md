@@ -28,8 +28,8 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   ≪ x/(log x)^A. Since F(n) < n + √n always, this gives F(n) − n ~ √n for almost all n. It sharpens Tao's 2024 sketch
   (n^{1/2−o(1)}). The proof uses standard analytic inputs: the Matomäki–Radziwiłł Parseval bound, the mean value
   theorem, and the Vinogradov–Korobov region. File: `erdos-385/theoremC_sqrt_almost_all.md`. Numerics: `scripts/sqrtcheck.py`.
-- Context: Tao (2024 blog comment) expects far stronger almost-all results (F(n) − n ≈ n^{1/2}) to be within reach
-  with Huxley/Guth–Maynard methods. He gave a sketch only. Theorems A and B are modest by comparison.
+- Context: Tao (2024 blog comment) sketched F(n) = n + n^{1/2−o(1)} for almost all n. Theorem C proves a sharper form,
+  but only on paper so far. Theorems A–C are all almost-all results: 385(i) and (ii) for every large n are still open.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked]. File: `erdos-311-317/Erdos311_Hneg.lean`.
