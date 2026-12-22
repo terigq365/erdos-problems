@@ -55,6 +55,10 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 - **Theorem H** [paper proof, unrefereed; uses RH]: the n ≤ x with F(n) < n + √n/2, which include every exception to
   385(i), number ≪ x^{1/2}(log x)^7. This is a power saving over the previous ≤ π(x). It does not settle 385(i),
   which needs finitely many exceptions (a parity-type statement, per Tao 2024). See §8 of the Theorem C file.
+- **Theorem I + reduction** [paper proof, unrefereed; uses RH]: the exceptions to 385(i) in (X, 2X] lie in polylog
+  many intervals of length ≈ √X/log²X. A polylog saving in one fourth-moment bound would prove 385(i) outright.
+  Numerics to 10^10 (`erdos-385/witness_numerics.md`): the witness count is underdispersed with a Gaussian-like
+  tail. That predicts finitely many exceptions, all of them already known (≤ 267,680).
 - **Theorem D, elementary form, is fully formalized in Lean** [Lean-checked]: `Erdos385.TheoremD.density_zero_deficit`.
   For any g(n) → 0, the set {n : F n > n + √n − g(n)·n^{1/4}} has natural density 0, for the official `Erdos385.F`.
   No `sorry`; axioms propext, Classical.choice, Quot.sound. File: `erdos-385/TheoremD.lean`, about 200 lines.

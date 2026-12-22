@@ -297,3 +297,28 @@ plausible from a pair-correlation input: Montgomery's F(α) for α > 1, or a uni
 for the triples (n − 1, ⌊n/p⌋, ⌊n/p′⌋). With all k-point correlations, Janson-type bounds would give
 exp(−c√n/log²n), so only finitely many exceptions. That is the "plausible conjectures on primes" route that
 Erdős–Eggleton–Selfridge mention.
+
+### 8.2 Theorem I (exceptions cluster) and a 4th-moment reduction [paper proof, unrefereed; uses RH]
+
+Let P = √X/4 and S(n) = #{p ∈ (P, 2P] prime, p ∤ n : ⌊n/p⌋ prime}, for n ∈ (X, 2X]. Its mean is μ ≍ √X/L².
+Every such p gives a witness. The proof of Theorem H gives the second-moment bound Σ_{n∈(X,2X]}(S(n) − μ(n))² ≪ X^{3/2}L^{A}.
+
+**Lipschitz property.** |S(n+1) − S(n)| ≤ 4. Indeed ⌊n/p⌋ changes only when p | n + 1, the condition p ∤ n changes
+only when p | n or p | n + 1, and at most two primes > √X/4 divide a number ≤ 2X + 1.
+
+**Theorem I.** Assume RH. Every exceptional n ∈ (X, 2X], i.e. F(n) ≤ n, lies in a union of O(L^{A+6}) intervals,
+each of length μ/16 ≍ √X/L².
+*Proof.* An exceptional n has S(n) = 0. By the Lipschitz property, S < μ/2 on the μ/16 integers nearest n.
+That stretch contributes ≫ μ³ to the second moment. Hence the number of disjoint such stretches is
+≪ X^{3/2}L^{A}/μ³ ≪ L^{A+6}. ∎
+This fits the data: the two largest exceptions, 267,672 and 267,680, form one tight cluster
+(`witness_numerics.md`).
+
+**Reduction (all-or-nothing).** If there is even one exceptional n in (X, 2X], then
+M₄ := Σ(S − μ)⁴ ≫ μ⁵ ≍ X^{5/2}L^{−10}. The trivial bound is M₄ ≪ (sup|S − μ|)²·Σ(S − μ)² ≪ X^{5/2}L^{A+O(1)}.
+So **any bound M₄ ≪ X^{5/2}L^{−B}, with B large enough, would prove that F(n) > n for all large n.**
+Such a bound needs averaged 4-point correlations of semiprimes (pq ≈ p′q′ ≈ p″q″ ≈ p‴q‴ near n),
+with a polylog saving. RH and GRH do not supply this. Higher moments behave the same way: they give
+finiteness or nothing, with no intermediate exponent. An intermediate exponent X^{1/2−θ} would follow from a local
+variance bound for S at scale X^θ inside windows of length √X. That is also unknown.
+(Found by a parallel proof attempt, then re-checked here. The Lipschitz constant is corrected to 4.)
