@@ -390,3 +390,57 @@ the prime Dirichlet polynomials in p and q. Then sup_n |S − μ| ≤ ‖h‖₁
 (1) M₄ ≤ X^{5/2}L^{−8−δ}, which needs t-cancellation, i.e. averaged 4-point correlations of semiprimes;
 (2) a counting Jacobsthal-type bound, for every n, at scale R ≈ X^{1/4} (parity-free, but beyond current sieve
     methods by a power; see the corrected bullet above).
+
+### 8.5 The hyperbola route: 385(i) as a binary prime problem, and exactly where it stops [analysis, 2026-12-22]
+
+**Exact sufficient condition (elementary).** If for some primes p, q with p ≤ q we have pq ∈ (n − p, n), then
+m = pq is a witness (p(m) = p > n − m). So 385(i) follows if, for every large x = n − 1,
+  N(x) := Σ_{P<p≤2P} Λ(p) Λ(⌊x/p⌋) > 0   for some P ≤ √x/2,
+apart from the O(1) primes p | n (where n − m = p). Equivalently, ⌊x/p⌋ is prime for some prime p ≍ √x.
+For p ≥ n^{1/3} this is also necessary for a witness that uses p, because the cofactor must then be prime.
+No additive weakening is available: F(n) ≥ n holds trivially, since n − 1 or n − 2 is even and composite.
+
+**Literature frontier (credited; read from abstracts and the HTML of the papers, not checked line by line).**
+- *Unary version, solved.* R. Li (arXiv:2308.16301, Thm 1.1) gives an asymptotic for #{n ≤ x^θ : ⌊x/n⌋ prime}
+  for 435/923 < θ < 1, valid for **every** large x. Part of that range rests on a cited preprint. Here n runs
+  over all integers. Our problem needs n to be prime as well. A composite n = a is no substitute: the witness
+  condition becomes p(a) > x − a⌊x/a⌋, which forces the residue to be small, and that brings back the Jacobsthal
+  wall of §8.4.
+- *Binary analogue for Piatetski-Shapiro.* Put c := (1−θ)/θ. On p ≍ x^θ the map p ↦ x/p has the shape of
+  p ↦ p^c, so the case θ < 1/2 corresponds to c > 1 and the values are spaced more than 1 apart.
+  - The hybrid problem "p and ⌊p^c⌋ both prime" is known for c < 5/6 (Balog; as cited by Long–Li–Zhang,
+    arXiv:2610.15140). There c < 1, each value comes from many p, and the problem splits into two unary ones.
+  - For c slightly above 1, only "⌊p^c⌋ has at most 5 prime factors" is known (R. Li, arXiv:2505.09634, for
+    1 < c < 1/0.9985).
+  - Our problem lies in this open regime. It is not formally implied by it.
+
+**The barrier is exactly one logarithm.**
+- *Setup.* Write N(x) as a short-interval count of Λ_P ⋆ Λ_Q over (x − H, x], with H = P and Q ≍ x/P. Apply
+  Perron's formula with the mean-value theorem, ∫_{|t|≤T}|A|² ≪ (T+P)Σ|a_p|². Here T ≍ x/H ≍ Q, and A, B are
+  the prime polynomials of lengths P and Q.
+- *Error.* At most (H/√x)·T·L ≍ √x·L.
+- *Main term.* ≍ H ≍ √x/4.
+- *Gap.* A factor ≍ L, as in the circle-method treatment of twin primes or Goldbach. The other choices are worse:
+  - RH sup-bounds (|B(½+it)| ≪ L³) lose L⁶;
+  - three-factor witnesses lose a power;
+  - restricting the residue r loses a power.
+- *What closing it needs.* Cauchy–Schwarz is sharp up to a constant when the two polynomials are independent
+  (E|A||B| = (π/4)·(E|A|²E|B|²)^{1/2} in the Gaussian model). So closing the gap needs oscillation in t, a
+  parity-breaking input. This is the same wall as the t-cancellation needed for M₄ in §8.2–8.4.
+
+**Why the standard Type II tool, dispersion, collapses here.**
+- *The Type II sum.* Split q = ab with a, b ≍ x^{1/4}. The Type II sum is Σ α_a β_b θ(ab), where
+  θ(k) = Σ_p Λ(p)·1[⌊x/p⌋ = k] is a prime indicator on an interval of length x/k² ≍ 1/16.
+- *After Cauchy–Schwarz.* The resulting sum Σ_a θ(ab₁)θ(ab₂) is again a binary floor-prime correlation. Both
+  primes are pinned to unit-length intervals, so no long smooth variable remains.
+- *Contrast.* In Bombieri–Friedlander–Iwaniec, a long smooth variable survives the differencing. Here it does not.
+- *Conclusion.* The pinning, intervals of length below 1 in both directions, is the c > 1 phenomenon. It is the
+  structural reason this route is open.
+
+**Updated status.** Every route found so far needs one of:
+(1) t-cancellation (M₄, or the one-log gap above), or
+(2) a counting Jacobsthal bound.
+The most concrete single target is now:
+  **for every large x there is a prime p ≍ √x with ⌊x/p⌋ prime,**
+a hyperbolic analogue of the open c > 1 hybrid Piatetski-Shapiro problem. A Type II estimate for θ(ab) at
+a, b ≍ x^{1/4}, saving a single log, would suffice.
