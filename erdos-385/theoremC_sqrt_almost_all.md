@@ -693,3 +693,32 @@ factors.
 - *What closing 385(i) needs.* Phase or correlation input between the two factors, i.e. (★).
 - *What the paper does not offer.* No step of the paper supplies or suggests such input.
 - *Status.* 385(i) is unproved.
+
+### 8.11 Literature search on (★) [2026-12-22; abstracts and theorem statements read, proofs not checked]
+
+**Floor-function sets** (the closest object to N(x) = Σ_p Λ(p)Λ(⌊x/p⌋)).
+- *Heyman (arXiv:2111.00408).* #{n ≤ x : ⌊x/n⌋ prime} = Cx + O(√x), with C = Σ_p 1/(p(p+1)).
+- *Ma–Wu (arXiv:2112.12426).*
+  - The same count with error O(x^{9/19+ε}).
+  - The number of primes in {⌊x/n⌋} equals Li_S(x) + O(√x·exp(−c(log x)^{3/5}…)).
+  - The prime-value results for ⌊x/n⌋ go down to x^{9/19+ε} (Liu–Wu–Yang) and x^{435/923+ε} (R. Li, arXiv:2308.16301).
+- *Heyman–Miraj (arXiv:2309.16072).* Only the order of magnitude of |{⌊X/p⌋ : p prime}|, namely ≍ (X/log X)^{1/2}.
+- *What is missing.* None of these restricts n to primes, or counts pairs (p, ⌊x/p⌋) with both prime. **No result of the form (★) was found.**
+
+**Primes and products of two primes in short intervals.**
+- *Under RH.*
+  - Prime gaps ≤ (22/25)√p·log p (Carneiro–Milinovich–Soundararajan).
+  - Visser (arXiv:2610.27830): effective x^{1/2+1/40} intervals.
+  - Henriksson (§8.10): balanced semiprimes in √x·(log x)² windows.
+  - Nothing found beats the Selberg/mean-square barrier for products of two primes in all intervals of length ≍ √x.
+- *Almost all intervals (unconditional).*
+  - Matomäki: P₂ in almost all (x − h·log X, x] with h → ∞.
+  - Teräväinen: (log X)^{3.51}.
+  - Matomäki–Radziwiłł–Shao–Tao–Teräväinen: higher uniformity for H ≥ X^{1/3+ε}.
+  - These are all "almost all" results, so they cannot give "every n".
+- *Every interval.* Wu (via Chen's switching method): (x − x^{101/232}, x] contains a P₂ for large x (101/232 ≈ 0.4353). **Does this give 385(i)?**
+  - *Requirement.* The witness m must satisfy p(m) > n − m. A P₂ in a window of length h = x^{0.435} is a witness only if its least prime factor exceeds its distance to n.
+  - *What the method gives.* Chen–Wu sieves give P₂ = p₁p₂ with p₁ ≥ x^{c} for a small c. Guaranteeing p₁ > h means sifting an interval of length h by primes up to z ≥ h, i.e. sieve dimension 1 with s = log D/log z ≤ 1 (the family-size wall of §8.4/8.9).
+  - *Answer.* **No**, this does not give 385(i). (Heuristic reason; we did not check Wu's paper for the size of p₁.)
+
+**Conclusion.** The literature has no estimate of type (★) and no "every interval" result for balanced semiprimes in windows ≲ √x·L². Our reduction of 385(i) to (★) appears to be new, and so does the identification of (★) as the single missing input, as far as this search reached. 385(i) is unproved.
