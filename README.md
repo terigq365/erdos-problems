@@ -70,6 +70,15 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 - Context: Tao (2024 blog comment) sketched F(n) = n + n^{1/2−o(1)} for almost all n. Theorem C proves a sharper form,
   but only on paper so far. Theorems A–C are all almost-all results: 385(i) and (ii) for every large n are still open.
 
+### Erdős 551 (cycle-complete Ramsey numbers)
+- **Repair of a published proof** [paper proof, unrefereed; no prior source found].
+  - **The gap.** In V. Nikiforov's proof that R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n+2 (CPC 2005; arXiv:math/0404501v1), one inequality in Case 4.1 does not follow from the bounds it cites. Case 4 also skips a bridge end block.
+  - **The fix.** We prove a short-path lemma for "saws" and close the bridge case. Together these restore the theorem for all n ≥ 8.
+  - **Checks.** The lemma's claims match exact path counts: 382,019 orders tested, 0 violations.
+  - **Caveat.** We have not seen the journal version, which may already fix this.
+  - **Files.** `erdos-551/nikiforov_case41_repair.md`; code in `erdos-551/code/`.
+- **What is left for K_8.** The n = 8 case of 551 is open only for cycle lengths 16–33, as far as we found. Known: m = 8, 9, 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023) and m ≥ 34 (Nikiforov, as repaired). 551 itself remains open.
+
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked]. File: `erdos-311-317/Erdos311_Hneg.lean`.
 - Wilson form, layer formulas, same-run lemmas, single-congruence form [paper proof, unrefereed]. See `erdos-311-317/RESULTS.md`.
@@ -83,6 +92,11 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   in `erdos-813/lower_half.md`, because the original was not available online.
 - 311/317: density-zero / two-point results [paper proof, unrefereed], found independently. Similar results appear in
   Yi Yu's preprints (Zenodo, Dec 2026). Checks to 10^6 [certified computation].
+
+## Lean axiom check
+Re-run on 2026-12-23 with `#print axioms` on the files as stored here: `Erdos385.TheoremB.density_zero`, `density_zero_official`,
+`Erdos385.TheoremD.main_bound`, `density_zero_deficit` and `OMA.Erdos311Neg.disproof_of_Hneg` each depend only on
+[propext, Classical.choice, Quot.sound]. No `sorryAx`, no custom axioms.
 
 ## Layout
 One folder per problem (`erdos-<number>/`). Computation scripts are in `scripts/`.
