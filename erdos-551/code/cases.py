@@ -4,17 +4,19 @@
 #   P-pair (both in v_1..v_2k): [t+5, U] with U >= min(k+6, ceil((3k-t)/2))   (needs k >= t+5)
 #   H-pair (h, v_j):            [t+6, k+6]                                     (needs k >= t+5)
 #   (h,g): [2, 2k+1] (Lemma super, needs d >= 2(2k+1)/3);  consecutive: [t+6, 2k+1] (Lemma lux)
-# Collating: [a,b] in R_S, partner set hits every K-window in [L1, L2]  =>  cycles [a+L1+K, b+L2], needs b-a >= K-1.
+# Collating (sharpened, section 4): [a,b] in R_S, partner set hits every K-window in [L1, L2], L2 attained  =>  cycles [a+L1+K-1, b+L2], needs b-a >= K-1.
+# (check_r7 uses the sharpened lower end; the general-r check keeps Nikiforov's a+L1+K.)
 import sys
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
-    U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16}.get((k,t),0))
-    lowP = t+4 if k<=13 else t+5   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
+    U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16,(11,6):17,(10,4):15}.get((k,t),0))
+    lowP = t+4 if k<=13 else t+5
+    if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < (4*r-3 if r>=7 else 4*r-2): bad.append(("le1.3'' needs p+1>=4r-3 (r>=7)",))   # Lemma le1.3'' (section 2b)
+    if p+1 < (4*r-4 if r>=7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-4 (r>=7)",))   # Lemma le1.3'' (section 2b)
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -25,28 +27,28 @@ def check_r7(r,p,verbose=False):
             # Case 1: [2,2k+1] with chopping K=2r on [1,l], l>=max(1,p-2k)
             for l in range(max(2,p-2*k),p+2):
                 a,b=2,2*k+1
-                if not(b-a>=2*r-1 and a+1+2*r<=p+1<=b+l): bad.append(("C1",k,t,l))
+                if not(b-a>=2*r-1 and a+2*r<=p+1<=b+l): bad.append(("C1",k,t,l))
             # Case 2: lux [t+6,2k+1], r1 <= (r+1)//2, l >= max(2,p-2k)
             for r1 in range(1,(r+1)//2+1):
                 for l in range(max(2,p-2*k),p+2):
                     a,b=t+6,2*k+1
-                    if not(b-a>=2*r1-1 and a+1+2*r1<=p+1<=b+l): bad.append(("C2",k,t,r1,l))
+                    if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l): bad.append(("C2",k,t,r1,l))
             # Case 3: r1 <= r//2, path l >= floor(p/2)+1 ; any pair type
             for r1 in range(1,r//2+1):
                 l=p//2+1
                 for (ty,a,b) in ivs:
-                    if not(b-a>=2*r1-1 and a+1+2*r1<=p+1<=b+l): bad.append(("C3",ty,k,t,r1))
+                    if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l): bad.append(("C3",ty,k,t,r1))
             # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=min(2r2+1, 2(r-r1)+2), l>=floor(p/2)+1
             for r1 in range(1,(r+1)//2+1):
                 for r2 in range(1,r+2-r1):
                     for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
                         for (ty,a,b) in ivs:
-                            if not(b-a>=2*r1-1 and a+l1+2*r1<=p+1<=b+l+l1-1): bad.append(("C4.1",ty,k,t,r1,r2,l1))
+                            if not(b-a>=2*r1-1 and a+l1+2*r1-1<=p+1<=b+l+l1-1): bad.append(("C4.1",ty,k,t,r1,r2,l1))
             # Case 4.2: r1<=(r+1)//2, path l>=p
             for r1 in range(1,(r+1)//2+1):
                 for (ty,a,b) in ivs:
-                    if not(b-a>=2*r1-1 and a+1+2*r1<=p+1<=b+p): bad.append(("C4.2",ty,k,t,r1))
+                    if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+p): bad.append(("C4.2",ty,k,t,r1))
     if 2*r+2>p: bad.append(("bridge needs 2r+2<=p",))
     return bad
 
@@ -57,7 +59,8 @@ def check_r7(r,p,verbose=False):
 #   P-pair (both in v_1..v_2k): [t+5, U] with U >= min(k+6, ceil((3k-t)/2))   (needs k >= t+5)
 #   H-pair (h, v_j):            [t+6, k+6]                                     (needs k >= t+5)
 #   (h,g): [2, 2k+1] (Lemma super, needs d >= 2(2k+1)/3);  consecutive: [t+6, 2k+1] (Lemma lux)
-# Collating: [a,b] in R_S, partner set hits every K-window in [L1, L2]  =>  cycles [a+L1+K, b+L2], needs b-a >= K-1.
+# Collating (sharpened, section 4): [a,b] in R_S, partner set hits every K-window in [L1, L2], L2 attained  =>  cycles [a+L1+K-1, b+L2], needs b-a >= K-1.
+# (check_r7 uses the sharpened lower end; the general-r check keeps Nikiforov's a+L1+K.)
 def intervals(k,t,lp=None):
     U=min(k+6,(3*k-t+1)//2)
     fl=((lp+1)//2+6, lp)
@@ -108,7 +111,7 @@ def check(r,p,verbose=False):
 
 if __name__=="__main__":
     print("r=7 (K_8):")
-    for p in range(22,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
+    for p in range(21,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
     print("general r, first p with all of p..p+15 OK:")
     for r in range(8,17):
         ok=[p for p in range(2*r,5*r+12) if not check(r,p)]

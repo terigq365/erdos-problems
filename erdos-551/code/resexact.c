@@ -55,7 +55,8 @@ static void evalh(){
     if(j==n2){ fails++; printf("FAIL y=g i=%d\n",i); continue; }
     stage2(i,j,U);
   } }
-static void rech(int v,int left){ if(left==0){ evalh(); return; } if(v>n2-2) return; if(n2-2-v+1<left) return;
+long hidx=0; int NW=1, WID=0;   // optional split: resexact k t lo hi NW WID
+static void rech(int v,int left){ if(left==0){ if((hidx++)%NW==WID) evalh(); return; } if(v>n2-2) return; if(n2-2-v+1<left) return;
   mh[v]=1; rech(v+1,left-1); mh[v]=0; rech(v+1,left); }
 
 int adjm[64][64]; int NV; u64 found;
@@ -82,6 +83,6 @@ int validate(int kk,int tt,int trials){ k=kk;t=tt;n2=2*k; NV=2*k+1; long bad=0, 
       u64 U=fullU(i,j); found=0; dfsp(i,j,1ULL<<i,1);
       cnt++; if(U & ~found){ bad++; if(bad<5) printf("UNSOUND i=%d j=%d\n",i,j); } } }
   printf("validate k=%d t=%d: pairs=%ld unsound=%ld\n",k,t,cnt,bad); return 0; }
-int main(int argc,char**argv){ if(argc==4 && argv[1][0]=='v') return validate(atoi(argv[2]),atoi(argv[3]),40); k=atoi(argv[1]); t=atoi(argv[2]); LO=atoi(argv[3]); TG=atoi(argv[4]); n2=2*k;
+int main(int argc,char**argv){ if(argc==4 && argv[1][0]=='v') return validate(atoi(argv[2]),atoi(argv[3]),40); k=atoi(argv[1]); t=atoi(argv[2]); LO=atoi(argv[3]); TG=atoi(argv[4]); n2=2*k; if(argc>6){NW=atoi(argv[5]);WID=atoi(argv[6]);}
   rech(2,t);
   printf("k=%d t=%d target [%d,%d]: residual (Mh,pair)=%ld, g-configs checked=%ld, failures=%ld\n",k,t,LO,TG,resid,checked,fails); }
