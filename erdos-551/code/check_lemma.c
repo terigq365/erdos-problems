@@ -47,6 +47,26 @@ int main(int argc,char**argv){
       int anyG=0; for(int q=1;q<=j-1;q++) if(E(g,q-1)) anyG=1;
       if(anyG){ int lam=0; while(j-1-lam>=1 && !E(g,j-2-lam)) lam++; CHK(t+6,2*k+1-lam,"H2"); }
     }
+    if(k>=t+5){ int U=(3*k-t+1)/2; if(U>k+6) U=k+6;
+      for(int x=0;x<2*k;x++) for(int y=x+1;y<2*k;y++) CHK(t+5,U,"ZP");
+      for(int y=0;y<2*k-1;y++){ int x=h; CHK(t+6,k+6,"ZH"); }
+      { int x=h,y=g; CHK(2,2*k+1,"HG"); } }
+    // H0: (h, v_j): [t+3, j+1]  (left ray from y down to an h-neighbour, then h)
+    for(int y=0;y<2*k;y++){ int x=h; int j=y+1; CHK(t+3,j+1,"H0"); }
+    // D and D' for P-pairs
+    for(int x=0;x<2*k;x++) for(int y=x+1;y<2*k-1;y++){ int i=x+1,j=y+1;
+      int sL=0; for(int q=1;q<=i;q++) if(!E(h,q-1)) sL++;
+      int sR=0; for(int q=j;q<=2*k-1;q++) if(!E(h,q-1)) sR++;
+      int rho_i=0; while(i+1+rho_i<j && !E(h,i+rho_i)) rho_i++;
+      int rho_j=0; while(j-1-rho_j>i && !E(h,j-2-rho_j)) rho_j++;
+      int a=i+rho_i+1; // first h-neighbour right of x (must be < j)
+      if(a<j && E(h,a-1)){ int c=-1; for(int q=j-1;q>=a;q--) if(E(g,q-1)){c=q;break;}
+        if(c>0) CHK(sL+t+8, c-rho_i+2*k+2-j, "D"); }
+      int m=j-rho_j-1; // highest h-neighbour left of y (must be > i)
+      if(m>i && E(h,m-1)){ int c2=-1; for(int q=i+1;q<=m;q++) if(E(g,q-1)){c2=q;break;}
+        int e=-1; for(int q=1;q<=i;q++) if(E(g,q-1)){e=q;break;}
+        if(c2>0 && e>0) CHK(sR+t+8, 2*k+2-rho_j-c2+i-e, "D'"); }
+    }
   }
   printf("k=%d trials=%d orders checked=%lld violations=%lld\n",k,trials,checked,viol);
 }

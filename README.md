@@ -77,7 +77,12 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   - **Checks.** The lemma's claims match exact path counts: 382,019 orders tested, 0 violations.
   - **Caveat.** We have not seen the journal version, which may already fix this.
   - **Files.** `erdos-551/nikiforov_case41_repair.md`; code in `erdos-551/code/`.
-- **What is left for K_8.** The n = 8 case of 551 is open only for cycle lengths 16–33, as far as we found. Known: m = 8, 9, 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023) and m ≥ 34 (Nikiforov, as repaired). 551 itself remains open.
+- **Extended range** [paper proof, unrefereed; no prior source found]. R(C_m, K_n) = (m−1)(n−1)+1 for all n ≥ 8 and m ≥ 4n−4, improving Nikiforov's m ≥ 4n+2.
+  - **Method.** It combines new path-order lemmas for saws with exact constants in Nikiforov's case analysis. The only remaining obstacle is his Lemma le1.3.
+  - **For K₈** this gives R(C_m, K_8) = 7m−6 for every m ≥ 28.
+  - **Checks.** Each path construction is checked against exact path counts, and every case inequality by an exhaustive parameter script.
+  - **File.** `erdos-551/cycle_complete_4n_minus_4.md`.
+- **What is left for K₈.** As far as we found, the n = 8 case of 551 is open only for 16 ≤ m ≤ 27. Known: m = 8, 9 and 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023), and m ≥ 28 (above). 551 itself remains open.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked]. File: `erdos-311-317/Erdos311_Hneg.lean`.
