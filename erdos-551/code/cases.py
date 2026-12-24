@@ -1,4 +1,3 @@
-from residual import Ustar
 # Exhaustive check of every inequality in the (repaired) case analysis, for fixed r and a range of p.
 # Shifted notation: G is C_{p+1}-free, alpha(G) <= r, |G| = pr+1.  Saw S: order 2k+1 <= p, d >= p-r, t = 2k-d.
 # Path-order facts used (proved in repair notes):
@@ -9,11 +8,13 @@ from residual import Ustar
 import sys
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
-    U=max(U,Ustar(k,t))   # residual lemma (two-hub paths D, D'), see residual.py
-    return [("P",t+5,U),("H",t+3,k+6)]
+    # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
+    U=max(U,{(13,6):18,(12,5):17,(12,6):17}.get((k,t),0))
+    lowP = t+4 if k<=13 else t+5   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
+    return [("P",lowP,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < 4*r-1: bad.append(("le1.3' needs p+1>=4r-1",))   # Lemma le1.3' (section 2a)
+    if p+1 < 4*r-2: bad.append(("le1.3'' needs p+1>=4r-2",))   # Lemma le1.3'' (section 2b), r>=3
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -35,10 +36,10 @@ def check_r7(r,p,verbose=False):
                 l=p//2+1
                 for (ty,a,b) in ivs:
                     if not(b-a>=2*r1-1 and a+1+2*r1<=p+1<=b+l): bad.append(("C3",ty,k,t,r1))
-            # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=2r2+1, l>=floor(p/2)+1
+            # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=min(2r2+1, 2(r-r1)+2), l>=floor(p/2)+1
             for r1 in range(1,(r+1)//2+1):
                 for r2 in range(1,r+2-r1):
-                    for l1 in range(2,2*r2+2):
+                    for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
                         for (ty,a,b) in ivs:
                             if not(b-a>=2*r1-1 and a+l1+2*r1<=p+1<=b+l+l1-1): bad.append(("C4.1",ty,k,t,r1,r2,l1))
@@ -88,10 +89,10 @@ def check(r,p,verbose=False):
                 for ivs in IV:
                   for (ty,cands) in ivs:
                     if not any(b-a>=2*r1-1 and a+1+2*r1<=p+1<=b+l for a,b in cands): bad.append(("C3",ty,k,t,r1))
-            # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=2r2+1, l>=floor(p/2)+1
+            # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=min(2r2+1, 2(r-r1)+2), l>=floor(p/2)+1
             for r1 in range(1,(r+1)//2+1):
                 for r2 in range(1,r+2-r1):
-                    for l1 in range(2,2*r2+2):
+                    for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
                         for ivs in IV:
                           for (ty,cands) in ivs:
@@ -107,10 +108,8 @@ def check(r,p,verbose=False):
 
 if __name__=="__main__":
     print("r=7 (K_8):")
-    for p in range(23,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
+    for p in range(22,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
     print("general r, first p with all of p..p+15 OK:")
-    for r in range(7,17):
-        pass
     for r in range(8,17):
         ok=[p for p in range(2*r,5*r+12) if not check(r,p)]
         pm=next((p for p in ok if all(q in ok or q>=5*r+12 for q in range(p,p+16))),None)
