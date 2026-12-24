@@ -36,11 +36,21 @@ int main(int argc,char**argv){
   for(int i=0;i<n;i++) ADD(base,i,(i+1)%n);
   for(int s=1;s<=k;s++) ADD(base,2*s-2,2*s);
   memcpy(adj,base,sizeof adj);
-  if(argc>5){ // block mode: argv[5]="s1,s2,..." block sizes along backbone; cliques on each block
+  if(argc>5 && iters==0){ // block mode: argv[5]="s1,s2,..." block sizes along backbone; cliques on each block
     int pos=0; char *p=argv[5];
     while(*p){ int sz=strtol(p,&p,10); for(int a=pos;a<pos+sz;a++) for(int b=a+1;b<pos+sz;b++) ADD(adj,a,b); pos+=sz; if(*p==',') p++; }
     u32 L=cyclens(); int al=0; for(int t=1;t<=n;t++){ int save=r; r=t; if(alpha_le(t)){al=t; r=save; break;} r=save; }
     printf("n=%d alpha=%d missing:",n,al); for(int l=3;l<=n;l++) if(!((L>>l)&1)) printf(" %d",l); printf("\n"); return 0; }
+  if(iters<0){ // test mode: -iters random minimal saws; report missing lengths >= thr
+    int thr=atoi(argv[5]); long T=-iters, viol=0, worst=0;
+    for(long tr=0;tr<T;tr++){ memcpy(adj,base,sizeof adj);
+      while(!alpha_le(r)){ int a=rand()%n,b=rand()%n; if(a!=b) ADD(adj,a,b); }
+      int ord[1024],ne=0; (void)ord;
+      for(int pass=0;pass<2;pass++) for(int a0=0;a0<n;a0++){ int a=(a0*7+tr)%n; for(int b=0;b<n;b++){ if(a==b||!((adj[a]>>b)&1)||((base[a]>>b)&1)) continue;
+        adj[a]^=1u<<b; adj[b]^=1u<<a; if(!alpha_le(r)){ adj[a]^=1u<<b; adj[b]^=1u<<a; } } }
+      u32 L=cyclens(); int mx=0; for(int l=3;l<=n;l++) if(!((L>>l)&1)) mx=l; if(mx>worst) worst=mx;
+      for(int l=thr;l<=n;l++) if(!((L>>l)&1)){ viol++; break; } (void)ne; }
+    printf("n=%d r=%d trials=%ld: saws missing a length >= %d: %ld; largest missing length seen: %d\n",n,r,T,thr,viol,worst); return 0; }
   // start: add random edges until alpha<=r
   while(!alpha_le(r)){ int a=rand()%n,b=rand()%n; if(a!=b) ADD(adj,a,b); }
   // minimalize: drop extra edges while alpha stays <= r

@@ -1,35 +1,35 @@
-# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−4 (n ≥ 8), so for K₈ every m ≥ 28
+# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 27
 
 Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-12-24.
 Status: **[paper proof, unrefereed]**. Every path-order construction is also checked against exact computation, and
 every case inequality is checked by an exhaustive parameter script (section 7). This does **not** solve Erdős 551.
 
 ## Result
-**Theorem.** For n ≥ 8 and m ≥ 4n − 4, R(C_m, K_n) = (m−1)(n−1)+1.
+**Theorem.** For n ≥ 8 and m ≥ 4n − 5, R(C_m, K_n) = (m−1)(n−1)+1.
 
 - **What this improves.** Nikiforov (CPC 14, 2005; arXiv:math/0404501) proved m ≥ 4n+2. We found no explicit improvement of that bound: Keevash–Long–Skokan (arXiv:1807.06376) is ineffective, and Madarasi (arXiv:2003.12691) is the multicolour form with the same 4κ+2.
-- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 28.
+- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 27.
 - **What was known before for K₈:** m = 8 (Jaradat–Alzaleq 2007), m = 9 (Bataineh–Jaradat–Al-Zaleq 2011), 10 ≤ m ≤ 15 (Baniabedalruhman, JJMS 2023) and m ≥ 34 (Nikiforov, with the repair in `nikiforov_case41_repair.md`).
-- **Still open for K₈: 16 ≤ m ≤ 27.**
+- **Still open for K₈: 16 ≤ m ≤ 26.**
 
 The proof is Nikiforov's, run with exact constants. It uses two inputs of ours:
 - a sharper description of the path orders inside a saw (section 3), which removes the slack in Cases 3 and 4;
 - the repair of Case 4.1 and of the bridge end block (`nikiforov_case41_repair.md`).
 
-With those, the only obstruction below 4n+2 is Nikiforov's Lemma le1.3. It needs p+1 ≥ 4r, which is exactly m ≥ 4n − 4.
+It also uses a third new input: a short new proof of a slightly stronger Lemma le1.3, giving cycles of all orders from 4r−1 rather than from 4r (section 2a). The only remaining obstruction is that lemma, which needs p+1 ≥ 4r−1, i.e. m ≥ 4n−5.
 
 ## 1. Setting (shifted notation, as in Nikiforov)
-- r = n−1 and p = m−1, so the claim is r(K_{r+1}, C_{p+1}) = pr+1 for p ≥ 4r−1 and r ≥ 7.
+- r = n−1 and p = m−1, so the claim is r(K_{r+1}, C_{p+1}) = pr+1 for p ≥ 4r−2 and r ≥ 7.
 - We argue by induction on r. The base case is r ≤ 6, where the formula is known for all m ≥ n. For n = 7 this is Chen–Cheng–Zhang, Eur. J. Combin. 29 (2008) 1337–1352; n ≤ 6 is classical.
-- The induction step uses the statement for r−1 with the same p, and p ≥ 4r−1 ≥ 4(r−1)−1, so the step goes through.
+- The induction step uses the statement for r−1 with the same p, and p ≥ 4r−2 ≥ 4(r−1)−2, so the step goes through.
 
 Let G be C_{p+1}-free with |G| = pr+1 and α(G) ≤ r. As in Nikiforov:
 - δ(G) ≥ p (induction) and G is 2-connected (Lemma le3, induction).
 - **Saw.** G has a saw S = (v_1, …, v_{2k+1}) of degree d ≥ p − r (Lemma le1). Its hubs are g = v_{2k} and h = v_{2k+1}.
-- **Size of the saw.** Lemma le1.3 gives cycles of every order in [4r, 2k+1] when k ≥ 2r. So if 2k+1 ≥ p+1 ≥ 4r, then C_{p+1} ⊆ G, a contradiction. Hence 2k+1 ≤ p. **This is the only place p ≥ 4r−1 is needed.**
+- **Size of the saw.** Lemma le1.3′ (section 2a) gives cycles of every order in [4r−1, 2k+1]. So if 2k+1 ≥ p+1 ≥ 4r−1, then C_{p+1} ⊆ G, a contradiction. Hence 2k+1 ≤ p. **This is the only place p ≥ 4r−2 is needed.**
 - **The parameter t.** Put t = 2k − d. Each hub misses at most t of the other 2k vertices of S. Moreover t ≤ r−1 and k − t ≥ (p+1)/2 − r ≥ r − 1/2.
 
-For r = 7 and p ≥ 27 this means k ≥ t+7.
+For r = 7 and p ≥ 26 this means k ≥ t+7 (k ≥ t+6.5).
 
 R_S(x, y) denotes the set of orders of x–y paths inside S.
 
@@ -41,6 +41,26 @@ R_S(x, y) denotes the set of orders of x–y paths inside S.
 - **Collating.** Suppose [a, b] ⊆ R₁ with b − a ≥ K − 1, and R₂ hits every K-interval in [L₁, L₂] with L₂ ∈ R₂. Then there are cycles of every order in [a + L₁ + K, b + L₂].
 - **Erdős–Gallai path bounds** (Theorem thErGa, Lemma ErGa1).
 - **Sharpened flat** (`nikiforov_case41_repair.md` §3). For x ≠ y there is l' ∈ [d+1, 2k+1] with [⌈l'/2⌉+6, l'] ⊆ R_S(x, y). Only the general-n statement uses this; for r = 7 it is not needed.
+
+## 2a. Lemma le1.3′ (new, replaces Nikiforov's le1.3)
+**Lemma.** Let S be a saw of order L with α(S) ≤ r. Then S contains a cycle of every order s with max(3, 4r−1) ≤ s ≤ L. No condition on k is needed.
+
+*Proof.* Write v_1, …, v_L for the backbone. For each x:
+- let D_x be the least order of a v_1–v_x path inside G[v_1, …, v_x];
+- let T_x = L − x + 1.
+
+A shortest path is induced, and every other vertex on it forms an independent set. So D_x ≤ 2r, and D_x ≥ 2 for x ≥ 2.
+
+Take a shortest v_1–v_x path and continue with a reduction of the backbone segment v_x … v_L, of order q ∈ [⌈T_x/2⌉+1, T_x] by pr1(i). Then close with the edge v_Lv_1. This gives cycles of every order in [ℓ_x, u_x] = [D_x + ⌈T_x/2⌉, D_x + T_x − 1].
+
+Fix s ≥ 4r−1 with s ≤ L, and let x be the largest index with u_x ≥ s.
+- **x exists and x < L.** We have u_1 = L ≥ s, and u_L = D_L ≤ 2r < s.
+- **Upper bound on T.** By maximality, u_{x+1} ≤ s−1, i.e. D_{x+1} + T_x − 2 ≤ s−1, so T_x ≤ s+1−D_{x+1} ≤ s−1.
+- **Contradiction if ℓ_x > s.** That would give s+1−2r ≤ s+1−D_x ≤ ⌈T_x/2⌉ ≤ ⌈(s−1)/2⌉. This is false for s ≥ 4r−1.
+
+So ℓ_x ≤ s ≤ u_x, and C_s ⊆ S. ∎
+
+This is one better than Nikiforov's [4r, 2k+1], and the proof is shorter.
 
 ## 3. Path orders in a saw (new)
 Let H = N(h) and G_N = N(g) within P = v_1 … v_{2k}. Both v_1 and v_{2k} lie in H, and v_{2k−1} lies in both H and G_N. Each hub misses at most t vertices of P.
@@ -73,14 +93,27 @@ Hence R_S(x, y) ⊇ [t+5, U] with **U ≥ min(k+6, ⌈(3k−t)/2⌉)** (needs k 
 
 Since max(j+1, 2k−j+2) ≥ k+2, these combine to **R_S(h, v_j) ⊇ [t+3, k+6]**. The pair (h, g) is covered by Lemma super.
 
-**Residual lemma (k, t) = (13, 6)**, needed only for m = 28:
-- **Setup.** If U < 18 for a P-pair, the inequalities force Δ = 11, ρ_i + ρ_j = 6, x = v_{5+ρ} and y = v_{16+ρ}.
-- **D:** left ray, then h, then v_{i+ρ+1}, then up to a g-neighbour, then g, then a ray from v_{25} down to y. Gives [≤ 14, 27−λ−ρ].
-- **D':** the mirror path, using the h-run at y and the g-neighbours near x. Gives [≤ 14, 21+ρ−μ−e].
-- **Why one of them reaches 18.** If D fails, then λ + ρ ≥ 10, which forces μ + e ≤ 3 because g has only 6 misses. Then D' reaches 18.
-- **Conclusion.** R_S(x, y) ⊇ [11, 18].
+**Residual lemma.** This is needed only for r = 7, and only for (k, t) = (13, 6) and (12, 5), where 2k+1 = p and d = p − r.
 
-## 4. The cases (r = 7, p ≥ 27; general r in section 6)
+**Setup.** Write P_0 = t + 12, so P_0 = 18 for (13, 6) and P_0 = 17 for (12, 5). Suppose a P-pair has U < P_0. The bounds on C1–C3 then force:
+- Δ = k − 2 and ρ_i + ρ_j = t, so every h-miss lies in the two runs;
+- x = v_{5+ρ}, y = v_{k+3+ρ}, where ρ = ρ_i.
+
+Let λ be the g-miss run just below y and μ the g-miss run just above x, and let e be the lowest g-neighbour index.
+
+**D:** left ray, then h, then v_{i+ρ+1}, then up to the highest g-neighbour v_{j−1−λ} below y, then g, then the ray from v_{2k−1} down to y.
+- Its interval is [≤ t+8, 2k+1−λ−ρ], since there are no h-misses on the left.
+- It reaches P_0 unless λ + ρ ≥ 10 for (13, 6), or λ + ρ ≥ 9 for (12, 5). So in the failing case λ ≥ 4.
+
+**D':** the mirror path y → (right ray) → h → v_{j−ρ_j−1} → down to the lowest g-neighbour v_{i+1+μ} → g → v_e → up to x.
+- Its interval is [≤ t+8, 2k+2−ρ_j−(i+1+μ)+i−e]. This bound is conservative.
+- g has at most t misses, and the λ, μ and bottom runs are disjoint. So μ + e − 1 ≤ t − λ ≤ 2 (or 1), and D' reaches P_0.
+
+**Conclusion.** R_S(x, y) ⊇ [t+5, t+12]. For larger k this is automatic.
+
+`code/residual.py` re-derives these bounds by brute force over every residual parameter. It reports U ≥ 20 for (12, 5) and U ≥ 21 for (13, 6).
+
+## 4. The cases (r = 7, p ≥ 26; general r in section 6)
 Notation:
 - r₁ = α(B) ≤ ⌊(r+1)/2⌋ for the chosen end block B, and r₁ + r₂ ≤ r+1.
 - l₁ ≤ 2r₂+1 is the shortest z–u₂ path.
@@ -95,37 +128,37 @@ Notation:
 | 4.2 | Lemma Z; chopping in B, path l ≥ p | b−a ≥ 2r₁−1; a+1+2r₁ ≤ p+1 ≤ b+p |
 | 4, bridge end block | `nikiforov_case41_repair.md` §7 | 2r+2 ≤ p |
 
-The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p. The tightest point is Case 4.1 with:
-- t = 6, k = 13, p = 27;
-- r₁ + r₂ = 8 and l₁ = 2r₂+1.
-
-There, P-pairs use [t+5, ·] = [11, 18] from the residual lemma, and H-pairs use [t+3, ·] = [9, 19]. The lower end is then at most 11 + 17 = 28 = p+1.
+The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p. The tightest points are in Case 4.1, with r₁ + r₂ = 8 and l₁ = 2r₂+1:
+- **p = 27** (t = 6, k = 13): P-pairs use [11, 18] and H-pairs use [9, 19]. The lower end is ≤ 11 + 17 = 28 = p+1.
+- **p = 26** (t = 5, k = 12): P-pairs use [10, 17]. The lower end is ≤ 27 = p+1.
 
 ## 5. Conclusion for K₈
-All conditions hold for every p ≥ 27 (`code/cases.py` with the H0 and residual bounds). So R(C_m, K_8) = 7m−6 for m ≥ 28.
-- **p = 26** fails only at le1.3 (p+1 = 27 < 4r = 28) and at one residual Case 4.1 configuration.
-- **Going lower** therefore needs a stronger form of le1.3.
-- **How loose le1.3 is.** Small "ring of cliques" saws with α = r miss cycle lengths only up to about 2r−1. That suggests the true threshold is near 2r, far below 4r.
+All conditions hold for every p ≥ 26 (`code/cases.py`, with H0, the residual lemma and le1.3′). So R(C_m, K_8) = 7m−6 for m ≥ 27.
+
+**p = 25 (m = 26)** fails in exactly two places:
+- **le1.3′ at s = 4r−2 = 26.** The failure is forced into a rigid form: D_x = 2r, v_1 ~ v_{x+1}, T_x = 4r−3, and x even.
+- **One Case 4.1 configuration:** t = 6, k = 12, r₁ = 1 (B a clique), r₂ = 7, l₁ ∈ {14, 15}. It needs P-pair lower ends ≤ 9.
+
+Exhaustive data for small saws suggest R_S(x, y) ⊇ [t+3, d], which would cover the second point.
+
+**How loose le1.3 is.** Small "ring of cliques" saws with α = r miss cycle lengths only up to about 2r−1. So the true threshold is probably near 2r.
 
 ## 6. General n
-**r ≥ 12 (n ≥ 13): analytic.** Assume p ≥ 4r−1. Then k − t ≥ (p+1)/2 − r ≥ r ≥ 12, so (3k−t)/2 ≥ k+6. No residual pairs occur, and U ≥ k+6.
-- Lemma Z joins the sharpened flat interval [⌈l'/2⌉+6, l'] with no gap, because ⌈l'/2⌉+6 ≤ k+7.
-- So R_S(x, y) ⊇ [t+5, l'] for P-pairs and ⊇ [t+3, l'] for H-pairs, with l' ≥ d+1.
+**r ≥ 12 (n ≥ 13): analytic.** Assume p ≥ 4r−2. Then k − t ≥ (p+1)/2 − r ≥ r − ½, so k − t ≥ r ≥ 12. Hence (3k−t)/2 ≥ k+6: no residual pairs occur, and U ≥ k+6.
+- Lemma Z joins the sharpened flat interval with no gap, so R_S ⊇ [t+5, l'] for P-pairs and ⊇ [t+3, l'] for H-pairs, with l' ≥ d+1.
 
-The binding conditions then hold:
-- **Case 4.1 lower end:** t+5 + l₁ + 2r₁ ≤ (r+4) + (2r+3) = 3r+7 ≤ p+1.
-- **Interval length:** b − a ≥ d+1−t−5 = 2(k−t) − 4 ≥ 2r−4 ≥ r ≥ 2r₁−1.
-- **Upper end:** l' + l + l₁ − 1 ≥ (p−r+1) + (⌊p/2⌋+1) + 1 > p+1.
-- **Cases 1–3 and 4.2:** these have smaller lower ends and the same upper ends.
-- **Cases 1 and 2:** these need only p ≥ 3r and p ≥ 2r+6.
-- **Bridge end block:** needs only p ≥ 2r+2.
+The conditions then hold:
+- **Case 4.1 lower end:** ≤ (t+5) + (2r+3) ≤ 3r+7 ≤ p+1.
+- **Interval length:** b − a ≥ 2(k−t) − 4 ≥ r ≥ 2r₁−1.
+- **Upper ends:** ≥ (d+1) + ⌊p/2⌋ + 1 > p+1.
+- **Cases 1, 2 and the bridge end block:** these need only p ≥ 3r.
 
-**7 ≤ r ≤ 27: by computation.** `code/cases.py` enumerates every condition, adversarially over (k, t, r₁, r₂, l₁, l') and both pair types.
-- **r = 7:** every p ≥ 27 passes, using the residual lemma. Without it, p ≥ 28.
-- **8 ≤ r ≤ 27:** every p in [4r−1, 4r+5] passes, and for r ≤ 16 the check runs up to 5r+11.
-- **Larger p:** the analytic argument above (for r ≥ 12) and Nikiforov's argument as repaired (for p ≥ 4r+5) cover it.
+**7 ≤ r ≤ 16: by computation.** `code/cases.py` enumerates every condition, adversarially over (k, t, r₁, r₂, l₁, l') and both pair types.
+- **8 ≤ r ≤ 16:** every p in [4r−2, 4r+5] passes, without using the residual lemma.
+- **r = 7:** every p ≥ 26 passes, using the residual lemma.
+- **p ≥ 4r+5:** Nikiforov's argument as repaired applies.
 
-Hence the theorem holds for all n ≥ 8 and m ≥ 4n−4.
+Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
 
 ## 7. Checks
 - **`code/check_lemma.c`** compares C1–C3, H0–H2, D, D', the combined Lemma Z bounds and Lemma super against exact R_S(x, y). It ran on 240 random saws with k = 6–9, testing more than 1,000,000 path orders in total, with 0 violations.

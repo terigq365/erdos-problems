@@ -1,3 +1,4 @@
+from residual import Ustar
 # Exhaustive check of every inequality in the (repaired) case analysis, for fixed r and a range of p.
 # Shifted notation: G is C_{p+1}-free, alpha(G) <= r, |G| = pr+1.  Saw S: order 2k+1 <= p, d >= p-r, t = 2k-d.
 # Path-order facts used (proved in repair notes):
@@ -8,11 +9,11 @@
 import sys
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
-    if (k,t)==(13,6): U=max(U,18)   # residual lemma (two-hub paths D, D')
+    U=max(U,Ustar(k,t))   # residual lemma (two-hub paths D, D'), see residual.py
     return [("P",t+5,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < 4*r: bad.append(("le1.3 needs p+1>=4r",))
+    if p+1 < 4*r-1: bad.append(("le1.3' needs p+1>=4r-1",))   # Lemma le1.3' (section 2a)
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -64,7 +65,7 @@ def intervals(k,t,lp=None):
     return [("P",P),("H",H)]
 def check(r,p,verbose=False):
     bad=[]
-    if p+1 < 4*r: bad.append(("le1.3 needs p+1>=4r",))
+    if p+1 < 4*r-1: bad.append(("le1.3' needs p+1>=4r-1",))   # Lemma le1.3' (section 2a)
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -106,9 +107,11 @@ def check(r,p,verbose=False):
 
 if __name__=="__main__":
     print("r=7 (K_8):")
-    for p in range(24,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
+    for p in range(23,61): b=check_r7(7,p); print(" p",p,"m",p+1,"OK" if not b else f"FAIL ({len(b)})")
     print("general r, first p with all of p..p+15 OK:")
     for r in range(7,17):
+        pass
+    for r in range(8,17):
         ok=[p for p in range(2*r,5*r+12) if not check(r,p)]
         pm=next((p for p in ok if all(q in ok or q>=5*r+12 for q in range(p,p+16))),None)
-        print(f" r={r} n={r+1}: p>={pm}  m>={pm+1}  (4n-4={4*r})")
+        print(f" r={r} n={r+1}: p>={pm}  m>={pm+1}  (4n-5={4*r-1})")
