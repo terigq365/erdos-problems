@@ -1,4 +1,4 @@
-# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 26
+# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 25
 
 Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-12-24.
 Status: **[paper proof, unrefereed]**. Every path-order construction is also checked against exact computation, and
@@ -8,9 +8,9 @@ every case inequality is checked by an exhaustive parameter script (section 7). 
 **Theorem.** For n ≥ 8 and m ≥ 4n − 5, R(C_m, K_n) = (m−1)(n−1)+1.
 
 - **What this improves.** Nikiforov (CPC 14, 2005; arXiv:math/0404501) proved m ≥ 4n+2. We found no explicit improvement of that bound: Keevash–Long–Skokan (arXiv:1807.06376) is ineffective, and Madarasi (arXiv:2003.12691) is the multicolour form with the same 4κ+2.
-- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 26 (section 5; m = 26 also uses three computer-verified finite lemmas).
+- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 25 (section 5; m = 25, 26 also use computer-verified finite lemmas).
 - **What was known before for K₈:** m = 8 (Jaradat–Alzaleq 2007), m = 9 (Bataineh–Jaradat–Al-Zaleq 2011), 10 ≤ m ≤ 15 (Baniabedalruhman, JJMS 2023) and m ≥ 34 (Nikiforov, with the repair in `nikiforov_case41_repair.md`).
-- **Still open for K₈: 16 ≤ m ≤ 25.**
+- **Still open for K₈: 16 ≤ m ≤ 24.**
 
 The proof is Nikiforov's, run with exact constants. It uses two inputs of ours:
 - a sharper description of the path orders inside a saw (section 3), which removes the slack in Cases 3 and 4;
@@ -82,7 +82,27 @@ Take the tail vertex w = v_m with m = x+1+j and j = 3r−4. This is a tail verte
 
 Both cycles have order 4r−2. In each, P lies in the prefix and the segment in the tail, so the cycle is simple. ∎
 
-So for r ≥ 3, le1.3 holds from 4r−2. For r = 7 the main proof then needs only p+1 ≥ 26.
+So for r ≥ 3, le1.3 holds from 4r−2.
+
+**Lemma le1.3‴ (order 4r−3, r ≥ 7).** If r ≥ 7 and S is a saw of order L ≥ 4r−3 with α(S) ≤ r, then C_{4r−3} ⊆ S.
+
+*Proof.* Let s = 4r−3. If the construction of 2a fails at s, then:
+- ⌈T_x/2⌉ ≥ s+1−D_x ≥ 2r−2;
+- T_x ≤ s+1−D_{x+1} ≤ 4r−4.
+
+So ⌈T_x/2⌉ = 2r−2 and D_x = 2r. This leaves two cases:
+- **T_x = 4r−4.** Then v_1 ~ v_{x+1}.
+- **T_x = 4r−5.** Then D_{x+1} ≤ 3, and there is a route v_{x+1} → v_1 of order 2 or 3 inside G[v_1..v_{x+1}]. A route of order 3 is v_{x+1}, w, v_1 with w ∉ P, or w = p_2 (P is induced, so p_2 is the only vertex of P adjacent to v_1).
+
+Take P, the tail vertex w' = v_m with m = x+1+j and j = 3r−4 (j ≤ T_x−2), and its P-neighbour p_i. The segment v_{x+1}..v_m has order 3r−3, so its reductions have every order q ∈ [⌈(3r−3)/2⌉+1, 3r−3] ⊇ [2r−4, 3r−3]; this needs r ≥ 7.
+- **C (i ≤ r+1):** the cycle P[p_i..p_{2r}] + segment has order 2r−i+1+q, so take q = 2r−4+i.
+- **i ≥ r+2, with the edge v_{x+1}v_1:** P[p_1..p_i] + reversed segment + v_1 has order i+q, so take q = 4r−3−i.
+- **i ≥ r+2, with the route through w ∉ P:** P[p_1..p_i] + reversed segment + w + v_1 has order i+q+1, so take q = 4r−4−i.
+- **i ≥ r+2, with w = p_2:** P[p_2..p_i] + reversed segment + p_2 has order i−1+q, so take q = 4r−2−i.
+
+In every case q lies in [2r−4, 3r−3]. So C_{4r−3} exists. ∎
+
+For r = 7 the main proof therefore needs only p+1 ≥ 25.
 
 **Exhaustive search (`code/sawsearch.c`).** This is a complete backtracking search over all saws with α ≤ r and order L ≤ 31. For r = 3, 4, 5, the only cycle order that can be missing among s ≥ 2r (whenever L ≥ 2s−1) is s = 2r. This supports the guess that the true threshold is 2r+1.
 
@@ -137,7 +157,7 @@ Let λ be the g-miss run just below y and μ the g-miss run just above x, and le
 
 `code/resexact.c` confirms these bounds exhaustively, over all h- and g-miss sets (section 5).
 
-## 4. The cases (r = 7, p ≥ 25; general r in section 6)
+## 4. The cases (r = 7, p ≥ 24; general r in section 6)
 Notation:
 - r₁ = α(B) ≤ ⌊(r+1)/2⌋ for the chosen end block B, and r₁ + r₂ ≤ r+1.
 - l₁ is the order of the shortest z–u₂ path P₂. It satisfies l₁ ≤ 2r₂+1 (Nikiforov) and also **l₁ ≤ 2(r−r₁)+2** (new). For the new bound, write P₂ = (z, w₂, …, w_{l₁}):
@@ -159,22 +179,24 @@ Notation:
 The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p. The tightest points are in Case 4.1, with r₁ + r₂ = 8 and l₁ = 2r₂+1:
 - **p = 27** (t = 6, k = 13): P-pairs use [11, 18] and H-pairs use [9, 19]. The lower end is ≤ 11 + 17 = 28 = p+1.
 - **p = 26** (t = 5, k = 12): P-pairs use [10, 17]. The lower end is ≤ 27 = p+1.
+- **p = 24** (t = 5, k = 11): this needs [9, 16] for (k, t) = (11, 5) (section 5).
 - **p = 25** (t = 6, k = 12): this needs the P-pair lower end t+4 = 10, the l₁ bound above, and [10, 17] for (k, t) = (12, 6), all from section 5.
 
 ## 5. Conclusion for K₈
-All conditions hold for every p ≥ 25 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 26**.
+All conditions hold for every p ≥ 24 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 25**.
 
-The step from m = 27 to m = 26 (p = 25) uses le1.3″ and the l₁ bound, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
+The steps from m = 27 down to m = 25 use le1.3″, le1.3‴ and the l₁ bound, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
 
 1. **P-pair lower end t+4** (`code/lowend.c`). For every k ≤ 13, every t ≤ min(6, k−2), every h-miss set of size t (h is adjacent to v_1, v_{2k−1}, v_{2k}) and every P-pair: the C1–C3 constructions give [t+4, t+5]. Fewer misses only add paths, so sets of size exactly t suffice.
 2. **Residual (12, 6): [10, 17]** (`code/resexact.c`). Of all 54,264 h-miss sets × pairs, 105 are residual for C1–C3. For each of these, all g-miss sets were enumerated (7,834,365 configurations), and two-hub paths through h and g in three disjoint-region layouts close the gap. There were 0 failures.
 3. **Residual (12, 5): [9, 17] and (13, 6): [10, 18]**, by the same program, with 0 failures. This re-proves the section-3 residual lemma by computer.
+4. **Residual (11, 5): [9, 16]** (needed for p = 24). There are 83 residual (h-miss set, pair) cases and 1,286,832 g-configurations, with 0 failures.
 
 **Soundness checks.** Every order these programs report comes from an explicit path: rays and segments reduced by pr1(i), in disjoint backbone regions.
 - `resexact.c v k t` compares the full construction set with brute-force path enumeration on random minimal saws, for k = 5, 6, 7. It found 0 unsound orders in 6,760 pairs.
 - `check_lemma.c` checks the t+4 bound the same way (k = 6–9, 0 violations).
 
-**p = 24 (m = 25)** still fails. It needs le1.3 at s = 4r−3, plus 20 Case 4.1 configurations.
+**p = 23 (m = 24)** still fails. It needs le1.3 at s = 4r−4 and 85 more configurations: Case 4.1 for (10, 4) and (11, 6), including r₁ = 1 configurations that would need P-pair lower ends ≤ 8 = t+2.
 
 **How loose le1.3 is.** The exhaustive search in 2b suggests the true threshold is about 2r.
 
@@ -190,7 +212,7 @@ The conditions then hold:
 
 **7 ≤ r ≤ 16: by computation.** `code/cases.py` enumerates every condition, adversarially over (k, t, r₁, r₂, l₁, l') and both pair types.
 - **8 ≤ r ≤ 16:** every p in [4r−2, 4r+5] passes, without using the residual lemma.
-- **r = 7:** every p ≥ 25 passes, using the section 5 lemmas.
+- **r = 7:** every p ≥ 24 passes, using the section 5 lemmas.
 - **p ≥ 4r+5:** Nikiforov's argument as repaired applies.
 
 Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.

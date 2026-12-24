@@ -9,12 +9,12 @@ import sys
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
-    U=max(U,{(13,6):18,(12,5):17,(12,6):17}.get((k,t),0))
+    U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16}.get((k,t),0))
     lowP = t+4 if k<=13 else t+5   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < 4*r-2: bad.append(("le1.3'' needs p+1>=4r-2",))   # Lemma le1.3'' (section 2b), r>=3
+    if p+1 < (4*r-3 if r>=7 else 4*r-2): bad.append(("le1.3'' needs p+1>=4r-3 (r>=7)",))   # Lemma le1.3'' (section 2b)
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
