@@ -12,11 +12,14 @@ def intervals_r7(k,t):
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
     U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16,(11,6):17,(10,4):15}.get((k,t),0))
     lowP = t+4 if k<=13 else t+5
+    # exact DFS over all h- and g-miss sets (ordx.c): P-pairs of (9,3) have every order in [6,16], of (10,5) in [7,16]
+    if (k,t)==(9,3): return [("P",6,16),("H",t+3,k+6)]
+    if (k,t)==(10,5): return [("P",7,16),("H",t+3,k+6)]
     if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < (4*r-4 if r>=7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-4 (r>=7)",))   # Lemma le1.3'' (section 2b)
+    if p+1 < (4*r-5 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-5 (r=7)",))   # le1.3 family (section 2b); r=7, s>=23: le13_gen.py
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
