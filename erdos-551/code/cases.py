@@ -13,6 +13,13 @@ EXACT={(9,3):[("P",6,16),("H",6,15)], (10,5):[("P",7,16),("H",7,16)],
        (10,6):[("P",7,16),("H",7,14)],
        # for p = 20 (section 5, item 9); (9,4) P [6,13] and [7,15] are both verified, the union [6,15] too
        (7,1):[("P",6,13),("H",6,13)], (8,3):[("P",6,13),("H",6,13)], (9,5):[("P",7,14),("H",6,13)]}
+# for p = 19 (section 5, item 10): exact scans of every order (code/ordx.c, m20 runs)
+EXACT.update({(6,0):[("P",3,13),("H",3,13)],(7,0):[("P",3,15),("H",3,15)],(7,1):[("P",4,14),("H",4,14)],(7,2):[("P",5,14),("H",5,13)],
+ (8,0):[("P",3,17),("H",3,17)],(8,1):[("P",4,16),("H",4,16)],(8,2):[("P",5,16),("H",5,15)],(8,3):[("P",6,14),("H",6,14)],(8,4):[("P",6,14),("H",6,13)],
+ (9,0):[("P",3,19),("H",3,19)],(9,1):[("P",4,18),("H",4,18)],(9,2):[("P",5,18),("H",5,17)],(9,3):[("P",6,16),("H",6,15)],(9,4):[("P",6,15),("H",6,15)],
+ (9,6):[("P",7,14),("H",6,13)]})
+# (h,g) pairs checked exactly where Lemma super's hypothesis 3d >= 2(2k+1) fails: [2, 2k+1] (HGPAIR=1 ordx)
+SUPER_EXACT={(9,6)}
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
@@ -21,27 +28,45 @@ def intervals_r7(k,t):
     if (k,t) in EXACT: return EXACT[(k,t)]
     if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
-# Lemma E (section 4): Case 4.1 in the equality case l1 = 2(r-r1)+2, with u2 chosen to minimise l1.
-# (alpha) |N_S(u1)| <= p/2: by ErGa1 every two vertices of B are joined by a path of order >= floor(p/2)+1, and two saw
-#         vertices with distinct B-neighbours exist; this is the Case 3 inequality with r1 <= (r+1)/2.
-# (beta)  |N_S(u1)| > p/2: x1 can avoid x2 and the <= BADMAX[(k,t)] partners of x2 lacking order LOWX[(k,t)]
-#         (code/ordfail.c), so the P-pair gets the extra order LOWX.
-LOWX={(9,5):6}; BADMAX={(9,5):3}
+# Lemma E (section 4): Case 4.1 when the l1 count is tight, l1 in {2(r-r1)+1, 2(r-r1)+2}, with u2 chosen to minimise l1.
+# Then J = I_B u {w_3, w_5, ..} has size r, so every saw vertex except possibly x1 has a neighbour in I_B or is adjacent
+# to u2 (= w_{l1}, only when l1 is odd).  Branches:
+# (alpha) |N_S(u1)| <= p/2 and two saw vertices have distinct B-neighbours: ErGa1 in B, Case 3 inequality, r1 <= (r+1)/2.
+# (beta1) |N_S(u1)| >= floor(p/2)+1: re-choose x1 outside {x2} u Bad(x2).
+# (beta2) otherwise S - x1 lies in N_S(u1) u N_S(u2), so |N_S(u2)| >= 2k - floor(p/2): re-choose x2 outside {x1} u Bad(x1).
+# Bad(v) = saw vertices y such that the pair (v, y) lacks some order in [LOWX, a-1]; BADMAX bounds |Bad(v)| over all
+# hub-miss configurations (code/ordfail.c, P- and H-pairs).  The re-chosen pair has interval [LOWX, b].
+LOWX  ={(20,9,5):6, (19,8,3):5,(19,8,4):5,(19,9,3):5,(19,9,4):5,(19,9,5):5,(19,9,6):5}
+BADMAX={(20,9,5):3, (19,8,3):2,(19,8,4):3,(19,9,3):2,(19,9,4):3,(19,9,5):4,(19,9,6):5}
 def lemmaE(r,p,k,t,r1,l1,ivs):
-    l=p//2+1
+    key=(p,k,t)
+    if key not in LOWX: return False
+    l=p//2+1; B=BADMAX[key]; lo=LOWX[key]
     alpha=all(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l for (ty,a,b) in ivs)
-    if (k,t) not in LOWX or (p//2+1)-1-BADMAX[(k,t)]<1: return False
-    beta=all(b-min(a,LOWX[(k,t)] if ty=="P" else a)>=2*r1-1 and min(a,LOWX[(k,t)] if ty=="P" else a)+l1+2*r1-1<=p+1<=b+l+l1-1 for (ty,a,b) in ivs)
-    return alpha and beta
+    beta1=(p//2+1)>=B+2
+    beta2=(2*k-p//2)>=B+2
+    ext=all(b-min(a,lo)>=2*r1-1 and min(a,lo)+l1+2*r1-1<=p+1<=b+l+l1-1 for (ty,a,b) in ivs)
+    return alpha and beta1 and beta2 and ext
+def lemmaF(r,p,k,t):
+    # Lemma F (section 4, [paper proof, unrefereed]).  S from le1's construction, t = 0, p - 2k = r:
+    # I_h = N(h)-S, I_g = N(g)-S are maximum independent sets (size r); G0 = G-S-I_g-I_h has alpha <= r-1 and
+    # >= pr+1-(2k+1)-2r vertices, so (Gallai-Milgram) a path of order >= p-1.  Attaching it to I_g, I_h gives an
+    # I_g-I_h path of every order needed against R_S(g,h) = [2,2k+1] (Lemma super), unless one vertex c sees the
+    # whole path, which then spans a clique K_p, and G - K_p has alpha <= r-1 and p(r-1)+1 vertices: C_{p+1} by induction.
+    if not (t==0 and p-2*k==r and 3*(2*k) >= 2*(2*k+1)): return False
+    M=-(-(p*r+1-(2*k+1)-2*r)//(r-1))          # Gallai-Milgram lower bound on the path order
+    lo,hi=p-2*k-3, p-4                         # offsets j-i giving I_g-I_h paths of order j-i+3 in [p-2k, p-1]
+    return M>=p-1 and lo>=1 and 2*lo<=hi and M>=2*lo+1
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < (4*r-7 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-7 (r=7)",))   # le1.3 family (section 2b); r=7, s>=21: le13_csp.py
+    if p+1 < (4*r-8 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-8 (r=7)",))   # le1.3 family (section 2b); r=7, s>=20: le13_csp2.py
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
             if t<0: continue
+            if lemmaF(r,p,k,t): continue   # Lemma F (section 4): t = 0, p - 2k = r rules the saw out outright
             if not (k>=t+5) and (k,t) not in EXACT: bad.append(("k>=t+5",k,t)); continue   # Lemma Z needs k>=t+5; exact data does not
-            if 3*d < 2*(2*k+1): bad.append(("super",k,d))
+            if 3*d < 2*(2*k+1) and (k,t) not in SUPER_EXACT: bad.append(("super",k,d))
             ivs=intervals_r7(k,t)
             # Case 1: [2,2k+1] with chopping K=2r on [1,l], l>=max(1,p-2k)
             for l in range(max(2,p-2*k),p+2):
@@ -64,7 +89,7 @@ def check_r7(r,p,verbose=False):
                         l=p//2+1
                         for (ty,a,b) in ivs:
                             if not(b-a>=2*r1-1 and a+l1+2*r1-1<=p+1<=b+l+l1-1):
-                                if l1==2*(r-r1)+2 and lemmaE(r,p,k,t,r1,l1,ivs): continue
+                                if l1>=2*(r-r1)+1 and lemmaE(r,p,k,t,r1,l1,ivs): continue
                                 bad.append(("C4.1",ty,k,t,r1,r2,l1))
             # Case 4.2: r1<=(r+1)//2, path l>=p
             for r1 in range(1,(r+1)//2+1):

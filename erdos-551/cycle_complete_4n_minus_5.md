@@ -1,4 +1,4 @@
-# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 21
+# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 20
 
 Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-12-24.
 Status: **[paper proof, unrefereed]**. Every path-order construction is also checked against exact computation, and
@@ -8,9 +8,9 @@ every case inequality is checked by an exhaustive parameter script (section 7). 
 **Theorem.** For n ≥ 8 and m ≥ 4n − 5, R(C_m, K_n) = (m−1)(n−1)+1.
 
 - **What this improves.** Nikiforov (CPC 14, 2005; arXiv:math/0404501) proved m ≥ 4n+2. We found no explicit improvement of that bound: Keevash–Long–Skokan (arXiv:1807.06376) is ineffective, and Madarasi (arXiv:2003.12691) is the multicolour form with the same 4κ+2.
-- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 21 (section 5; m = 21 … 26 also use computer-verified finite lemmas).
+- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 20 (section 5; m = 20 … 26 also use computer-verified finite lemmas).
 - **What was known before for K₈:** m = 8 (Jaradat–Alzaleq 2007), m = 9 (Bataineh–Jaradat–Al-Zaleq 2011), 10 ≤ m ≤ 15 (Baniabedalruhman, JJMS 2023) and m ≥ 34 (Nikiforov, with the repair in `nikiforov_case41_repair.md`).
-- **Still open for K₈: 16 ≤ m ≤ 20.**
+- **Still open for K₈: 16 ≤ m ≤ 19.**
 
 The proof is Nikiforov's, run with exact constants. It uses two inputs of ours:
 - a sharper description of the path orders inside a saw (section 3), which removes the slack in Cases 3 and 4;
@@ -191,6 +191,29 @@ let U_m be the set of P-positions a tail vertex v_m may be adjacent to without c
 The script also confirms s = 22 … 27 and first fails at s = 20 (118 configurations). For r = 3, 4, 5, 6 it never claims
 the order 2r.
 
+**Lemma le1.3⁽⁸⁾ (order 4r−8 = 20, r = 7).** If S is a saw of order L ≥ 20 with α(S) ≤ 7, then C₂₀ ⊆ S.
+
+*Proof (finite case check, `code/le13_csp2.py`, three stages).*
+- **Stage 1: more two-tail-vertex cycles.** Besides P[p_i ↔ p_{i′}] + reduced v_m … v_{m′}, the search for D ∈ {2r−1, 2r}
+  also uses, for each link (c, b) of v_{x+1} (v_{x+1} reaches p_c through b vertices off P, or the backbone edge v_{x+1}v_x):
+  - p_c ~ v_{x+1} … v_m, p_i –P– p_1, v_L … v_{m′}, p_{i′} –P– p_c, of order i + |i′−c|+1 + b + q(x+1, m) + q(m′, L), when i < min(i′, c);
+  - p_c ~ v_{x+1} … v_m, p_i –P– p_{i′}, v_{m′} … v_L, p_1 –P– p_c, of order |i−i′|+1 + c + b + q(x+1, m) + q(m′, L), when c < min(i, i′).
+
+  The P-pieces are disjoint by the index conditions, the tail pieces by m < m′, and every tail piece is reduced exactly
+  (parity-exact reductions). Together with stage 2 of le1.3⁽⁷⁾ (D = 2r−2), this leaves 4 configurations, all with D = 12.
+- **Stage 2: complete search on the sub-structure (`code/subsearch.c`).** For each of the 4, take the vertex set P ∪ tail
+  ∪ (route vertex). It must contain the known edges: P, the tail backbone, the saw chords, v_xv_{x+1}, v_Lv_1 and the
+  links. The only forbidden pairs are the extra P–P edges (P is a shortest path, hence induced); route vertices may see
+  any P-vertex. A complete backtracking search (as in `sawsearch.c`) asks whether some graph containing these edges,
+  avoiding those pairs, has α ≤ 7 and no C₂₀. In 3 configurations there is none (≤ 66 search nodes each). In the
+  fourth (T = 19, x odd, v_{x+1} ~ p_1) the known edges already contain C₂₀:
+  p_1 v_{x+1} v_x v_{x+2} v_{x+3} … v_L p_1, using the chord v_xv_{x+2}. The induced subgraph of G on these vertices
+  is such a graph, so every configuration is impossible. ∎
+
+The script confirms s = 21 … 27 again and first fails at s = 19 (1 configuration). Two sensitivity checks: with α ≤ 9
+instead of 7, `subsearch` finds an adversary graph for the first configuration; and for r = 3, 4, 5 the full script
+never claims the order 2r.
+
 **Exhaustive search (`code/sawsearch.c`).** This is a complete backtracking search over all saws with α ≤ r and order L ≤ 31. For r = 3, 4, 5, the only cycle order that can be missing among s ≥ 2r (whenever L ≥ 2s−1) is s = 2r. This supports the guess that the true threshold is 2r+1.
 
 ## 2c. Sharpened Collating Lemma (new)
@@ -280,30 +303,73 @@ Notation:
 | 4.2 | Lemma Z; chopping in B, path l ≥ p | b−a ≥ 2r₁−1; a+1+2r₁ ≤ p+1 ≤ b+p |
 | 4, bridge end block | `nikiforov_case41_repair.md` §7 | 2r+2 ≤ p |
 
-**Lemma E (the equality case l₁ = 2(r−r₁)+2 of Case 4.1).** Among all admissible triples (u₂, x₁, x₂) of Case 4.1, choose
-one with l₁ minimal; only the case where this minimum is 2(r−r₁)+2 needs an argument. Then:
-- J = I_B ∪ {w₃, w₅, …, w_{l₁−1}} (I_B a maximum independent set of B) is independent of size r₁ + (l₁−2)/2 = r, by the
-  argument for the l₁ bound. So every vertex outside J has a neighbour in J.
+**Lemma E (the tight cases l₁ ∈ {2(r−r₁)+1, 2(r−r₁)+2} of Case 4.1).** Among all admissible triples (u₂, x₁, x₂) of
+Case 4.1, choose one with l₁ minimal; l₁ depends only on u₂. Only the cases where this minimum is 2(r−r₁)+1 or 2(r−r₁)+2
+need an argument. Then:
+- J = I_B ∪ {w₃, w₅, …} (I_B a maximum independent set of B; the alternate vertices of w₃ … w_{l₁}, ending at w_{l₁−1}
+  for even l₁ and at w_{l₁} = u₂ for odd l₁) is independent of size r₁ + ⌈(l₁−2)/2⌉ = r, by the argument for the l₁
+  bound. So every vertex outside J has a neighbour in J.
 - A saw vertex v ≠ x₁ adjacent to an interior vertex w_i (i < l₁) would give the admissible triple (w_i, x₁′, v) with a
   shorter path (x₁′ = x₁, or another S-neighbour of u₁ if v = x₁ and u₁ has one). So every saw vertex except possibly x₁
-  has a neighbour in I_B ⊆ B.
+  has a neighbour in I_B ⊆ B, or (odd l₁ only) is adjacent to u₂.
 - **(α) |N_S(u₁)| ≤ p/2.** u₁ ∈ B−z has no neighbours in G*−B, so d_B(u₁) ≥ p − p/2. With (mind), every vertex of B
   except z has degree ≥ p/2 in B, and Lemma ErGa1 (one exceptional vertex) joins any two vertices of B by a path of
   order ≥ ⌊p/2⌋+1. Two saw vertices x ≠ y with distinct B-neighbours b_x ≠ b_y exist; otherwise every saw vertex would
   be adjacent to u₁ only, and |N_S(u₁)| = 2k+1 > p/2. The cycle x –S– y – b_y –B– b_x – x, with the B-path chopped
   (α(B) = r₁), gives the Case 3 condition b−a ≥ 2r₁−1, a+2r₁ ≤ p+1 ≤ b+⌊p/2⌋+1, now with r₁ ≤ ⌊(r+1)/2⌋.
-- **(β) |N_S(u₁)| > p/2.** Keep u₂ and x₂, and choose x₁ ∈ N_S(u₁) outside {x₂} and outside the set of saw vertices y for
-  which (x₂, y) lacks the order a⁻. If that set has at most ⌊p/2⌋−1 vertices, such x₁ exists and the P-pair interval
-  extends down to a⁻.
+  If no such pair x, y exists, then every saw vertex with a B-neighbour has the same single B-neighbour b, and
+  |N_S(b)| ≤ |N_S(u₁)| ≤ ⌊p/2⌋ (u₁ has maximum S-degree in B−z). For even l₁ this is impossible as before. For odd l₁
+  the remaining saw vertices are adjacent to u₂, so S − x₁ ⊆ N_S(b) ∪ N_S(u₂) and |N_S(u₂)| ≥ 2k − ⌊p/2⌋: branch (β2).
+- **(β1) |N_S(u₁)| ≥ ⌊p/2⌋+1.** Keep u₂ and x₂, and choose x₁ ∈ N_S(u₁) outside {x₂} ∪ Bad(x₂), where Bad(x) is the
+  set of saw vertices y for which (x, y) lacks some order in [a⁻, a−1]. If every Bad set has at most B vertices and
+  ⌊p/2⌋+1 ≥ B+2, such x₁ exists and the pair interval extends down to a⁻.
+- **(β2) |N_S(u₂)| ≥ 2k − ⌊p/2⌋.** Keep u₂ and x₁, and choose x₂ ∈ N_S(u₂) outside {x₁} ∪ Bad(x₁); this needs
+  2k − ⌊p/2⌋ ≥ B+2.
 
-`cases.py` (function `lemmaE`) checks both branches' inequalities. It is used only at (k, t) = (9, 5) for p = 20, with
-a⁻ = 6: `code/ordfail.c` lists all 56 (h-miss set, g-miss set, pair) configurations lacking order 6, and no vertex has
+In every branch u₂ is kept, so l₁ stays minimal. `cases.py` (function `lemmaE`) checks all branches' inequalities, with
+B (BADMAX) taken from `code/ordfail.c` over both pair types:
+
+| p | (k, t) | a⁻ | B |
+|---|---|---|---|
+| 20 | (9, 5) | 6 | 3 |
+| 19 | (8, 3), (9, 3) | 5 | 2 |
+| 19 | (8, 4), (9, 4) | 5 | 3 |
+| 19 | (9, 5) | 5 | 4 |
+| 19 | (9, 6) | 5 | 5 |
+
+For (9, 5) at p = 20, with a⁻ = 6: `code/ordfail.c` lists all 56 (h-miss set, g-miss set, pair) configurations lacking order 6, and no vertex has
 more than 3 such bad partners. (`code/alphasearch.c` shows the order-6 path cannot instead be forced from α(S) ≤ 7
 alone: in every one of the 56 configurations two extra edges inside S already destroy all independent 8-sets.)
+
+**Lemma F (saws with t = 0 and p − 2k = r).** Take S as built in the proof of Lemma le1 (the end of a longest chorded
+path P). If t = 0 and p − 2k = r, then C_{p+1} ⊆ G. For r = 7 this is the saw (k, t) = (6, 0) at p = 19.
+
+*Proof.* In the proof of le1, no vertex of P before S is adjacent to g or h, and N(h) − P is independent: an edge ab
+inside it would extend P by h, a, b with the chord hb. The same holds for g, since swapping v_{2k} and v_{2k+1} gives
+another longest chorded path ending at g. So I_h = N(h) − S and I_g = N(g) − S are independent. Since t = 0, the hubs see
+all 2k other saw vertices, so |I_h|, |I_g| ≥ p − 2k = r; hence both have size exactly r and are maximum independent sets.
+Every vertex outside I_h ∪ {h} has a neighbour in I_h, and the same holds for g.
+- G₀ = G − S − I_g − I_h has at least pr+1 − (2k+1) − 2r = p(r−1) − r vertices and α(G₀) ≤ r−1 (add h). By
+  Gallai–Milgram it has a path u₁ … u_M with M ≥ ⌈(p(r−1) − r)/(r−1)⌉ = p−1 (18 for p = 19).
+- If i < j, j − i ∈ [p−2k−3, p−4] = [4, 15], x ∈ N(u_i) ∩ I_g, y ∈ N(u_j) ∩ I_h and x ≠ y, then x u_i … u_j y has order
+  q = j−i+3 ∈ [p−2k, p−1]. With an S-path h → g of order p+1−q ∈ [2, 2k+1] (Lemma super; 3d = 36 ≥ 26) it closes
+  C_{p+1}. The same holds with the roles of u_i and u_j swapped.
+- Otherwise, for every such pair, N_{I_g}(u_i) = N_{I_h}(u_j) and N_{I_h}(u_i) = N_{I_g}(u_j), all equal to a single
+  vertex. On u₁ … u₁₈ these equalities link all 36 sets (checked by union–find), so every u_i has the same unique
+  neighbour c in I_g ∪ I_h. Two non-adjacent u's with I_h − c would be r+1 independent vertices, so u₁ … u_{p−1} and c
+  span a clique K of order p.
+- No vertex outside K has two neighbours in K, since a Hamiltonian path of K between them closes C_{p+1}. So every
+  independent set J of G − K (|J| ≤ r < p) misses a whole vertex of K, and α(G − K) ≤ r−1. Then |G − K| = p(r−1)+1 and
+  the induction hypothesis (for r = 7: R(C₂₀, K₇) = 115, Chen–Cheng–Zhang) gives C_{p+1} ⊆ G − K. ∎
+
+`cases.py` (function `lemmaF`) skips such saws after checking the numeric conditions (M ≥ p−1 and the offset window).
+This needs S to be chosen as in le1's proof; nothing else in the argument re-chooses S.
 
 The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p. The tightest points are in Case 4.1, with r₁ + r₂ = 8 and l₁ = 2r₂+1:
 - **p = 27** (t = 6, k = 13): P-pairs use [11, 18] and H-pairs use [9, 19]. The lower end is ≤ 11 + 17 = 28 = p+1.
 - **p = 26** (t = 5, k = 12): P-pairs use [10, 17]. The lower end is ≤ 27 = p+1.
+- **p = 19** (k = 6 … 9): this needs le1.3⁽⁸⁾, Lemma F for (6, 0), the exact path orders of section 5, item 10, and
+  Lemma E at (8, 3), (8, 4), (9, 3), (9, 4), (9, 5) and (9, 6), including the odd case l₁ = 2(r−r₁)+1.
 - **p = 20** (k = 7, t = 1; k = 8, t = 3; k = 9, t = 4, 5): this needs le1.3⁽⁷⁾, the exact path orders of section 5,
   item 9, and Lemma E at (9, 5) (r₁ + r₂ = 8, l₁ = 2r₂).
 - **p = 21** (k = 8, t = 2; k = 9, t = 4; k = 10, t = 4, 5, 6): this needs le1.3⁽⁶⁾ and the exact path orders of
@@ -318,9 +384,9 @@ The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p.
 - **p = 25** (t = 6, k = 12): this needs the P-pair lower end t+4 = 10, the l₁ bound above, and [10, 17] for (k, t) = (12, 6), all from section 5.
 
 ## 5. Conclusion for K₈
-All conditions hold for every p ≥ 20 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 21**.
+All conditions hold for every p ≥ 19 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 20**.
 
-The steps from m = 27 down to m = 21 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽⁵⁾, le1.3⁽⁶⁾, le1.3⁽⁷⁾, Lemma E, the l₁ bound and the sharpened Collating Lemma, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
+The steps from m = 27 down to m = 20 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽⁵⁾ … le1.3⁽⁸⁾, Lemmas E and F, the l₁ bound and the sharpened Collating Lemma, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
 
 1. **P-pair lower end t+4** (`code/lowend.c`). For every k ≤ 13, every t ≤ min(6, k−2), every h-miss set of size t (h is adjacent to v_1, v_{2k−1}, v_{2k}) and every P-pair: the C1–C3 constructions give [t+4, t+5]. Fewer misses only add paths, so sets of size exactly t suffice.
 2. **Residual (12, 6): [10, 17]** (`code/resexact.c`). Of all 54,264 h-miss sets × pairs, 105 are residual for C1–C3. For each of these, all g-miss sets were enumerated (7,834,365 configurations), and two-hub paths through h and g in three disjoint-region layouts close the gap. There were 0 failures.
@@ -361,8 +427,23 @@ The steps from m = 27 down to m = 21 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽�
    and (9, 4); H-pairs of (9, 5) on [6, 13] (51,051 pairs, 39,351,312 g-configurations); P-pairs of (9, 5) on [7, 14].
    P-pairs of (9, 5) lack order 6 in 56 configurations and order 15 in 6; Lemma E handles the order-6 gap.
 
-**p = 19 (m = 20)** fails at a different place: le1.3 at s = 20 (118 configurations of le13_csp.py), and Case 1 for
-saws with k = 6, where 2k−1 < 2r−1 so the chopping window of Case 1 no longer fits inside [2, 2k+1].
+10. **Exact path orders for p = 19** (`code/ordx.c`, 0 failures in every range below):
+
+    | (k, t) | P-pairs | H-pairs |
+    |---|---|---|
+    | (6, 0) | [3, 13] | [3, 13] |
+    | (7, 0), (7, 1), (7, 2) | [3, 15], [4, 14], [5, 14] | [3, 15], [4, 14], [5, 13] |
+    | (8, 0) … (8, 4) | [3, 17], [4, 16], [5, 16], [6, 14], [6, 14] | [3, 17], [4, 16], [5, 15], [6, 14], [6, 13] |
+    | (9, 0) … (9, 4) | [3, 19], [4, 18], [5, 18], [6, 16], [6, 15] | [3, 19], [4, 18], [5, 17], [6, 15], [6, 15] |
+    | (9, 6) | [7, 14] | [6, 13] |
+
+    (9, 6) has d = 12 and 3d < 2(2k+1), so Lemma super does not apply. Instead `HGPAIR=1 ordx 9 6 o o` checks the pair
+    (h, g) directly: every order 2 … 19, 0 failures. The (9, 6) H-pairs on [6, 13] ran as 5 slices
+    (5 × 17,017 pairs, about 1.2·10⁸ g-configurations). The P-pairs on [7, 14] (765,765 pairs, 3,259,256 g-configurations)
+    were also audited by `audit_ord.py` (150 random configurations, 0 counterexamples). Order 6 fails for P-pairs and
+    order 5 for H-pairs; Lemma E covers those gaps.
+
+**p = 18 (m = 19)** fails: le1.3 at s = 19 (1 configuration left) and Case 1 for (6, 1).
 
 **How loose le1.3 is.** The exhaustive search in 2b suggests the true threshold is about 2r.
 
@@ -378,7 +459,7 @@ The conditions then hold:
 
 **7 ≤ r ≤ 16: by computation.** `code/cases.py` enumerates every condition, adversarially over (k, t, r₁, r₂, l₁, l') and both pair types.
 - **8 ≤ r ≤ 16:** every p in [4r−2, 4r+5] passes, without using the residual lemma.
-- **r = 7:** every p ≥ 20 passes, using the section 5 lemmas, le1.3⁽⁵⁾ … le1.3⁽⁷⁾ and Lemma E.
+- **r = 7:** every p ≥ 19 passes, using the section 5 lemmas, le1.3⁽⁵⁾ … le1.3⁽⁸⁾ and Lemmas E and F.
 - **p ≥ 4r+5:** Nikiforov's argument as repaired applies.
 
 Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
@@ -395,4 +476,5 @@ Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
 - **`code/le13_par.py`** adds parity-exact reductions (le1.3⁽⁶⁾); `python3 le13_par.py 7` prints forced for s = 27 … 22.
 - **`code/le13_csp.py`** adds the two-tail-vertex search and the forced-clique step (le1.3⁽⁷⁾); `python3 le13_csp.py 7` prints forced for s = 27 … 21.
 - **`code/ordfail.c`** lists every failing configuration of an exact path-order search; **`code/alphasearch.c`** tests whether α ≤ r alone forces a missing path (Lemma E remark).
-- **`code/ordx.c`** is the exact path-order search of section 5, item 7 (`ordx k t lo hi`; `HPAIR=1` for pairs (h, v_j)).
+- **`code/ordx.c`** is the exact path-order search of section 5, item 7 (`ordx k t lo hi`; `HPAIR=1` for pairs (h, v_j), `HGPAIR=1` for the pair (h, g)).
+- **`code/le13_csp2.py`** and **`code/subsearch.c`** are le1.3⁽⁸⁾: `cc -O2 -o subsearch subsearch.c; python3 le13_csp2.py 7` prints forced for s = 27 … 20.
