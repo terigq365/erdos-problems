@@ -3,7 +3,7 @@
 // Known edges: P, tail backbone, saw chords v_{2s-1}v_{2s+1} inside v_x..v_L, v_x v_{x+1}, v_L v_1, links.
 // Forbidden: extra P-P edges (P is induced); route-vertex edges to p_e with e > cap (minimality of P).
 // Search (as sawsearch.c) for a graph containing these with alpha <= r and no C_s.  None => configuration impossible.
-// Usage: [CAP=c] subsearch D T xpar r s c1 b1 [c2 b2 ...]  (link: v_{x+1} reaches p_c via b route vertices, b in {0,1};
+// Usage: [CAP=c] subsearch D T xpar r s c1 b1 [c2 b2 ...]  (link: v_{x+1} reaches p_c via b route vertices, b >= 0 vertices in a chain;
 //        CAP = largest P-position a route vertex may see, D'-b+1 by minimality of P; default D, i.e. no restriction)
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,7 +52,7 @@ int main(int argc,char**argv){ int D=atoi(argv[1]),T=atoi(argv[2]),xpar=atoi(arg
   for(int g=0; g+2<=T-1; g++) if(((xpar+g)&1)==1) E(IDX(g),IDX(g+2));
   int nxt=D+T-1;
   for(int q=0;q<nl;q++){ int c=atoi(argv[6+2*q]), b=atoi(argv[7+2*q]);
-    if(b==0) E(D,c-1) else { int w=nxt++; E(D,w); E(w,c-1); for(int e=1;e<=D;e++) if(e>cap) F(w,e-1); } }
+    if(b==0) E(D,c-1) else { int prev=D; for(int q2=0;q2<b;q2++){ int w=nxt++; E(prev,w); for(int e=1;e<=D;e++) if(e>cap) F(w,e-1); prev=w; } E(prev,c-1); } }
   if(nxt!=N){ printf("route count mismatch\n"); return 1; }
   // sanity: base must not already contain C_s
   for(int a=0;a<N;a++) for(int b=a+1;b<N;b++) if(adj[a]>>b&1) if(cycle_through(a,b)){ printf("base already has C_%d\n",S); return 0; }

@@ -57,8 +57,7 @@ import subprocess, os
 SUB=os.environ.get("SUBSEARCH",os.path.join(os.path.dirname(os.path.abspath(__file__)),"subsearch"))
 def stage3(cfg,r,s):
     D,T,Dp,nb,ca,combo=cfg
-    if combo and any(len(c)>0 for c in combo): return False
-    if ca[1]>1: return False
+    # extra P-neighbours of route vertices (combo) are not imposed: the adversary may add them anyway
     links=[(y,0) for y in nb]+[ca]
     args=[SUB,str(D),str(T),str((L-T+1)%2),str(r),str(s)]+[str(v) for l in links for v in l]
     env=dict(os.environ); env["CAP"]=str(D)   # no minimality restriction on route vertices: fewer assumptions

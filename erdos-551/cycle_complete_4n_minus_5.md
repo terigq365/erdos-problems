@@ -210,9 +210,17 @@ the order 2r.
   p_1 v_{x+1} v_x v_{x+2} v_{x+3} … v_L p_1, using the chord v_xv_{x+2}. The induced subgraph of G on these vertices
   is such a graph, so every configuration is impossible. ∎
 
-The script confirms s = 21 … 27 again and first fails at s = 19 (1 configuration). Two sensitivity checks: with α ≤ 9
-instead of 7, `subsearch` finds an adversary graph for the first configuration; and for r = 3, 4, 5 the full script
-never claims the order 2r.
+The script confirms s = 21 … 27 again. Two sensitivity checks: with α ≤ 9 instead of 7, `subsearch` finds an adversary
+graph for the first configuration; and for r = 3, 4, 5 the full script never claims the order 2r.
+
+**Lemma le1.3⁽⁹⁾ (orders 19 and 18, r = 7).** If S is a saw of order L ≥ s with α(S) ≤ 7 and s ∈ {18, 19}, then C_s ⊆ S.
+
+*Proof.* Same three stages. Stage 2 now models a route of b ≥ 1 vertices as a chain v_{x+1} – w₁ – … – w_b – p_c. It
+imposes no restriction on the route vertices' other P-neighbours, which only gives the adversary more room. At s = 19
+the configuration (D, T) = (12, 16) with a 2-vertex route is impossible (93 nodes; also with α ≤ 8 or 9, so this one
+is not tight in α). Every other configuration is handled by stages 1 and 2, or already contains C_s. `python3
+le13_csp2.py 7` prints forced for s = 27 … 18. For r = 3, 4, 5 it still never claims 2r (r = 5: forced for s ≥ 12,
+open at 11). ∎
 
 **Exhaustive search (`code/sawsearch.c`).** This is a complete backtracking search over all saws with α ≤ r and order L ≤ 31. For r = 3, 4, 5, the only cycle order that can be missing among s ≥ 2r (whenever L ≥ 2s−1) is s = 2r. This supports the guess that the true threshold is 2r+1.
 
@@ -341,6 +349,34 @@ For (9, 5) at p = 20, with a⁻ = 6: `code/ordfail.c` lists all 56 (h-miss set, 
 more than 3 such bad partners. (`code/alphasearch.c` shows the order-6 path cannot instead be forced from α(S) ≤ 7
 alone: in every one of the 56 configurations two extra edges inside S already destroy all independent 8-sets.)
 
+**Collating, set form.** `cases.py` now checks Cases 3, 4.1 and 4.2 in an exact set form of the sharpened Collating
+Lemma. Let R be the set of S-path orders of the pair, and let the G-side order set R₂ meet every K-window in [L₁, L₂] and
+contain L₂. Then C_{p+1} exists unless the adversary can choose R₂ disjoint from T = {p+1−s : s ∈ R}. It cannot if
+L₂ ∈ T, or if some K-window inside [L₁, L₂] lies in T. The check runs over every L₂ ≥ its minimum. When R ⊇ [a, b]
+with the interval inequalities, this condition holds, so the set form is never weaker. It allows exceptional pairs
+whose order sets are not intervals.
+
+**Lemma F2 (saws with both hubs of S-degree p − r and 2k+1 ≥ p−2).** Take S as in le1's proof. Suppose
+d_S(g) = d_S(h) = p − r, R_S(g, h) ∋ p−2, p−3, and every pair (v, h) with v ∈ S − {g, h} has R_S(v, h) ⊇ [a_H, b_H].
+Suppose also (r−1)(p − b_H − 1) < pr − 2k − 2r. Then C_{p+1} ⊆ G. For r = 7 this is (k, t) = (8, 5) at p = 18 when both
+hubs miss exactly 5 (b_H = 13: 6·4 = 24 < 96).
+
+*Proof.* As in Lemma F, I_g and I_h are maximum independent sets of size r. Let G₀ = G − S − I_g − I_h; it has
+α(G₀) ≤ r−1 and |G₀| ≥ pr − 2k − 2r. Each u ∈ G₀ has neighbours in both I_g and I_h.
+- If some x ∈ N_{I_g}(u) and y ∈ N_{I_h}(u) differ, then g x u y h plus an S-path h → g of order p−2 is a C_{p+1}.
+  For adjacent u, u′ ∈ G₀, g x u u′ y h with an S-path of order p−3 works the same way.
+- Otherwise every u has a single neighbour c_u in I_g ∪ I_h, and c is constant on each component Q of G₀. Two
+  non-adjacent vertices of Q with I_h − c would be r+1 independent vertices, so each Q is a clique.
+- If |Q| ≥ p, then Q ∪ {c} ⊇ K_{p+1}. Otherwise each u ∈ Q has a neighbour v in S, since d(u) ≥ p and its other
+  neighbours lie in Q ∪ {c}. Also v ∉ {g, h}.
+- The cycle h c (j vertices of Q, ending at u) v (S-path v → h of order s) has order 1 + j + s. With s ∈ [a_H, b_H] and
+  j = p − s ≤ |Q|, it is a C_{p+1} as soon as |Q| ≥ p − b_H.
+- So every component has at most p − b_H − 1 vertices. There are at most r−1 components (α(G₀) ≤ r−1), which
+  contradicts the size of G₀. ∎
+
+Lemma F also extends verbatim to saws in which both hubs miss exactly t with 2k − t = p − r: then |I_g| = |I_h| = r.
+At p = 18 this covers (6, 1) when both hubs miss one vertex (M ≥ 17 = p−1, offsets [3, 14], union–find connected).
+
 **Lemma F (saws with t = 0 and p − 2k = r).** Take S as built in the proof of Lemma le1 (the end of a longest chorded
 path P). If t = 0 and p − 2k = r, then C_{p+1} ⊆ G. For r = 7 this is the saw (k, t) = (6, 0) at p = 19.
 
@@ -443,7 +479,25 @@ The steps from m = 27 down to m = 20 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽�
     were also audited by `audit_ord.py` (150 random configurations, 0 counterexamples). Order 6 fails for P-pairs and
     order 5 for H-pairs; Lemma E covers those gaps.
 
-**p = 18 (m = 19)** fails: le1.3 at s = 19 (1 configuration left) and Case 1 for (6, 1).
+11. **Exact path orders for p = 18** (`code/ordx.c`, 0 failures in every range; `TH`/`TG` set the two hubs' miss
+    counts separately, `CONSEC=1` restricts to consecutive pairs along the backbone):
+    - (6, 1): P [4, 12], H [4, 13]; (7, 3): P [4, 12], H [4, 13]; (8, 5), all configurations: P [7, 12], H [6, 13], and the
+      pair (h, g) has every order 2 … 17 (so the super check is replaced, 3d = 33 < 34).
+    - (8, 5) when not both hubs miss 5 (the rest is Lemma F2): (TH, TG) = (4, 5) and (5, 4) give P [6, 14] except for one
+      pair, (v₁, v₂) with h missing {4, 5, 6, 7} and g missing {1, …, 5}, whose exact order set is {2, 3, 4} ∪ [7, 17]. It
+      enters the set-form check as an exceptional pair. H is [6, 13].
+    - Consecutive pairs (Case 2): (6, 0) and (6, 1) [3, 13]; (7, 3) [6, 15]; (8, 5) [7, 17].
+    - Lemma E at p = 18 (a⁻ = 4 for even l₁, 5 for odd l₁; B, then the largest bad biclique |A|+|C|, which must be < 2k
+      for branch β2): (7, 2) and (8, 2): 2, 4. (8, 3): even 8, 10; odd 2, 4. (8, 4): even 8, 10; odd 3, 5. (8, 5): even 8, 10;
+      odd 3, 6. In branch β2 the pair can be re-chosen anywhere in N_S(u₁) × N_S(u₂), and |N_S(u₂)| ≥ 2k − |N_S(u₁)|. So β2
+      fails only if some bad biclique has |A| + |C| ≥ 2k. For even l₁, β2 never arises: every saw vertex except x₁ then
+      has a neighbour in I_B.
+
+**p = 18 (m = 19): open, two pieces left.** With le1.3⁽⁹⁾, Lemma F2, the data above and Lemma E, `cases.py` leaves:
+- (A) Case 4.1 for (8, 5) at the non-tight l₁ = 2(r − r₁), r₁ = 2, 3, 4. This happens only when the exceptional pair
+  above is forced, i.e. N_S(u₁) ∪ N_S(u₂) ⊆ {v₁, v₂};
+- (B) Case 1 for k = 6 (saws (6, 0) and (6, 1)) when some hub sees every other saw vertex. The chopping window 2r = 14
+  no longer fits inside R_S(g, h) = [2, 13]. Lemma F covers (6, 1) when both hubs miss one vertex.
 
 **How loose le1.3 is.** The exhaustive search in 2b suggests the true threshold is about 2r.
 
@@ -477,4 +531,5 @@ Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
 - **`code/le13_csp.py`** adds the two-tail-vertex search and the forced-clique step (le1.3⁽⁷⁾); `python3 le13_csp.py 7` prints forced for s = 27 … 21.
 - **`code/ordfail.c`** lists every failing configuration of an exact path-order search; **`code/alphasearch.c`** tests whether α ≤ r alone forces a missing path (Lemma E remark).
 - **`code/ordx.c`** is the exact path-order search of section 5, item 7 (`ordx k t lo hi`; `HPAIR=1` for pairs (h, v_j), `HGPAIR=1` for the pair (h, g)).
-- **`code/le13_csp2.py`** and **`code/subsearch.c`** are le1.3⁽⁸⁾: `cc -O2 -o subsearch subsearch.c; python3 le13_csp2.py 7` prints forced for s = 27 … 20.
+- **`code/le13_csp2.py`** and **`code/subsearch.c`** are le1.3⁽⁸⁾ and le1.3⁽⁹⁾: `cc -O2 -o subsearch subsearch.c; python3 le13_csp2.py 7` prints forced for s = 27 … 18.
+- **`code/bic.py`** computes the Lemma E statistics (B and the largest bad biclique) from `ordfail` output.

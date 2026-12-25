@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 typedef unsigned int u32;
-int HM=0,HG=0; int k,t,n,LO,HI,NW=1,WID=0; u32 adj[40],base[40]; int mh[40],mg[40]; long fails=0,pairs=0,resid=0,gcnt=0;
+int HM=0,HG=0,CS=0; int k,t,n,LO,HI,NW=1,WID=0; u32 adj[40],base[40]; int mh[40],mg[40]; long fails=0,pairs=0,resid=0,gcnt=0;
 int target;
 static int dfs(int v,int y,u32 used,int len){
   if(v==y) return len==target;
@@ -28,13 +28,13 @@ static void evalh(){
   for(int v=1;v<n;v++) E(base,v,v+1); E(base,n,1);
   for(int v=1;v+2<=n;v+=2) E(base,v,v+2);
   for(int v=1;v<=2*k;v++) if(!mh[v]) E(base,n,v);
-  for(int i=(HM?n:1);i<=(HM?n:2*k);i++) for(int j=(HG?2*k:(HM?1:i+1));j<=(HM?2*k-1+HG:2*k);j++){ pairs++;
+  for(int i=(HM?n:1);i<=(HM?n:2*k);i++) for(int j=(HG?2*k:(HM?1:i+1));j<=(CS?(HM?1:(i+1<=2*k?i+1:0)):(HM?2*k-1+HG:2*k));j++){ pairs++;
     for(int v=1;v<=n;v++) adj[v]=base[v];
     ncm=0; for(target=LO;target<=HI;target++) if(!dfs(i,j,1u<<i,1)) cmiss[ncm++]=target;
-    if(!ncm) continue; resid++; ci=i; cj=j; for(int v=0;v<40;v++) mg[v]=0; recg(1,t); } }
+    if(!ncm) continue; resid++; ci=i; cj=j; for(int v=0;v<40;v++) mg[v]=0; recg(1,(getenv("TG")?atoi(getenv("TG")):t)); } }
 long hidx=0;
 static void rec(int v,int left){ if(left==0){ if((hidx++)%NW==WID) evalh(); return; } if(v>2*k-2) return; if(2*k-2-v+1<left) return;
   mh[v]=1; rec(v+1,left-1); mh[v]=0; rec(v+1,left); }
 int main(int argc,char**argv){ k=atoi(argv[1]); t=atoi(argv[2]); LO=atoi(argv[3]); HI=atoi(argv[4]); n=2*k+1;
-  if(argc>6){NW=atoi(argv[5]);WID=atoi(argv[6]);} if(getenv("HPAIR")) HM=1; if(getenv("HGPAIR")){HM=1;HG=1;}
-  rec(2,t); printf("k=%d t=%d orders [%d,%d]: pairs=%ld residual=%ld g-configs=%ld failures=%ld\n",k,t,LO,HI,pairs,resid,gcnt,fails); }
+  if(argc>6){NW=atoi(argv[5]);WID=atoi(argv[6]);} if(getenv("HPAIR")) HM=1; if(getenv("HGPAIR")){HM=1;HG=1;} if(getenv("CONSEC")) CS=1;
+  rec(2,(getenv("TH")?atoi(getenv("TH")):t)); printf("k=%d t=%d orders [%d,%d]: pairs=%ld residual=%ld g-configs=%ld failures=%ld\n",k,t,LO,HI,pairs,resid,gcnt,fails); }

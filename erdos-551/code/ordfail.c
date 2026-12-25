@@ -15,6 +15,6 @@ static void evalh(){ for(int v=1;v<=n;v++) base[v]=0; for(int v=1;v<n;v++) E(bas
   for(int v=1;v+2<=n;v+=2) E(base,v,v+2); for(int v=1;v<=2*k;v++) if(!mh[v]) E(base,n,v);
   for(int i=(HM?n:1);i<=(HM?n:2*k);i++) for(int j=(HM?1:i+1);j<=(HM?2*k-1:2*k);j++){
     for(int v=1;v<=n;v++) adj[v]=base[v]; ncm=0; for(target=LO;target<=HI;target++) if(!dfs(i,j,1u<<i,1)) cmiss[ncm++]=target;
-    if(!ncm) continue; ci=i; cj=j; for(int v=0;v<40;v++) mg[v]=0; recg(1,t); } }
+    if(!ncm) continue; ci=i; cj=j; for(int v=0;v<40;v++) mg[v]=0; recg(1,(getenv("TG")?atoi(getenv("TG")):t)); } }
 static void rec(int v,int left){ if(left==0){ evalh(); return; } if(v>2*k-2) return; if(2*k-2-v+1<left) return; mh[v]=1; rec(v+1,left-1); mh[v]=0; rec(v+1,left); }
-int main(int argc,char**argv){ k=atoi(argv[1]); t=atoi(argv[2]); LO=atoi(argv[3]); HI=atoi(argv[4]); n=2*k+1; if(getenv("HPAIR")) HM=1; rec(2,t); }
+int main(int argc,char**argv){ k=atoi(argv[1]); t=atoi(argv[2]); LO=atoi(argv[3]); HI=atoi(argv[4]); n=2*k+1; if(getenv("HPAIR")) HM=1; rec(2,(getenv("TH")?atoi(getenv("TH")):t)); }

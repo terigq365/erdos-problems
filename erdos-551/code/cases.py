@@ -19,12 +19,21 @@ EXACT.update({(6,0):[("P",3,13),("H",3,13)],(7,0):[("P",3,15),("H",3,15)],(7,1):
  (9,0):[("P",3,19),("H",3,19)],(9,1):[("P",4,18),("H",4,18)],(9,2):[("P",5,18),("H",5,17)],(9,3):[("P",6,16),("H",6,15)],(9,4):[("P",6,15),("H",6,15)],
  (9,6):[("P",7,14),("H",6,13)]})
 # (h,g) pairs checked exactly where Lemma super's hypothesis 3d >= 2(2k+1) fails: [2, 2k+1] (HGPAIR=1 ordx)
-SUPER_EXACT={(9,6)}
+SUPER_EXACT={(9,6),(8,5)}
+# for p = 18 (section 5, item 11): exact scans of every order
+EXACT.update({(6,1):[("P",4,12),("H",4,13)],(7,3):[("P",4,12),("H",4,13)],(8,5):[("P",7,12),("H",6,13)]})
+# consecutive pairs along the backbone (Case 2), exact (ordx.c CONSEC=1): worst of P-pairs (v_i,v_i+1), H-pair (h,v_1); (g,h) is [2,2k+1]
+# p-dependent data: at p = 18, Lemma F2 rules out (8,5) configurations where both hubs miss 5 (section 4);
+# the rest (one hub misses <= 4) were scanned with TH/TG (ordx.c), section 5 item 11
+EXACT_P={(8,5):{18:[("P",6,14),("H",6,13)]}}   # P [6,14] for every pair except the exceptional one in EXC
+P_CUR=None
+CONSEC={(6,0):(3,13),(6,1):(3,13),(7,3):(6,15),(8,5):(7,17)}
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
     U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16,(11,6):17,(10,4):15}.get((k,t),0))
     lowP = t+4 if k<=13 else t+5
+    if (k,t) in EXACT_P and P_CUR in EXACT_P[(k,t)]: return EXACT_P[(k,t)][P_CUR]
     if (k,t) in EXACT: return EXACT[(k,t)]
     if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
@@ -36,16 +45,32 @@ def intervals_r7(k,t):
 # (beta2) otherwise S - x1 lies in N_S(u1) u N_S(u2), so |N_S(u2)| >= 2k - floor(p/2): re-choose x2 outside {x1} u Bad(x1).
 # Bad(v) = saw vertices y such that the pair (v, y) lacks some order in [LOWX, a-1]; BADMAX bounds |Bad(v)| over all
 # hub-miss configurations (code/ordfail.c, P- and H-pairs).  The re-chosen pair has interval [LOWX, b].
-LOWX  ={(20,9,5):6, (19,8,3):5,(19,8,4):5,(19,9,3):5,(19,9,4):5,(19,9,5):5,(19,9,6):5}
-BADMAX={(20,9,5):3, (19,8,3):2,(19,8,4):3,(19,9,3):2,(19,9,4):3,(19,9,5):4,(19,9,6):5}
+# Lemma E data: key (p,k,t) -> {parity of l1: (a-, B, MAXBIC)}; B = max number of bad partners, MAXBIC = max |A|+|C|
+# over bad bicliques (code/ordfail.c + bic.py); None = not computed (then only the B-bound for beta2 is used).
+def _le(lo,B,bic=None): return {0:(lo,B,bic),1:(lo,B,bic)}
+LE={(20,9,5):_le(6,3), (19,8,3):_le(5,2),(19,8,4):_le(5,3),(19,9,3):_le(5,2),(19,9,4):_le(5,3),(19,9,5):_le(5,4),(19,9,6):_le(5,5),
+    # p = 18 (section 4 table): even l1 needs a- = 4, odd l1 needs a- = 5
+    (18,7,2):_le(4,2,4),(18,8,2):_le(4,2,4),
+    (18,8,3):{0:(4,8,10),1:(5,2,4)},(18,8,4):{0:(4,8,10),1:(5,3,5)},(18,8,5):{0:(4,8,10),1:(5,3,6)}}
+# exceptional pairs: exact order sets of pairs that are not covered by the generic interval (section 5, item 11)
+EXC={(18,8,5):[("P",{2,3,4}|set(range(7,18)))]}
+def okset(R,N,L1,K,L2min,span=60):
+    # sharpened Collating, set form: R_S(x1,y1) = R; R2 meets every K-window inside [L1,L2] and contains L2 (L2 >= L2min, adversarial)
+    T={N-s for s in R}
+    for L2 in range(L2min,L2min+span):
+        if L2 in T: continue
+        if not any(all(w+i in T for i in range(K)) for w in range(L1,L2-K+2)): return False
+    return True
+def family(p,k,t,ivs):
+    return [(ty,set(range(a,b+1))) for (ty,a,b) in ivs]+EXC.get((p,k,t),[])
 def lemmaE(r,p,k,t,r1,l1,ivs):
     key=(p,k,t)
-    if key not in LOWX: return False
-    l=p//2+1; B=BADMAX[key]; lo=LOWX[key]
-    alpha=all(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l for (ty,a,b) in ivs)
+    if key not in LE: return False
+    lo,B,bic=LE[key][l1%2]; l=p//2+1; N=p+1
+    alpha=all(okset(R,N,1,2*r1,l) for (ty,R) in family(p,k,t,ivs))
     beta1=(p//2+1)>=B+2
-    beta2=(2*k-p//2)>=B+2
-    ext=all(b-min(a,lo)>=2*r1-1 and min(a,lo)+l1+2*r1-1<=p+1<=b+l+l1-1 for (ty,a,b) in ivs)
+    beta2=True if l1%2==0 else ((2*k-p//2)>=B+2 or (bic is not None and bic<2*k))
+    ext=all(okset(set(range(min(a,lo),b+1)),N,l1,2*r1,l+l1-1) for (ty,a,b) in ivs)
     return alpha and beta1 and beta2 and ext
 def lemmaF(r,p,k,t):
     # Lemma F (section 4, [paper proof, unrefereed]).  S from le1's construction, t = 0, p - 2k = r:
@@ -58,8 +83,9 @@ def lemmaF(r,p,k,t):
     lo,hi=p-2*k-3, p-4                         # offsets j-i giving I_g-I_h paths of order j-i+3 in [p-2k, p-1]
     return M>=p-1 and lo>=1 and 2*lo<=hi and M>=2*lo+1
 def check_r7(r,p,verbose=False):
+    global P_CUR; P_CUR=p
     bad=[]
-    if p+1 < (4*r-8 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-8 (r=7)",))   # le1.3 family (section 2b); r=7, s>=20: le13_csp2.py
+    if p+1 < (4*r-10 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-10 (r=7)",))   # le1.3 family (section 2b); r=7, s>=18: le13_csp2.py
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -72,29 +98,30 @@ def check_r7(r,p,verbose=False):
             for l in range(max(2,p-2*k),p+2):
                 a,b=2,2*k+1
                 if not(b-a>=2*r-1 and a+2*r<=p+1<=b+l): bad.append(("C1",k,t,l))
-            # Case 2: lux [t+6,2k+1], r1 <= (r+1)//2, l >= max(2,p-2k)
+            # Case 2: lux [t+6,2k+1] (or exact consecutive-pair data), r1 <= (r+1)//2, l >= max(2,p-2k)
             for r1 in range(1,(r+1)//2+1):
                 for l in range(max(2,p-2*k),p+2):
-                    a,b=t+6,2*k+1
+                    a,b=CONSEC.get((k,t),(t+6,2*k+1))
                     if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l): bad.append(("C2",k,t,r1,l))
             # Case 3: r1 <= r//2, path l >= floor(p/2)+1 ; any pair type
+            fam=family(p,k,t,ivs)
             for r1 in range(1,r//2+1):
                 l=p//2+1
-                for (ty,a,b) in ivs:
-                    if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l): bad.append(("C3",ty,k,t,r1))
+                for (ty,R) in fam:
+                    if not okset(R,p+1,1,2*r1,l): bad.append(("C3",ty,k,t,r1))
             # Case 4.1: r1<=(r+1)//2, r1+r2<=r+1, 2<=l1<=min(2r2+1, 2(r-r1)+2), l>=floor(p/2)+1
             for r1 in range(1,(r+1)//2+1):
                 for r2 in range(1,r+2-r1):
                     for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
-                        for (ty,a,b) in ivs:
-                            if not(b-a>=2*r1-1 and a+l1+2*r1-1<=p+1<=b+l+l1-1):
+                        for (ty,R) in fam:
+                            if not okset(R,p+1,l1,2*r1,l+l1-1):
                                 if l1>=2*(r-r1)+1 and lemmaE(r,p,k,t,r1,l1,ivs): continue
                                 bad.append(("C4.1",ty,k,t,r1,r2,l1))
             # Case 4.2: r1<=(r+1)//2, path l>=p
             for r1 in range(1,(r+1)//2+1):
-                for (ty,a,b) in ivs:
-                    if not(b-a>=2*r1-1 and a+2*r1<=p+1<=b+p): bad.append(("C4.2",ty,k,t,r1))
+                for (ty,R) in fam:
+                    if not okset(R,p+1,1,2*r1,p): bad.append(("C4.2",ty,k,t,r1))
     if 2*r+2>p: bad.append(("bridge needs 2r+2<=p",))
     return bad
 
