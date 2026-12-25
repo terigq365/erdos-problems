@@ -7,24 +7,26 @@
 # Collating (sharpened, section 4): [a,b] in R_S, partner set hits every K-window in [L1, L2], L2 attained  =>  cycles [a+L1+K-1, b+L2], needs b-a >= K-1.
 # (check_r7 uses the sharpened lower end; the general-r check keeps Nikiforov's a+L1+K.)
 import sys
+# exact DFS over all h- and g-miss sets (ordx.c; HPAIR=1 for pairs (h, v_j)), section 5 items 7-8
+EXACT={(9,3):[("P",6,16),("H",6,15)], (10,5):[("P",7,16),("H",7,16)],
+       (8,2):[("P",6,14),("H",5,15)], (9,4):[("P",7,15),("H",6,15)], (10,4):[("P",7,16),("H",6,17)],
+       (10,6):[("P",7,16),("H",7,14)]}
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
     U=max(U,{(13,6):18,(12,5):17,(12,6):17,(11,5):16,(11,6):17,(10,4):15}.get((k,t),0))
     lowP = t+4 if k<=13 else t+5
-    # exact DFS over all h- and g-miss sets (ordx.c): P-pairs of (9,3) have every order in [6,16], of (10,5) in [7,16]
-    if (k,t)==(9,3): return [("P",6,16),("H",t+3,k+6)]
-    if (k,t)==(10,5): return [("P",7,16),("H",t+3,k+6)]
+    if (k,t) in EXACT: return EXACT[(k,t)]
     if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < (4*r-5 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-5 (r=7)",))   # le1.3 family (section 2b); r=7, s>=23: le13_gen.py
+    if p+1 < (4*r-6 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-6 (r=7)",))   # le1.3 family (section 2b); r=7, s>=22: le13_par.py
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
             if t<0: continue
-            if not (k>=t+5): bad.append(("k>=t+5",k,t)); continue
+            if not (k>=t+5) and (k,t) not in EXACT: bad.append(("k>=t+5",k,t)); continue   # Lemma Z needs k>=t+5; exact data does not
             if 3*d < 2*(2*k+1): bad.append(("super",k,d))
             ivs=intervals_r7(k,t)
             # Case 1: [2,2k+1] with chopping K=2r on [1,l], l>=max(1,p-2k)

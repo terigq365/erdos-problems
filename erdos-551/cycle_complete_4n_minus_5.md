@@ -1,4 +1,4 @@
-# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 23
+# Erdős 551: R(C_m, K_n) = (m−1)(n−1)+1 for m ≥ 4n−5 (n ≥ 8), so for K₈ every m ≥ 22
 
 Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-12-24.
 Status: **[paper proof, unrefereed]**. Every path-order construction is also checked against exact computation, and
@@ -8,9 +8,9 @@ every case inequality is checked by an exhaustive parameter script (section 7). 
 **Theorem.** For n ≥ 8 and m ≥ 4n − 5, R(C_m, K_n) = (m−1)(n−1)+1.
 
 - **What this improves.** Nikiforov (CPC 14, 2005; arXiv:math/0404501) proved m ≥ 4n+2. We found no explicit improvement of that bound: Keevash–Long–Skokan (arXiv:1807.06376) is ineffective, and Madarasi (arXiv:2003.12691) is the multicolour form with the same 4κ+2.
-- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 23 (section 5; m = 23, 24, 25, 26 also use computer-verified finite lemmas).
+- **For K₈.** R(C_m, K_8) = 7m − 6 for every m ≥ 22 (section 5; m = 22 … 26 also use computer-verified finite lemmas).
 - **What was known before for K₈:** m = 8 (Jaradat–Alzaleq 2007), m = 9 (Bataineh–Jaradat–Al-Zaleq 2011), 10 ≤ m ≤ 15 (Baniabedalruhman, JJMS 2023) and m ≥ 34 (Nikiforov, with the repair in `nikiforov_case41_repair.md`).
-- **Still open for K₈: 16 ≤ m ≤ 22.**
+- **Still open for K₈: 16 ≤ m ≤ 21.**
 
 The proof is Nikiforov's, run with exact constants. It uses two inputs of ours:
 - a sharper description of the path orders inside a saw (section 3), which removes the slack in Cases 3 and 4;
@@ -157,6 +157,24 @@ whose admissible P-neighbourhoods all create C₂₃, a contradiction. The same 
 s = 24, 25, 26, 27 for r = 7. It fails first at s = 22, in the configuration D = 2r−2, T = 4r−7, v_1 ~ v_{x+1}, where
 P no longer forces any neighbours. ∎
 
+**Parity-exact reductions.** The saw has odd order L = 2k+1 and its chords are v_{2s−1}v_{2s+1}. So in a backbone
+segment v_a … v_b (a < b, order l = b−a+1) any set of interior *even* vertices can be skipped, each by the chord
+around it, and interior even vertices are never consecutive. Hence the segment has reductions of every order in
+[l − E, l], where E is the number of even indices strictly between a and b. This contains pr1(i)'s range
+[⌈l/2⌉+1, l] and is one larger when a and b are both odd. In the 2a construction x = L−T+1 has the parity of T,
+so for odd T the cycle P + reduced v_x … v_L reaches order D + (T+1)/2 − 1, one less than in 2a.
+
+**Lemma le1.3⁽⁶⁾ (order 4r−6 = 22, r = 7).** If S is a saw of order L ≥ 22 with α(S) ≤ 7, then C₂₂ ⊆ S.
+
+*Proof (finite case check, `code/le13_par.py`).* This is the check of le1.3⁽⁵⁾ with every segment reduced exactly as
+above (the parities of x, m and L are fixed by T and j), and with the failure condition of 2a recomputed from the
+exact reductions. Every configuration is ruled out for s = 22, …, 27 when r = 7. In particular the configuration left
+open above (D = 12, T = 21) is not a failure at all: T is odd, so P + reduced v_x … v_L already has order
+12 + 11 − 1 = 22. ∎
+
+The script first fails at s = 21 (8 configurations). As a consistency check, for r = 3, 4, 5 it never claims the
+order 2r, which the complete search below shows can really be missing.
+
 **Exhaustive search (`code/sawsearch.c`).** This is a complete backtracking search over all saws with α ≤ r and order L ≤ 31. For r = 3, 4, 5, the only cycle order that can be missing among s ≥ 2r (whenever L ≥ 2s−1) is s = 2r. This supports the guess that the true threshold is 2r+1.
 
 ## 2c. Sharpened Collating Lemma (new)
@@ -249,6 +267,8 @@ Notation:
 The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p. The tightest points are in Case 4.1, with r₁ + r₂ = 8 and l₁ = 2r₂+1:
 - **p = 27** (t = 6, k = 13): P-pairs use [11, 18] and H-pairs use [9, 19]. The lower end is ≤ 11 + 17 = 28 = p+1.
 - **p = 26** (t = 5, k = 12): P-pairs use [10, 17]. The lower end is ≤ 27 = p+1.
+- **p = 21** (k = 8, t = 2; k = 9, t = 4; k = 10, t = 4, 5, 6): this needs le1.3⁽⁶⁾ and the exact path orders of
+  section 5, item 8. The pair (10, 6) has k < t+5, so Lemma Z does not apply, but the exact search does not need it.
 - **p = 22** (k = 9, t = 3 and k = 10, t = 5): this needs le1.3⁽⁵⁾ and the exact path orders of section 5,
   item 7: [6, 16] for P-pairs of (9, 3) and [7, 16] for P-pairs of (10, 5).
 - **p = 23** (t = 6, k = 11; t = 4, k = 10): this needs:
@@ -259,9 +279,9 @@ The (mind) steps and the choice of u₁ are as in Nikiforov; they use |S| ≤ p.
 - **p = 25** (t = 6, k = 12): this needs the P-pair lower end t+4 = 10, the l₁ bound above, and [10, 17] for (k, t) = (12, 6), all from section 5.
 
 ## 5. Conclusion for K₈
-All conditions hold for every p ≥ 22 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 23**.
+All conditions hold for every p ≥ 21 (`code/cases.py`). So **R(C_m, K_8) = 7m−6 for m ≥ 22**.
 
-The steps from m = 27 down to m = 23 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽⁵⁾, the l₁ bound and the sharpened Collating Lemma, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
+The steps from m = 27 down to m = 22 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽⁵⁾, le1.3⁽⁶⁾, the l₁ bound and the sharpened Collating Lemma, both proved above. It also uses three finite statements, each verified by exhaustive computer enumeration over **all** hub-miss sets:
 
 1. **P-pair lower end t+4** (`code/lowend.c`). For every k ≤ 13, every t ≤ min(6, k−2), every h-miss set of size t (h is adjacent to v_1, v_{2k−1}, v_{2k}) and every P-pair: the C1–C3 constructions give [t+4, t+5]. Fewer misses only add paths, so sets of size exactly t suffice.
 2. **Residual (12, 6): [10, 17]** (`code/resexact.c`). Of all 54,264 h-miss sets × pairs, 105 are residual for C1–C3. For each of these, all g-miss sets were enumerated (7,834,365 configurations), and two-hub paths through h and g in three disjoint-region layouts close the gap. There were 0 failures.
@@ -284,8 +304,22 @@ The steps from m = 27 down to m = 23 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽�
 - `resexact.c v k t` compares the full construction set with brute-force path enumeration on random minimal saws, for k = 5, 6, 7. It found 0 unsound orders in 6,760 pairs.
 - `check_lemma.c` checks the t+4 bound the same way (k = 6–9, 0 violations).
 
-**p = 21 (m = 22)** still fails: le1.3 at s = 4r−6 = 22 (the configuration D = 2r−2 above), plus 82 configurations,
-starting with Case 4.1 at (k, t) = (8, 2) and (9, 4).
+8. **Exact path orders for p = 21** (`code/ordx.c`, same method; every run has 0 failures):
+
+   | (k, t) | P-pairs | H-pairs (h, v_j) |
+   |---|---|---|
+   | (8, 2) | [6, 14] | [5, 15] |
+   | (9, 4) | [7, 15] | [6, 15] (order 16 fails) |
+   | (10, 4) | [7, 16] | [6, 17] |
+   | (10, 5) | [7, 16] | [7, 16] |
+   | (10, 6) | [7, 16] | [7, 14] |
+
+   The largest run is the H-pairs of (10, 6) on [8, 14]: 235,144 pairs and 689,244,192 g-configurations, split into
+   10 slices by h-miss set (`HPAIR=1 ordx 10 6 8 14 10 w`); the slice pair counts add up to the unsplit count.
+   (9, 3) H-pairs on [6, 15] were also rechecked this way.
+
+**p = 20 (m = 21)** still fails: le1.3 at s = 21 (8 configurations of le13_par.py), plus 78 configurations, mostly
+Case 4.1 at (k, t) = (8, 3) and (7, 1), and (9, 5), where k < t+5.
 
 **How loose le1.3 is.** The exhaustive search in 2b suggests the true threshold is about 2r.
 
@@ -301,7 +335,7 @@ The conditions then hold:
 
 **7 ≤ r ≤ 16: by computation.** `code/cases.py` enumerates every condition, adversarially over (k, t, r₁, r₂, l₁, l') and both pair types.
 - **8 ≤ r ≤ 16:** every p in [4r−2, 4r+5] passes, without using the residual lemma.
-- **r = 7:** every p ≥ 22 passes, using the section 5 lemmas and le1.3⁽⁵⁾.
+- **r = 7:** every p ≥ 21 passes, using the section 5 lemmas, le1.3⁽⁵⁾ and le1.3⁽⁶⁾.
 - **p ≥ 4r+5:** Nikiforov's argument as repaired applies.
 
 Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
@@ -315,4 +349,5 @@ Hence the theorem holds for all n ≥ 8 and m ≥ 4n−5.
 - **`code/lowend.c`**, **`code/resexact.c`**, **`code/ord9.c`** and **`code/ord9g.c`** are the finite lemmas of section 5.
 - **`code/le13_4r4.py`** is the finite case check inside Lemma le1.3⁗.
 - **`code/le13_gen.py`** is the general finite case check (le1.3⁽⁵⁾); `python3 le13_gen.py 7` prints forced for s = 27 … 23.
+- **`code/le13_par.py`** adds parity-exact reductions (le1.3⁽⁶⁾); `python3 le13_par.py 7` prints forced for s = 27 … 22.
 - **`code/ordx.c`** is the exact path-order search of section 5, item 7 (`ordx k t lo hi`; `HPAIR=1` for pairs (h, v_j)).
