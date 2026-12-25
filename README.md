@@ -79,10 +79,10 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   - **Files.** `erdos-551/nikiforov_case41_repair.md`; code in `erdos-551/code/`.
 - **Extended range** [paper proof, unrefereed; no prior source found]. R(C_m, K_n) = (m−1)(n−1)+1 for all n ≥ 8 and m ≥ 4n−5, improving Nikiforov's m ≥ 4n+2.
   - **Method.** It combines new path-order lemmas for saws with exact constants in Nikiforov's case analysis. It also uses a new, sharper proof of his Lemma le1.3 (cycles of all orders from 4r−1 instead of 4r), which is the only remaining obstacle.
-  - **For K₈** this gives R(C_m, K_8) = 7m−6 for every m ≥ 22. The cases m = 22 … 26 also use finite lemmas verified by exhaustive computer enumeration (including an exact path-order search), and new proofs that saws with α ≤ r contain C_{4r−2} (r ≥ 3), C_{4r−3} (r ≥ 7), C_{4r−4} (r ≥ 6) and, for r = 7, C₂₃ and C₂₂ (finite case checks), plus a one-unit sharpening of Nikiforov's Collating Lemma.
+  - **For K₈** this gives R(C_m, K_8) = 7m−6 for every m ≥ 21. The cases m = 21 … 26 also use finite lemmas verified by exhaustive computer enumeration (including an exact path-order search), and new proofs that saws with α ≤ r contain C_{4r−2} (r ≥ 3), C_{4r−3} (r ≥ 7), C_{4r−4} (r ≥ 6) and, for r = 7, C₂₃, C₂₂ and C₂₁ (finite case checks), a new treatment of the equality case of Case 4.1, plus a one-unit sharpening of Nikiforov's Collating Lemma.
   - **Checks.** Each path construction is checked against exact path counts, and every case inequality by an exhaustive parameter script.
   - **File.** `erdos-551/cycle_complete_4n_minus_5.md`.
-- **What is left for K₈.** As far as we found, the n = 8 case of 551 is open only for 16 ≤ m ≤ 21. Known: m = 8, 9 and 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023), and m ≥ 22 (above). 551 itself remains open.
+- **What is left for K₈.** As far as we found, the n = 8 case of 551 is open only for 16 ≤ m ≤ 20. Known: m = 8, 9 and 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023), and m ≥ 21 (above). 551 itself remains open.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked]. File: `erdos-311-317/Erdos311_Hneg.lean`.

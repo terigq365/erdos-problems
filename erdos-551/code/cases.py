@@ -9,8 +9,10 @@
 import sys
 # exact DFS over all h- and g-miss sets (ordx.c; HPAIR=1 for pairs (h, v_j)), section 5 items 7-8
 EXACT={(9,3):[("P",6,16),("H",6,15)], (10,5):[("P",7,16),("H",7,16)],
-       (8,2):[("P",6,14),("H",5,15)], (9,4):[("P",7,15),("H",6,15)], (10,4):[("P",7,16),("H",6,17)],
-       (10,6):[("P",7,16),("H",7,14)]}
+       (8,2):[("P",6,14),("H",5,15)], (9,4):[("P",6,15),("H",6,15)], (10,4):[("P",7,16),("H",6,17)],
+       (10,6):[("P",7,16),("H",7,14)],
+       # for p = 20 (section 5, item 9); (9,4) P [6,13] and [7,15] are both verified, the union [6,15] too
+       (7,1):[("P",6,13),("H",6,13)], (8,3):[("P",6,13),("H",6,13)], (9,5):[("P",7,14),("H",6,13)]}
 def intervals_r7(k,t):
     U=min(k+6,(3*k-t+1)//2)
     # residual lemma: exhaustive over all h- and g-miss sets with explicit two-hub paths (resexact.c)
@@ -19,9 +21,21 @@ def intervals_r7(k,t):
     if (k,t) in EXACT: return EXACT[(k,t)]
     if (k,t)==(11,6): lowP=t+3     # order 9 for every P-pair: exact DFS over all miss sets (ord9.c, ord9g.c)   # P-pair lower end t+4: exhaustive over all h-miss sets, k<=13 (lowend.c)
     return [("P",lowP,U),("H",t+3,k+6)]
+# Lemma E (section 4): Case 4.1 in the equality case l1 = 2(r-r1)+2, with u2 chosen to minimise l1.
+# (alpha) |N_S(u1)| <= p/2: by ErGa1 every two vertices of B are joined by a path of order >= floor(p/2)+1, and two saw
+#         vertices with distinct B-neighbours exist; this is the Case 3 inequality with r1 <= (r+1)/2.
+# (beta)  |N_S(u1)| > p/2: x1 can avoid x2 and the <= BADMAX[(k,t)] partners of x2 lacking order LOWX[(k,t)]
+#         (code/ordfail.c), so the P-pair gets the extra order LOWX.
+LOWX={(9,5):6}; BADMAX={(9,5):3}
+def lemmaE(r,p,k,t,r1,l1,ivs):
+    l=p//2+1
+    alpha=all(b-a>=2*r1-1 and a+2*r1<=p+1<=b+l for (ty,a,b) in ivs)
+    if (k,t) not in LOWX or (p//2+1)-1-BADMAX[(k,t)]<1: return False
+    beta=all(b-min(a,LOWX[(k,t)] if ty=="P" else a)>=2*r1-1 and min(a,LOWX[(k,t)] if ty=="P" else a)+l1+2*r1-1<=p+1<=b+l+l1-1 for (ty,a,b) in ivs)
+    return alpha and beta
 def check_r7(r,p,verbose=False):
     bad=[]
-    if p+1 < (4*r-6 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-6 (r=7)",))   # le1.3 family (section 2b); r=7, s>=22: le13_par.py
+    if p+1 < (4*r-7 if r==7 else 4*r-2): bad.append(("le1.3 needs p+1>=4r-7 (r=7)",))   # le1.3 family (section 2b); r=7, s>=21: le13_csp.py
     for k in range(1,(p-1)//2+1):
         for d in range(p-r, 2*k+1):
             t=2*k-d
@@ -49,7 +63,9 @@ def check_r7(r,p,verbose=False):
                     for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
                         for (ty,a,b) in ivs:
-                            if not(b-a>=2*r1-1 and a+l1+2*r1-1<=p+1<=b+l+l1-1): bad.append(("C4.1",ty,k,t,r1,r2,l1))
+                            if not(b-a>=2*r1-1 and a+l1+2*r1-1<=p+1<=b+l+l1-1):
+                                if l1==2*(r-r1)+2 and lemmaE(r,p,k,t,r1,l1,ivs): continue
+                                bad.append(("C4.1",ty,k,t,r1,r2,l1))
             # Case 4.2: r1<=(r+1)//2, path l>=p
             for r1 in range(1,(r+1)//2+1):
                 for (ty,a,b) in ivs:
