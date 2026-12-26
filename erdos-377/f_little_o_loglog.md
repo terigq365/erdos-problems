@@ -257,3 +257,32 @@ trivial: the count is ≤ p·N^{1−θ_p}.
 - Top digits only constrain log N modulo log p, and give O(1) bits per base.
 - So (H) needs control of the *middle* digits of a single integer in several bases. That is the Furstenberg / Erdős-ternary type of problem.
 - For two bases, Glasscock–Moreira–Richter (integer Furstenberg transversality) give dimension bounds. These are far from the needed exponent and do not extend to ~log P bases.
+
+## Theorem 3′ (the method at its limit) and why it stops at p ≈ log n
+
+**Theorem 3′.** For every fixed η > 0: f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1).
+
+*Proof (changes to the proof of Theorem 3).*
+- **Windows.** Let P = (log n)^c with c ≥ 1+η, and k = ⌊log n/log P⌋. Windows with log(P′/P) ∈ [1/(2k), 1/k] have
+  |W| ≍ P/k ≍ P^{1−1/c} log P ≥ P^{η/(1+η)}.
+- **Sieve.** Take z = |W|^{1/4} and D = |W|^{1/2}. The sieve main term is then ≤ (4(1+η)/η)·|W|/log P instead of 8|W|/log P.
+- **Type I sums.** L = |W|/d ≥ |W|^{1/2}, and the top phase is P ≤ T ≤ M P′^{J+1} ≤ L^{A}, with A = 2(J+1)(1+η)/η + 2.
+  - The q-th derivative test with q = A+1 gives the saving L^{−δ}, where δ = δ(J,η) > 0 is uniform (Arias de Reyna).
+- **Digit count.** Choose J = J(P) → ∞ slowly, as in Theorem 3. The free fraction per window is then O_η((0.6)^{J(P)}).
+- **Summing.** Over windows this gives o(1), plus O_η(1) from the windows where J is capped. ∎
+
+**This is the end of the line for every smooth method (structural, checked).**
+- For p < log n the window of primes with the same number of base-p digits has length P/k < 1.
+- Equivalently, write u_p = log n/log p. Then the digit of n in base p at position k(p)−i (from the top) is a function of
+  w_i(p) = exp(log p · {u_p}) · p^{i}.
+- The fractional part {u_p} jumps between consecutive primes once |du_p/dp| = log n/(p log² p) > 1/(gap) — that is, as soon as p ≲ log n.
+- Below that point, there is no interval of two or more primes on which any digit of n is a smooth function of p. So exponential-sum
+  methods of any kind (van der Corput, Vinogradov, decoupling) have nothing to act on.
+- **One-digit check.** At p ≈ log n even the leading digit is useless: by Benford it is < p/2 with probability 1 − (log 2 + o(1))/log p.
+  The saving in Σ 1/p is then Σ 0.69/(p log p) < ∞.
+
+So the primes p ≤ (log n)^{1+o(1)}, with total mass log log log n + O(1), are exactly the part of 377 that lies beyond current
+techniques. For them the question is purely about the middle digits of one integer in many bases.
+- The two-base integer analogue of Furstenberg's intersection conjecture is known: Glasscock–Moreira–Richter,
+  J. London Math. Soc. 2024, arXiv:2007.05480.
+- 377 needs an r-base version with r ≈ log p bases and a power-saving count. That is not known.
