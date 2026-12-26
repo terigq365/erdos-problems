@@ -214,4 +214,11 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
 - We need Σ_{p ≤ (log n)², n free for p} 1/p = O(1) for every n.
 - For these primes, the window of primes sharing one leading-digit structure holds fewer than P^{1/2} integers, and for p < log n it holds at most one. So the smooth leading-digit structure that the proof uses disappears.
 - Boundedness would imply a finiteness statement: for some finite set S of odd primes, only finitely many n have all base-p digits < p/2 for every p ∈ S. That is, for some finite S, every large n has C(2n, n) divisible by a prime of S.
-- This is a simultaneous digit-restriction problem in several bases, of the same kind as Graham's 105 question and Furstenberg-type intersection problems. We do not know whether it is known for any S. If it is open, any proof of 377 must first settle it.
+- This is a simultaneous digit-restriction problem in several bases. As far as we can tell it is open for every S.
+- **Literature.** Pomerance ("Divisors of the middle binomial coefficient", Amer. Math. Monthly 2015) gives a heuristic: finitely many n should
+  have C(2n,n) coprime to 3·5·7·11, since Σ_{p∈S} log(2p/(p+1))/log p > 1. He does not prove it. Even infinitude for 105 = 3·5·7
+  (Graham's $1000 question) is open. Erdős–Graham–Ruzsa–Straus settled two primes, and Croot–Mousavi–Schmidt (arXiv:2201.11274)
+  have results that are conditional on Schanuel's conjecture.
+- **Barrier.** If f(n) ≤ C for all n, then for any finite S with Σ_{p∈S} 1/p > C, no n ≥ max S has C(2n,n) coprime to Π S.
+  So a proof of 377 would settle a finiteness question of Pomerance's type that is currently open. Theorem 3 shows the converse
+  direction is the whole difficulty: everything above (log n)² is unconditional.
