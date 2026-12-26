@@ -133,9 +133,41 @@ f(n) ≤ ε log log n + 2ε₁ log log n + 8·(0.6)^J log log n + o(log log n) +
 
 for n large. Since η > 0 was arbitrary, f(n) = o(log log n). The equivalent form follows from Σ_{p≤n} 1/p = log log n + O(1). ∎
 
+## Theorem 2 (quantitative): f(n) ≤ (6 + o(1)) log log log n
+
+The same proof works with parameters that depend on X := log log n. It needs one more fact: in Titchmarsh's
+Theorem 5.13 (tool 5) the implied constants do not depend on q (Titchmarsh states this), so the bound reads
+
+  Σ e(g) ≤ C₀ (α^{2/K} L λ^{1/(2K−2)} + L^{1−2/K} λ^{−1/(2K−2)}) with C₀ absolute.
+
+**Parameters.** M = 19, J = ⌈2 log X⌉, K = 2J, ε₁ = 1/X, and small-prime cutoff y₀ = exp(X⁶), i.e.
+k_max = ⌊log n / X⁶⌋.
+
+**Range by range.**
+- **(a) p ≤ n^{1/(k_max+1)} ≤ exp(2X⁶).** By (2), the mass is ≤ log(2X⁶) + O(1) = 6 log X + O(1).
+- **(b) p > n^{1/K}.** The mass is log K + o(1) = O(log log X).
+- **(c) Middle primes.** Here log P ≥ log n/(k_max+1) ≥ X⁶/2, and log k ≤ X.
+- **Bad windows.** As before, the mass is ≤ Σ_k (2ε₁/k + 2/log n) + o(1) ≤ 2ε₁(X + 1) + 2 + o(1) ≤ 5.
+  - The Mertens error per k is O(exp(−c X³/2)), and there are ≤ log n = e^X values of k, so the total error is o(1).
+- **Lemma 2, uniformly.**
+  - The comparison constants between λ and T L^{−q} are at most (Cq)^q. They enter only through powers 1/(2K−2) with K = 2^{q−1}, so they contribute a bounded factor.
+  - Likewise α^{2/K} = (3e^{2+q})^{2^{2−q}} is bounded.
+  - Hence |S(h, d)| ≤ C₁ L^{1−δ} with C₁ absolute and δ = min(ε₁/6, 1/(2K_max)), K_max = 2^{2J+3}.
+  - For K ≥ 3, the exponent 2/K − 1/(K−1) = (K−2)/(K(K−1)) is ≥ 1/(2K).
+  - So δ ≥ min(1/(6X), 2^{−2J−4}) ≥ X^{−2.8}/16 for X large.
+- **The requirement k ≤ P^ρ (ρ = δ/100).** We have log k ≤ X, while ρ log P ≥ X^{−2.8}·X⁶/3200 = X^{3.2}/3200. ✓
+- **Sieve error.** It is ≪ 39^J |W| P^{−δ/4} (log P)³. Here 39^J ≤ X^{7.4}, log log P ≤ X and δ log P ≥ X^{3.2}/32, so the error is ≤ |W| P^{−δ/8}
+  for n large. ✓
+- **Good windows.** The mass is ≤ (4·(0.6)^J + o(1))(1 + 2/K)(X + O(1)). Since (0.6)^J ≤ X^{−2·0.51} = X^{−1.02}, this is ≤ 5X^{−0.02} + o(1) = o(1).
+
+**Total.** f(n) ≤ 6 log X + O(log log X) = (6 + o(1)) log log log n. ∎
+
+**The barrier.** Primes p ≤ exp((log log n)^{C}) remain. At those primes the window length P/k is shorter than the scale on which
+the leading digits change. The method then has nothing to work with, and these are the primes where 377 itself is decided.
+The constant 6 has not been optimised.
+
 ## Remarks
-- **The rate.** The argument gives f(n) ≤ η log log n with an effective n₀(η). Optimising J ≍ log(1/η) and the van der Corput exponent δ ≈ 2^{−4J} gives
-  a rate like f(n) ≪ log log n / (log log log n)^{c} for some c > 0. We have not worked this out carefully.
+- **The rate.** Theorem 2 gives f(n) ≤ (6+o(1)) log log log n. Erdős–Graham–Ruzsa–Straus had f(n) ≤ c log log n.
 - **Why the full problem is harder.** Erdős 377 itself (f bounded) fails at the primes p ≤ (log n)^{O(1)}. There, n has many base-p digits and the
   phases n/p^j are far larger than p, so these methods give nothing. Tao's comment makes the same point and compares it with #376.
 - **Checks.** Every step uses one of the standard tools (1)–(5) in its stated form. The exponents in Lemma 2 were checked by hand for both regimes of T.
