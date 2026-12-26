@@ -170,3 +170,48 @@ The constant 6 has not been optimised.
 - **Why the full problem is harder.** Erdős 377 itself (f bounded) fails at the primes p ≤ (log n)^{O(1)}. There, n has many base-p digits and the
   phases n/p^j are far larger than p, so these methods give nothing. Tao's comment makes the same point and compares it with #376.
 - **Checks.** Every step uses one of the standard tools (1)–(5) in its stated form. The exponents in Lemma 2 were checked by hand for both regimes of T.
+
+## Theorem 3 (reduction to p ≤ (log n)²) and Theorem 4 (exceptional set)
+
+**Theorem 3.** There is an absolute constant C₀ such that, for all large n,
+
+  f(n) ≤ Σ_{p ≤ (log n)², p ∤ C(2n,n)} 1/p + C₀.
+
+So Erdős 377 is equivalent to the boundedness of the part of f(n) from primes p ≤ (log n)². Also
+f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
+
+**Theorem 4.** #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x} for large x.
+
+*Proof of Theorem 3.* We use the windows of the main proof, with three changes.
+- **(i) Coordinates i = 2, …, J+1 only.** We use s_i = k+1−i and need J ≤ (k−2)/2.
+  - Then for every nonzero frequency the dominant phase has size T ≥ n/P′^{k−1} = y(P′) P′ ≥ P.
+  - No window is "bad", and the case T ≤ L disappears.
+- **(ii) Sieve level D = |W|^{1/2} and z = |W|^{1/4}.** All primes down to n^{1/(k₁+1)} ≤ (log n)², with
+  k₁ = ⌊log n/(2 log log n)⌋, are covered.
+  - Every window there has |W| ≥ P/(2k) ≥ P^{1/2}, since P ≥ (log n)^{1.9} and 2k ≤ 2 log n/log P.
+  - So L = |W|/d ≥ P^{1/4}, T ≤ M P′^{J+1} ≤ L^{4J+12}, and 1/log z ≤ 8/log P.
+- **(iii) The digit count J = J(P) depends on the scale.**
+  - Lemma 2 now gives the saving exponent δ_J = 2^{−4J−13}. Its constants are uniform in the derivative order (Arias de Reyna), and the factors α^{2/K} and (Cq)^{q/(2K−2)} are bounded.
+  - The window count is
+
+      #{p ∈ W free} ≤ 8·(0.6)^J |W|/log P + O(|W|^{1/2}(log P)² + 39^J |W|^{1−δ_J/2}(log P)³).
+
+  - Take J(P) to be the largest J ≤ (k−2)/2 with 39^J P^{−δ_J/4}(log P)⁴ ≤ (0.6)^J.
+  - For large P this forces J(P) ≥ (1/2.8) log(log P/(100 log log P)) − 5, unless the cap (k−2)/2 is reached first.
+  - Hence Σ_{p∈W free} 1/p ≤ 10·(0.6)^{J(P)} |W|/(P log P).
+- **Summing over windows.**
+  - Where the cap (k−2)/2 applies, the total is ≤ Σ_k (1/k)·10·(0.6)^{(k−3)/2} = O(1).
+  - Elsewhere, with u = log x, the total is ≤ (1+o(1)) ∫_{1.9 log log n}^{∞} 10·(0.6)^{J(e^u)} du/u ≪ ∫_{1.9 log log n}^∞ (u/log u)^{−0.18} du/u = o(1).
+- **Conclusion.** Only the primes below (log n)² remain. By Mertens, they have total mass log log log n + O(1). ∎
+
+*Proof of Theorem 4.*
+- Take n ∈ (√x, x] with f(n) > C₀. By Theorem 3, n has all base-p digits < p/2 for some odd prime p ≤ (log x)².
+- At most ((p+1)/2)^{⌊log x/log p⌋+1} ≤ p·x^{1−θ_p} integers n ≤ x have this property, where θ_p = log(2p/(p+1))/log p ≥ log(3/2)/log p.
+- Summing over p ≤ (log x)² gives ≤ (log x)⁴ · x^{1 − 0.405/(2 log log x)}.
+- Adding the n ≤ √x gives the bound. ∎
+
+**What remains for 377, stated exactly.**
+- We need Σ_{p ≤ (log n)², n free for p} 1/p = O(1) for every n.
+- For these primes, the window of primes sharing one leading-digit structure holds fewer than P^{1/2} integers, and for p < log n it holds at most one. So the smooth leading-digit structure that the proof uses disappears.
+- Boundedness would imply a finiteness statement: for some finite set S of odd primes, only finitely many n have all base-p digits < p/2 for every p ∈ S. That is, for some finite S, every large n has C(2n, n) divisible by a prime of S.
+- This is a simultaneous digit-restriction problem in several bases, of the same kind as Graham's 105 question and Furstenberg-type intersection problems. We do not know whether it is known for any S. If it is open, any proof of 377 must first settle it.
