@@ -4,6 +4,8 @@ Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-
 Status: **[paper proof, unrefereed]**. Every path-order construction is also checked against exact computation, and
 every case inequality is checked by an exhaustive parameter script (section 7). This does **not** solve Erdős 551.
 
+**Update 2026-12-26 (prior work found).** erdosproblems.com/551 now links an OpenAI preprint, *Cycle–clique Ramsey numbers* (September 25, 2026; github.com/openai/math, `preprints/`), which claims the full conjecture: R(C_m, K_n) = (m−1)(n−1)+1 for all m ≥ n ≥ 3 except (3, 3). It is computer-assisted (3,099 finite instances) and, as far as we know, unrefereed. If it is correct, it contains everything below. Our work stays here as an independent, differently-built partial check (Nikiforov's method with exact constants) for n ≥ 8, m ≥ 4n−5; we have not checked their proof.
+
 ## Result
 **Theorem.** For n ≥ 8 and m ≥ 4n − 5, R(C_m, K_n) = (m−1)(n−1)+1.
 
@@ -494,8 +496,12 @@ The steps from m = 27 down to m = 20 use le1.3″, le1.3‴, le1.3⁗, le1.3⁽�
       has a neighbour in I_B.
 
 **p = 18 (m = 19): open, two pieces left.** With le1.3⁽⁹⁾, Lemma F2, the data above and Lemma E, `cases.py` leaves:
-- (A) Case 4.1 for (8, 5) at the non-tight l₁ = 2(r − r₁), r₁ = 2, 3, 4. This happens only when the exceptional pair
-  above is forced, i.e. N_S(u₁) ∪ N_S(u₂) ⊆ {v₁, v₂};
+- (A) **closed (2026-12-26, Lemma G).** Case 4.1 for (8, 5) at l₁ = 2(r − r₁) arises only when the exceptional pair is
+  forced, N_S(u₁) ∪ N_S(u₂) ⊆ {v₁, v₂}; then d_B(u₁) ≥ p − 2. A shortest u₁–z path in B is induced, so its order d is at
+  most 2r₁. If d = 2r₁, both parity classes of the path are maximum independent sets of B, so every off-path vertex sees
+  two consecutive path vertices; two disjoint detours, or one detour through an edge among the ≥ r₁+1 off-path vertices,
+  give order d+2. The orders d (and d+2) pair with {2, 3, 4} ∪ [7, 17] to give C₁₉ for r₁ = 2, 3, 4 (`lemmaG` in `cases.py`).
+  Status: [paper proof, unrefereed];
 - (B) Case 1 for k = 6 (saws (6, 0) and (6, 1)) when some hub sees every other saw vertex. The chopping window 2r = 14
   no longer fits inside R_S(g, h) = [2, 13]. Lemma F covers (6, 1) when both hubs miss one vertex.
 

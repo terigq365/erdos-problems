@@ -82,7 +82,7 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
   - **For K₈** this gives R(C_m, K_8) = 7m−6 for every m ≥ 20. The cases m = 20 … 26 also use finite lemmas verified by exhaustive computer enumeration (including an exact path-order search), and new proofs that saws with α ≤ r contain C_{4r−2} (r ≥ 3), C_{4r−3} (r ≥ 7), C_{4r−4} (r ≥ 6) and, for r = 7, C₂₃, C₂₂, C₂₁ and C₂₀ (finite case checks), a new treatment of the tight cases of Case 4.1, a direct argument for saws with t = 0 and p − 2k = r (Lemma F), plus a one-unit sharpening of Nikiforov's Collating Lemma.
   - **Checks.** Each path construction is checked against exact path counts, and every case inequality by an exhaustive parameter script.
   - **File.** `erdos-551/cycle_complete_4n_minus_5.md`.
-- **What is left for K₈.** As far as we found, the n = 8 case of 551 is open only for 16 ≤ m ≤ 19. Known: m = 8, 9 and 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023), and m ≥ 20 (above). 551 itself remains open.
+- **What is left for K₈.** As far as we found, the n = 8 case of 551 is open only for 16 ≤ m ≤ 19. Known: m = 8, 9 and 10–15 (Jaradat et al. 2007, 2011; Baniabedalruhman 2023), and m ≥ 20 (above). Update 2026-12-26: an OpenAI preprint (September 25, 2026, github.com/openai/math), linked from erdosproblems.com/551, claims the whole conjecture (computer-assisted, unrefereed as far as we know). If correct, it supersedes our K₈ work, which stays here as an independent partial check.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked]. File: `erdos-311-317/Erdos311_Hneg.lean`.
