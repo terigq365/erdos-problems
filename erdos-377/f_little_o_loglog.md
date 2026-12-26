@@ -222,3 +222,38 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
 - **Barrier.** If f(n) ≤ C for all n, then for any finite S with Σ_{p∈S} 1/p > C, no n ≥ max S has C(2n,n) coprime to Π S.
   So a proof of 377 would settle a finiteness question of Pomerance's type that is currently open. Theorem 3 shows the converse
   direction is the whole difficulty: everything above (log n)² is unconditional.
+
+## Theorem 5 (conditional): 377 follows from a weak digit-independence hypothesis
+
+For a finite set S of odd primes, call n **S-free** if n has all base-p digits < p/2 for every p ∈ S. Equivalently,
+C(2n, n) is coprime to Π S. Put θ_p = log(2p/(p+1))/log p ≥ 0.4/log p.
+
+**Hypothesis (H).** For every dyadic P, every S ⊂ [P, 2P] with |S| ≤ 10 log P, and every N ≥ exp(√P),
+
+  #{n ≤ N : n is S-free} ≤ N^{2 − Σ_{p∈S} θ_p} · exp(C|S| log P),
+
+with an absolute C.
+
+Heuristically the count is about N^{1 − Σθ_p}, so (H) asks for much less: it loses a full factor N. For one prime it is
+trivial: the count is ≤ p·N^{1−θ_p}.
+
+**Theorem 5.** (H) implies Erdős 377: f(n) = O(1) for all n.
+
+*Proof.*
+- **Reduction.** By Theorem 3, f(n) ≤ C₀ + Σ_{p ≤ P₀} 1/p + Σ_{P dyadic, P₀ ≤ P ≤ (log n)²} |S_P(n)|/P, where S_P(n) is the set of primes in [P, 2P] for which n is free. So it suffices that |S_P(n)| < s_P := ⌈10 log P⌉ for all such P and all large n. Then the last sum is ≤ Σ_P 11 log P/P = O(1).
+- **Counting.** Fix N and P ≤ (log N)². If n ∈ (N/2, N] has |S_P(n)| ≥ s_P, then n is S-free for some S ⊂ [P, 2P] with |S| = s_P.
+  - For such S, Σ_{p∈S} θ_p ≥ 0.4 s_P/log(2P) ≥ 3.9 for large P. So (H) gives count ≤ N^{−1.9} e^{C s_P log P}.
+  - There are at most (2P)^{s_P} = e^{O(log² P)} choices of S, and O(log log N) dyadic P.
+  - Since log P ≤ 2 log log N, the total is ≤ N^{−1.9} e^{O((log log N)²)} < 1 for large N.
+- **Conclusion.** No large n has |S_P(n)| ≥ s_P. ∎
+
+**Where 377 stands, both directions.**
+- **Upward.** 377 implies, for every finite S with Σ_{p∈S} 1/p > sup f, that no n ≥ max S is S-free. This includes finiteness statements of the type Pomerance conjectures for 3·5·7·11, which are open.
+- **Downward.** (H), a weak (by a factor N) multi-base digit-independence bound for about 10 log P bases near P ≤ (log N)², implies 377.
+- **Summary.** 377 is a problem about the simultaneous digit structure of a single integer in many small bases. Theorems 1–4 settle every other part.
+
+**Why low digits cannot prove (H) (checked).**
+- CRT on the lowest m_p digits uses moduli Π p^{m_p} ≤ N^{c}. That saves at most N^{−c·0.7/log P} in total, however many bases are used.
+- Top digits only constrain log N modulo log p, and give O(1) bits per base.
+- So (H) needs control of the *middle* digits of a single integer in several bases. That is the Furstenberg / Erdős-ternary type of problem.
+- For two bases, Glasscock–Moreira–Richter (integer Furstenberg transversality) give dimension bounds. These are far from the needed exponent and do not extend to ~log P bases.

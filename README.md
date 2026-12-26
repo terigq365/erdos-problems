@@ -14,6 +14,8 @@ f(n) = Σ 1/p over primes p ≤ n with p ∤ C(2n, n). 377 asks whether f is bou
 - **Theorem 3** [paper proof, unrefereed]: f(n) = Σ_{p ≤ (log n)², p ∤ C(2n,n)} 1/p + O(1). So f(n) ≤ log log log n + O(1), and 377 reduces
   exactly to the primes p ≤ (log n)².
 - **Theorem 4** [paper proof, unrefereed]: there is an absolute C₀ with #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x}.
+- **Theorem 5** [paper proof, unrefereed; conditional]: 377 follows from a weak multi-base digit-independence bound (H) for about 10 log P
+  bases near P ≤ (log N)². Conversely, 377 implies open Pomerance-type finiteness statements for C(2n,n) coprime to Π S.
   Erdős–Graham–Ruzsa–Straus (1975) proved f(n) ≤ c log log n with c < 1 and said there was "no doubt" about this statement;
   Tao (forum, 2025) called it doable. Method: top base-p digits (Kummer), a Selberg upper-bound sieve with Beurling–Selberg
   weights, and van der Corput exponent-sum bounds over integers. File: `erdos-377/f_little_o_loglog.md`.
