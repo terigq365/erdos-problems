@@ -135,8 +135,7 @@ for n large. Since η > 0 was arbitrary, f(n) = o(log log n). The equivalent for
 
 ## Theorem 2 (quantitative): f(n) ≤ (6 + o(1)) log log log n
 
-The same proof works with parameters that depend on X := log log n. It needs one more fact: in Titchmarsh's
-Theorem 5.13 (tool 5) the implied constants do not depend on q (Titchmarsh states this), so the bound reads
+The same proof works with parameters that depend on X := log log n. It needs one more fact: the implied constants in tool 5 do not depend on q. J. Arias de Reyna (arXiv:2407.02094) proves an explicit d-th derivative test with constants bounded uniformly in d (A_d < 7.5, B_d < 5.8, C_d < 10.9) and shows that it implies Titchmarsh's Theorem 5.13. Its possible extra term L^{1−2/K} is harmless here. So the bound reads
 
   Σ e(g) ≤ C₀ (α^{2/K} L λ^{1/(2K−2)} + L^{1−2/K} λ^{−1/(2K−2)}) with C₀ absolute.
 
