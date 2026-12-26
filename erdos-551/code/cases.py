@@ -72,6 +72,16 @@ def lemmaE(r,p,k,t,r1,l1,ivs):
     beta2=True if l1%2==0 else ((2*k-p//2)>=B+2 or (bic is not None and bic<2*k))
     ext=all(okset(set(range(min(a,lo),b+1)),N,l1,2*r1,l+l1-1) for (ty,a,b) in ivs)
     return alpha and beta1 and beta2 and ext
+def lemmaG(R,p,l1,r1):
+    # Lemma G (section 4): an exceptional pair is used in Case 4.1 only when it is forced, N_S(u1) u N_S(u2) within the
+    # pair, so d_B(u1) >= p-2 and B has >= r1+1 vertices off a shortest u1-z path y_1..y_d.  That path is induced, so
+    # d <= 2 r1; if d = 2 r1, both parity classes of the path are maximum independent sets of B, every off-path vertex
+    # sees two consecutive y's, and two disjoint detours (or one detour through an edge of the off-path set) give
+    # order d+2.  So R_B(u1,z) contains d, and d+2 when d = 2 r1.  Cycle order s + q + l1 - 1 = p+1.
+    for d in range(2,2*r1+1):
+        Q={d}|({d+2} if d==2*r1 else set())
+        if not any((p+2-l1-q) in R for q in Q): return False
+    return True
 def lemmaF(r,p,k,t):
     # Lemma F (section 4, [paper proof, unrefereed]).  S from le1's construction, t = 0, p - 2k = r:
     # I_h = N(h)-S, I_g = N(g)-S are maximum independent sets (size r); G0 = G-S-I_g-I_h has alpha <= r-1 and
@@ -114,9 +124,10 @@ def check_r7(r,p,verbose=False):
                 for r2 in range(1,r+2-r1):
                     for l1 in range(2,min(2*r2+1,2*r+2-2*r1)+1):   # l1 <= 2(r-r1)+2 (section 4)
                         l=p//2+1
-                        for (ty,R) in fam:
+                        for i,(ty,R) in enumerate(fam):
                             if not okset(R,p+1,l1,2*r1,l+l1-1):
                                 if l1>=2*(r-r1)+1 and lemmaE(r,p,k,t,r1,l1,ivs): continue
+                                if i>=len(ivs) and lemmaG(R,p,l1,r1): continue   # exceptional pair, forced (Lemma G)
                                 bad.append(("C4.1",ty,k,t,r1,r2,l1))
             # Case 4.2: r1<=(r+1)//2, path l>=p
             for r1 in range(1,(r+1)//2+1):
