@@ -9,18 +9,25 @@ Labels: **[Lean-checked]** (machine-verified, standard axioms only) · **[paper 
 ## New results (no prior source found)
 
 ### Erdős 377
-f(n) = Σ 1/p over primes p ≤ n with p ∤ C(2n, n). 377 asks whether f is bounded; that remains open.
-- **Theorem** [paper proof, unrefereed]: f(n) = o(log log n), i.e. Σ_{p ≤ n, p | C(2n,n)} 1/p = (1 − o(1)) log log n.
-- **Theorem 3** [paper proof, unrefereed]: f(n) = Σ_{p ≤ (log n)², p ∤ C(2n,n)} 1/p + O(1). So f(n) ≤ log log log n + O(1), and 377 reduces
-  exactly to the primes p ≤ (log n)².
-- **Theorem 4** [paper proof, unrefereed]: there is an absolute C₀ with #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x}.
-- **Theorem 3′** [paper proof, unrefereed]: for every η > 0, f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1). This range is
-  sharp for smooth (exponential-sum) methods: below p ≈ log n no digit of n is a smooth function of p.
-- **Theorem 5** [paper proof, unrefereed; conditional]: 377 follows from a weak multi-base digit-independence bound (H) for about 10 log P
-  bases near P ≤ (log N)². Conversely, 377 implies open Pomerance-type finiteness statements for C(2n,n) coprime to Π S.
-  Erdős–Graham–Ruzsa–Straus (1975) proved f(n) ≤ c log log n with c < 1 and said there was "no doubt" about this statement;
-  Tao (forum, 2025) called it doable. Method: top base-p digits (Kummer), a Selberg upper-bound sieve with Beurling–Selberg
-  weights, and van der Corput exponent-sum bounds over integers. File: `erdos-377/f_little_o_loglog.md`.
+f(n) = Σ 1/p over primes p ≤ n with p ∤ C(2n, n). Erdős 377 asks whether f is bounded. **That is still open.**
+
+Proven (all [paper proof, unrefereed], in `erdos-377/f_little_o_loglog.md`):
+- **Theorem 1.** f(n) = o(log log n). Equivalently, Σ_{p ≤ n, p | C(2n,n)} 1/p = (1 − o(1)) log log n.
+  - Erdős–Graham–Ruzsa–Straus (1975) proved f(n) ≤ c log log n with c < 1.
+  - Tao (erdosproblems.com forum, 2025) called the o(log log n) statement doable.
+- **Theorem 3′.** For every η > 0, f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1). Hence f(n) ≤ log log log n + O(1).
+  (Theorem 3 is the case p ≤ (log n)².)
+- **Theorem 4.** There is an absolute constant C₀ with #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x}.
+
+Conditional:
+- **Theorem 5.** 377 follows from a multi-base digit-independence bound (H) for about 10 log P bases near P ≤ (log N)².
+
+Where the barrier is:
+- 377 implies open finiteness statements of Pomerance's type, e.g. "only finitely many n have C(2n,n) coprime to 3·5·7·11".
+- Below p ≈ log n, no digit of n is a smooth function of p. So exponential-sum methods cannot reach the remaining primes.
+
+Method: the top base-p digits of n (Kummer), a Selberg upper-bound sieve with Beurling–Selberg weights, and van der Corput
+bounds on exponential sums over integers.
 
 ### Erdős 385
 F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of m. Questions (i) and (ii), for all large n, remain open.
