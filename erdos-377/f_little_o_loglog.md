@@ -1,0 +1,141 @@
+# Erdős 377: primes not dividing C(2n, n) have reciprocal sum o(log log n)
+
+Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-12-26.
+Status: **[paper proof, unrefereed]**. This does **not** solve Erdős 377, which asks whether f(n) is bounded. It settles
+the weaker statement that Erdős, Graham, Ruzsa and Straus said they had "no doubt" about.
+
+## Statement
+Let f(n) = Σ_{p ≤ n, p ∤ C(2n,n)} 1/p.
+
+**Theorem.** f(n) = o(log log n). Equivalently, Σ_{p ≤ n, p | C(2n,n)} 1/p = (1 − o(1)) log log n.
+
+**Prior work.**
+- Erdős–Graham–Ruzsa–Straus (Math. Comp. 29 (1975) 83–92) proved f(n) ≤ c log log n for some c < 1, and f(n) → γ₀ = Σ_{k≥2} log k / 2^k for almost all n.
+- T. Tao (erdosproblems.com/forum/thread/377, 29 Aug 2025) wrote that this statement "looks doable with current technology". His sketch uses the top base-p digits and prime number theorems in short intervals.
+- We use the same top-digit idea. The tools are different: a Selberg upper-bound sieve, which needs only sums over all integers m (no sums over primes), and van der Corput's derivative tests. A single digit already varies too fast for prime counts in short intervals to control, so the sieve is what makes many digits usable.
+- We found no proof of this statement elsewhere. Searched 2026-12-26: erdosproblems.com (0 proof claims, no recent developments), arXiv, the web. A lean4human repository (Dec 2026) states the question as open.
+
+## Tools (all standard)
+1. **Kummer.** For odd p, p ∤ C(2n,n) iff every base-p digit of n is ≤ (p−1)/2. If so, then for every j ≥ 1,
+   {n/p^j} = (d_{j−1} + {n/p^{j−1}})/p < ((p−1)/2 + 1)/p = 1/2 + 1/(2p).
+   Here d_{j−1} is the digit of p^{j−1}. Also 2 | C(2n,n) for n ≥ 1.
+2. **Mertens with PNT error.** Σ_{p ≤ x} 1/p = log log x + B + O(exp(−c√log x)).
+3. **Beurling–Selberg majorant** (Montgomery, *Ten Lectures*, ch. 1; Vaaler 1985). For an arc I ⊂ ℝ/ℤ of length β and
+   M ≥ 1, there is a real trigonometric polynomial S of degree ≤ M with S ≥ 1_I and ∫S = β + 1/(M+1).
+4. **Selberg's upper-bound sieve** (Halberstam–Richert, *Sieve Methods*, ch. 3).
+   - For z ≥ 2 there are real λ_d (d ≤ z squarefree) with λ₁ = 1, |λ_d| ≤ 1, and
+     Σ_{d₁,d₂ ≤ z} λ_{d₁}λ_{d₂}/[d₁,d₂] = 1/G(z), where G(z) = Σ_{d ≤ z} μ²(d)/φ(d) ≥ log z.
+   - Sieving the weights a_m below needs only these λ_d, not the sieve theorem itself.
+5. **van der Corput** (Titchmarsh, *Theory of the Riemann zeta-function*, Thm 5.13).
+   - Let q ≥ 3, K = 2^{q−1}, and let I be an interval of length L.
+   - Suppose λ ≤ |g^{(q)}| ≤ αλ on I, with g^{(q)} of constant sign.
+   - Then Σ_{x∈I} e(g(x)) ≪_{q,α} L λ^{1/(2K−2)} + L^{1−2/K} λ^{−1/(2K−2)}.
+
+## Proof
+Fix η ∈ (0, 1). Choose the parameters as follows:
+- ε = η/4 and ε₁ = η/16;
+- M = 19, so that 1/2 + 2/(M+1) = 0.6;
+- J ≥ 2 with 8·(0.6)^J ≤ η/2;
+- K = 2J.
+
+All constants below may depend on η, J and M. "n large" means n ≥ n₀(η).
+
+**Splitting the primes.** Let k_max = ⌊(log n)^{1−ε}⌋ and I_k = (n^{1/(k+1)}, n^{1/k}]. Every odd prime p ≤ n lies in exactly one of three ranges.
+- (a) p ≤ n^{1/(k_max+1)} ≤ y₀ := exp((log n)^ε). By (2), the mass Σ 1/p here is ≤ ε log log n + O(1).
+- (b) p > n^{1/K}. By (2), the mass is ≤ log K + o(1).
+- (c) p ∈ I_k for some K ≤ k ≤ k_max. For such p, log p ≥ log n/(k+1) ≥ ½(log n)^ε. So
+  k ≤ (log n)^{1−ε} ≤ (2 log p)^{(1−ε)/ε}, which means k ≤ p^ρ for every fixed ρ > 0 once n is large.
+  - We use ρ = δ/100, with δ from Lemma 2.
+
+**Windows.** I_k has log-width log n/(k(k+1)) ≥ 1/k. Cut it into consecutive windows W = (P, P′] with
+log(P′/P) ∈ [1/(2k), 1/k]. Then |W| ∈ [P/(2k), 2P/k].
+
+For real m ∈ I_k, put y(m) = n/m^k ∈ [1, m). Call W **good** if y(P′) ≥ P^{ε₁}, and **bad** otherwise.
+
+**Bad windows.**
+- In a bad window every m satisfies y(m) ≤ y(P′)(P′/P)^k ≤ e·b_k^{ε₁}, where b_k = n^{1/k}.
+- So the bad windows of I_k lie in (c_k, b_k], with log b_k − log c_k = (1 + ε₁ log b_k)/k.
+- By (2) their prime mass is −log(1 − x) + o(1/log n), with x = (1 + ε₁ log b_k)/(k log b_k) = ε₁/k + 1/log n ≤ ½.
+- Since −log(1 − x) ≤ 2x, this is ≤ 2ε₁/k + 2/log n + o(1/log n).
+- Summing over k ≤ (log n)^{1−ε} gives ≤ 2ε₁ log log n + O(1).
+
+**Good windows.** Fix a good window W = (P, P′] ⊂ I_k. Put s_i = k + 1 − i for 1 ≤ i ≤ J. Since k ≥ 2J, s_i ∈ [k/2, k].
+For m ∈ W, let
+
+  c(m) = ({n/m^{s_1}}, …, {n/m^{s_J}}) ∈ (ℝ/ℤ)^J.
+
+By (1), every prime p ∈ W with p ∤ C(2n,n) has c(p) ∈ [0, β]^J, where β = 1/2 + 1/(2P).
+
+Let S be the majorant (3) for [0, β] with degree M, and put ψ(x) = Π_i S(x_i). Then:
+- ψ ≥ 1_{[0,β]^J} ≥ 0;
+- ψ̂(0) = (β + 1/(M+1))^J ≤ (0.6)^J;
+- |ψ̂(h)| ≤ ψ̂(0) ≤ 1;
+- ψ̂(h) = 0 unless h ∈ [−M, M]^J.
+
+Take z = P^{1/4} and D = z² = P^{1/2}, with λ_d as in (4). Every prime p ∈ W exceeds z, so Σ_{d|p, d≤z} λ_d = 1. Hence
+
+  #{p ∈ W : p ∤ C(2n,n)} ≤ Σ_{m ∈ W ∩ ℤ} ψ(c(m)) (Σ_{d|m, d≤z} λ_d)² = Σ_{d₁,d₂ ≤ z} λ_{d₁}λ_{d₂} A_{[d₁,d₂]},
+
+where A_d = Σ_{m∈W, d|m} ψ(c(m)). Expanding ψ in its Fourier series,
+
+  A_d = ψ̂(0)|W|/d + R_d, with |R_d| ≤ 1 + Σ_{0≠h∈[−M,M]^J} |S(h, d)|, and S(h, d) = Σ_{m′ ∈ W/d} e(Φ_h(d m′)),
+
+where Φ_h(x) = Σ_i h_i n x^{−s_i}. (Here e(h·c(m)) = e(Φ_h(m)), since h has integer entries.)
+
+**Lemma 2.** There are C, δ > 0, depending only on J, M and ε₁, such that for n large, every good W, every d ≤ D and every
+0 ≠ h ∈ [−M, M]^J:
+
+  |S(h, d)| ≤ C (|W|/d)^{1−δ}.
+
+*Proof.*
+- **Setup.** Let i* = max{i : h_i ≠ 0} (so i* ≥ 1), s = s_{i*}, g(x) = Φ_h(dx) on the interval W/d, and L = |W|/d.
+  Then L ≥ P^{1/2}/(2k) ≥ P^{1/2−ρ}.
+- **Dominant term.** With m = dx ∈ W and s^{(q)} = s(s+1)⋯(s+q−1),
+  g^{(q)}(x) = (−1)^q d^q Σ_i h_i s_i^{(q)} n m^{−s_i−q}.
+  - The i* term is the largest. A term with i < i* has s_i > s, so it is smaller by a factor
+    ≤ M ((s_i+q)/s)^q m^{−(s_i−s)} ≤ M (J+q+1)^q / P.
+  - So for n large, g^{(q)} has constant sign, and |g^{(q)}| lies between ½ and 3/2 times the i* term.
+  - On W, m^{−s−q} varies by at most (P′/P)^{s+q} ≤ e^{2+q}.
+  - Hence λ ≤ |g^{(q)}| ≤ αλ with α = 3e^{2+q} and λ = ½ |h_{i*}| s^{(q)} n d^q P′^{−s−q}.
+- **Size of λ.**
+  - Put T = |h_{i*}| n/P′^s. Since L ∈ [P/(2kd), 2P/(kd)], s ∈ [k/2, k] and s^{(q)}/s^q ∈ [1, (1+q)^q], we get
+    λ ≍_q T L^{−q}.
+  - Also n/P′^s = y(P′) P′^{i*−1} ≥ y(P′) ≥ P^{ε₁}, using goodness and i* ≥ 1.
+  - And n/P′^s ≤ y(P′) P′^{J−1} ≤ P′^J. So L^{ε₁} ≤ T ≤ L^{2J+3}.
+- **q = 3, when T ≤ L.** Here K = 4, and Tool 5 gives
+  L (T L^{−3})^{1/6} + L^{1/2} (L³/T)^{1/6} ≤ L^{2/3} + L T^{−1/6} ≤ 2L^{1−ε₁/6}.
+- **q ≥ 3, when L^{q−2} < T ≤ L^{q−1}.** Then 4 ≤ K ≤ 2^{2J+3}. The first term is
+  ≤ L (L^{−1})^{1/(2K−2)} = L^{1−1/(2K−2)}. The second is
+  ≤ L^{1−2/K+q/(2K−2)} T^{−1/(2K−2)} ≤ L^{1−2/K+2/(2K−2)} = L^{1−2/K+1/(K−1)}, and 1/(K−1) < 2/K for K > 2.
+- **Conclusion.** Take δ = min(ε₁/6, 1/(2K_max−2), min over K of (2/K − 1/(K−1))) > 0, with K_max = 2^{2J+3}. ∎
+
+**Counting in a good window.**
+- Every squarefree d ≤ D is [d₁, d₂] for at most 3^{ω(d)} pairs. Also |λ_d| ≤ 1, and λ_{d₁}λ_{d₂}·|W|/[d₁,d₂] summed gives |W|/G(z) ≤ |W|/log z.
+- So
+
+  #{p ∈ W free} ≤ ψ̂(0)|W|/log z + Σ_{d ≤ D} 3^{ω(d)} (1 + C(2M+1)^J (|W|/d)^{1−δ}).
+
+- The error is ≪ D (log D)² + |W|^{1−δ} D^δ (log D)³.
+  - Since |W| ≥ P^{1−ρ} and D = P^{1/2}, this is ≤ |W| P^{−δ/4} for n large.
+- With log z = ¼ log P, this gives
+
+  Σ_{p ∈ W free} 1/p ≤ P^{−1} #{p ∈ W free} ≤ (|W|/(P log P)) · (4·(0.6)^J + P^{−δ/4} log P).
+
+- **Comparing with an integral.** On W, x ≤ P e^{1/k} and log x ≤ log P + 1. So
+  |W|/(P log P) ≤ (1 + 2/K) ∫_W dx/(x log x) for n large.
+- The windows are disjoint and lie in [y₀, n]. Summing over all good windows,
+
+  Σ_{good W} Σ_{p ∈ W free} 1/p ≤ (4·(0.6)^J + o(1)) (1 + 2/K) (log log n + O(1)).
+
+**Total.**
+f(n) ≤ ε log log n + 2ε₁ log log n + 8·(0.6)^J log log n + o(log log n) + O_η(1)
+     ≤ (η/4 + η/8 + η/2 + o(1)) log log n + O_η(1) ≤ η log log n
+
+for n large. Since η > 0 was arbitrary, f(n) = o(log log n). The equivalent form follows from Σ_{p≤n} 1/p = log log n + O(1). ∎
+
+## Remarks
+- **The rate.** The argument gives f(n) ≤ η log log n with an effective n₀(η). Optimising J ≍ log(1/η) and the van der Corput exponent δ ≈ 2^{−4J} gives
+  a rate like f(n) ≪ log log n / (log log log n)^{c} for some c > 0. We have not worked this out carefully.
+- **Why the full problem is harder.** Erdős 377 itself (f bounded) fails at the primes p ≤ (log n)^{O(1)}. There, n has many base-p digits and the
+  phases n/p^j are far larger than p, so these methods give nothing. Tao's comment makes the same point and compares it with #376.
+- **Checks.** Every step uses one of the standard tools (1)–(5) in its stated form. The exponents in Lemma 2 were checked by hand for both regimes of T.
