@@ -275,7 +275,7 @@ trivial: the count is ≤ p·N^{1−θ_p}.
 - For p < log n the window of primes with the same number of base-p digits has length P/k < 1.
 - Equivalently, write u_p = log n/log p. Then the digit of n in base p at position k(p)−i (from the top) is a function of
   w_i(p) = exp(log p · {u_p}) · p^{i}.
-- The fractional part {u_p} jumps between consecutive primes once |du_p/dp| = log n/(p log² p) > 1/(gap) — that is, as soon as p ≲ log n.
+- The fractional part {u_p} changes by |du_p/dp|·(gap) ≈ log n/(p log p) between consecutive primes (average gap log p). This exceeds 1, so k(p) changes at every prime, once p log p < log n.
 - Below that point, there is no interval of two or more primes on which any digit of n is a smooth function of p. So exponential-sum
   methods of any kind (van der Corput, Vinogradov, decoupling) have nothing to act on.
 - **One-digit check.** At p ≈ log n even the leading digit is useless: by Benford it is < p/2 with probability 1 − (log 2 + o(1))/log p.
