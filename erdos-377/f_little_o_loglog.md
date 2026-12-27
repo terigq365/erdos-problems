@@ -30,7 +30,9 @@ Let f(n) = Σ_{p ≤ n, p ∤ C(2n,n)} 1/p.
    - Let q ≥ 3, K = 2^{q−1}, and let I be an interval of length L.
    - Suppose λ ≤ |g^{(q)}| ≤ αλ on I, with g^{(q)} of constant sign.
    - Then Σ_{x∈I} e(g(x)) ≪_{q,α} L λ^{1/(2K−2)} + L^{1−2/K} λ^{−1/(2K−2)}.
-   - Theorem 1 uses this with q fixed. Theorems 2, 3 and 3′ let q grow, so they need the implied constant to depend on q and α in an explicit, controlled way. For that we rely on J. Arias de Reyna (arXiv:2407.02094), whose abstract gives explicit constants for this test. We have not checked in the full text that they are uniform in every case we use. This dependency is flagged wherever it is used.
+   - **Uniform version.** Theorem 1 uses this with q fixed. Theorems 2, 3 and 3′ let q grow, and for them we use the explicit form of J. Arias de Reyna (*Explicit van der Corput's d-th derivative estimate*, arXiv:2407.02094, Corollary 25). For d ≥ 4, Y > d and D = 2^d, if 0 < λ ≤ g^{(d)} ≤ Λ on (X, X+Y], then
+     |Y^{−1} Σ_{X<x≤X+Y} e(g(x))| ≤ C₄ max{(Λ/λ)^{4/D} λ^{1/(D−2)}, Y^{−4/D} λ^{−1/(D−2)}}, with C₄ ≤ 10.016 absolute.
+     With d = q, D = 2K and Λ = αλ, this is the bound above with implied constant ≤ 10.016·α^{2/K}, uniform in q. (If g^{(q)} < 0, apply it to −g.)
 
 ## Proof
 Fix η ∈ (0, 1). Choose the parameters as follows:
@@ -168,7 +170,7 @@ k_max = ⌊log n / X⁶⌋.
 - **The rate.** Theorem 2 gives f(n) ≤ (6+o(1)) log log log n. Erdős–Graham–Ruzsa–Straus had f(n) ≤ c log log n.
 - **Why the full problem is harder.** Erdős 377 itself (f bounded) is decided by the primes p ≤ (log n)^{1+o(1)} (Theorem 3′). There, n has many base-p digits and the
   phases n/p^j are far larger than p, so these methods give nothing. Tao's comment makes the same point and compares it with #376.
-- **Checks.** Every step of Theorem 1 uses one of the standard tools (1)–(5) in its stated form. Theorems 2, 3 and 3′ also need Tool 5 with constants controlled in q (see Tool 5). An independent referee pass (AI, 2026-12-27) rechecked the exponents in Lemma 2.
+- **Checks.** Every step of Theorem 1 uses one of the standard tools (1)–(5) in its stated form. Theorems 2, 3 and 3′ use the uniform form of Tool 5 (Arias de Reyna, Corollary 25). An independent referee pass (AI, 2026-12-27) rechecked the exponents in Lemma 2.
 
 ## Theorem 3 (reduction to p ≤ (log n)²) and Theorem 4 (exceptional set)
 
@@ -267,7 +269,7 @@ Heuristically the count is about N^{1 − Σθ_p}, and (H) allows an extra facto
   |W| ≍ P/k ≍ P^{1−1/c} log P ≥ P^{η/(1+η)}.
 - **Sieve.** Take z = |W|^{1/4} and D = |W|^{1/2}. The sieve main term is then ≤ (4(1+η)/η)·|W|/log P instead of 8|W|/log P.
 - **Type I sums.** L = |W|/d ≥ |W|^{1/2}, and the top phase is P ≤ T ≤ M P′^{J+1} ≤ L^{A}, with A = 2(J+1)(1+η)/η + 2.
-  - The q-th derivative test with q = A+1 gives the saving L^{−δ}, where δ = δ(J,η) > 0 (this needs the constant control in Tool 5).
+  - The q-th derivative test with q = A+1 gives the saving L^{−δ}, where δ = δ(J,η) > 0, with constants uniform in q by Tool 5.
 - **Digit count.** Choose J = J(P) to be the largest J with P^{δ(J,η)·η/(2(1+η))} ≥ 65^J (log P)⁴. Then J(P) → ∞, as in Theorem 3. The free fraction per window is then O_η((0.6)^{J(P)}).
 - **Summing.** Over windows this gives o(1), plus O_η(1) from the windows where J is capped. ∎
 
