@@ -288,3 +288,29 @@ techniques. This argument only covers p log p < log n. We have not shown that th
 - The two-base integer analogue of Furstenberg's intersection conjecture is known: Glasscock–Moreira–Richter,
   J. London Math. Soc. 2024, arXiv:2007.05480.
 - 377 needs an r-base version with r ≈ log p bases and a power-saving count. That is not known.
+
+## Corollary 3″ and Theorem 4′ (added 2026-12-27)
+
+**Corollary 3″.** f(n) = Σ_{p ≤ log n, p ∤ C(2n,n)} 1/p + O(1).
+
+*Proof.* Apply Theorem 3′ with η = 1. The primes in (log n, (log n)²] have total reciprocal mass log 2 + o(1) by Mertens, so dropping them changes f(n) by at most log 2 + o(1). ∎
+
+So Erdős 377 is exactly the statement that the primes p ≤ log n for which n is free carry O(1) reciprocal mass. That is also the range where, for p log p < log n, no digit of n varies smoothly with p (see the heuristic above).
+
+**Theorem 4′.** For every ε > 0 there is C(ε) such that, for large x,
+
+  #{n ≤ x : f(n) > C(ε)} ≤ x^{1 − (log 2 − ε)/log log x}.
+
+This improves the exponent 0.2 of Theorem 4 to log 2 − ε ≈ 0.693.
+
+*Proof.*
+- Fix η > 0 with log 2/(1+η) > log 2 − ε/2, and let C(ε) be the constant C_η of Theorem 3′.
+- Let n ∈ (√x, x] be large with f(n) > C(ε). By Theorem 3′, n is free for some odd prime p ≤ (log n)^{1+η} ≤ (log x)^{1+η}. (If n were free for none of them, the sum in Theorem 3′ would be 0.)
+- For a fixed odd p, the n ≤ x that are free for p have at most ⌊log x/log p⌋ + 1 base-p digits, each in {0, …, (p−1)/2}. So their number is at most ((p+1)/2)^{log x/log p + 1} = ((p+1)/2) · x^{1−θ_p}, with θ_p = log(2p/(p+1))/log p.
+- Since log(1+1/p) ≤ 1/p, we have θ_p ≥ (log 2 − 1/p)/log p.
+  - If log log x ≤ p ≤ (log x)^{1+η}, this gives θ_p ≥ (log 2 − 1/log log x)/((1+η) log log x).
+  - If p < log log x, then θ_p ≥ log(3/2)/log log log x, which is larger.
+- Summing over the ≤ (log x)^{1+η} primes p, each contributing at most (log x)^{1+η} x^{1−θ_p}, gives at most (log x)^{2+2η} · x^{1 − (log 2 − o(1))/((1+η) log log x)}.
+- Since (log x)^{2+2η} = x^{o(1/log log x)}, this is at most x^{1 − (log 2 − ε)/log log x} for large x. The n ≤ √x add at most √x, which is smaller. ∎
+
+*Remark.* This is the limit of the single-prime union bound. Being free for one prime adds only 1/p to f(n), so the true exceptional set is presumably much smaller, possibly finite (that is exactly 377). Doing better requires counting n that are free for many primes at once, which is the hypothesis (H) territory of Theorem 5.

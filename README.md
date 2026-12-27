@@ -17,7 +17,8 @@ Proven (all [paper proof, unrefereed], in `erdos-377/f_little_o_loglog.md`):
   - Tao (erdosproblems.com forum, 2025) called the o(log log n) statement doable.
 - **Theorem 3′.** For every η > 0, f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1). Hence f(n) ≤ log log log n + O(1).
   (Theorem 3 is the case p ≤ (log n)².)
-- **Theorem 4.** There is an absolute constant C₀ with #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x}.
+- **Corollary 3″.** f(n) = Σ_{p ≤ log n, p ∤ C(2n,n)} 1/p + O(1). So 377 is exactly a question about the primes p ≤ log n.
+- **Theorem 4′.** For every ε > 0 there is C(ε) with #{n ≤ x : f(n) > C(ε)} ≤ x^{1 − (log 2 − ε)/log log x} (Theorem 4 had exponent 0.2).
 - Theorems 3′, 3 and 4 use van der Corput's q-th derivative test with q growing. The constants are uniform in q by Arias de Reyna's explicit version (arXiv:2407.02094, Corollary 25: absolute constant ≤ 10.016 for d ≥ 4).
 
 Conditional:
