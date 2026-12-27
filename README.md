@@ -8,29 +8,6 @@ Labels: **[Lean-checked]** (machine-verified, standard axioms only) · **[paper 
 
 ## New results (no prior source found)
 
-### Erdős 377
-f(n) = Σ 1/p over primes p ≤ n with p ∤ C(2n, n). Erdős 377 asks whether f is bounded. **That is still open.**
-
-Proven (all [paper proof, unrefereed], in `erdos-377/f_little_o_loglog.md`):
-- **Theorem 1.** f(n) = o(log log n). Equivalently, Σ_{p ≤ n, p | C(2n,n)} 1/p = (1 − o(1)) log log n.
-  - Erdős–Graham–Ruzsa–Straus (1975) proved f(n) ≤ c log log n with c < 1.
-  - Tao (erdosproblems.com forum, 2025) called the o(log log n) statement doable.
-- **Theorem 3′.** For every η > 0, f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1). Hence f(n) ≤ log log log n + O(1).
-  (Theorem 3 is the case p ≤ (log n)².)
-- **Corollary 3″.** f(n) = Σ_{p ≤ log n, p ∤ C(2n,n)} 1/p + O(1). So 377 is exactly a question about the primes p ≤ log n.
-- **Theorem 4′.** For every ε > 0 there is C(ε) with #{n ≤ x : f(n) > C(ε)} ≤ x^{1 − (log 2 − ε)/log log x} (Theorem 4 had exponent 0.2).
-- Theorems 3′, 3 and 4 use van der Corput's q-th derivative test with q growing. The constants are uniform in q by Arias de Reyna's explicit version (arXiv:2407.02094, Corollary 25: absolute constant ≤ 10.016 for d ≥ 4).
-
-Conditional:
-- **Theorem 5.** 377 follows from a strong multi-base digit-independence bound (H) for about 10 log P bases near P ≤ (log N)². (H) is open and is about as strong as Pomerance-type finiteness. *Corrected 2026-12-27:* the first version of (H) counted all n ≤ N and was false (n = 1 is a counterexample). It now counts n ∈ (N/2, N], which is all the proof uses.
-
-Where the barrier is:
-- 377 implies open finiteness statements of Pomerance's type, e.g. "only finitely many n have C(2n,n) coprime to 3·5·7·11".
-- Below p ≈ log n, no digit of n is a smooth function of p. So exponential-sum methods cannot reach the remaining primes.
-
-Method: the top base-p digits of n (Kummer), a Selberg upper-bound sieve with Beurling–Selberg weights, and van der Corput
-bounds on exponential sums over integers.
-
 ### Erdős 385
 F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of m. Questions (i) and (ii), for all large n, remain open.
 
@@ -52,6 +29,16 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
 - Wilson form, layer formulas, same-run lemmas [paper proof], `erdos-311-317/RESULTS.md`.
 
 ## Superseded by prior or later work (kept for the record)
+- **377** (found independently, but earlier work has it): our write-up `erdos-377/f_little_o_loglog.md`
+  (Theorems 1, 3, 3′, Corollary 3″, Theorem 4′) is superseded by prior work we missed in our first searches:
+  - R. Mori, *Almost all primes up to n, in the logarithmic sense, divide the central binomial coefficient*,
+    Zenodo doi:10.5281/zenodo.24242760 (v2, 15 Nov 2026): f(n) = o(log log n) and f(n) ≤ 5 log log log n + O(1).
+  - ElonSG (15 Dec 2026, comment on issue 2 of github.com/lean4human/L4H-20261214-234919-256D-NondividingPrimeReciprocalsAreUniformlyBounded):
+    the primes above log n contribute O(1), giving f(n) ≤ log log log n + O(1).
+  - J. Lopez (github.com/Javilop/erdos-377-prime-windows, 23 Dec 2026): the sum over log n < p ≤ n tends to γ₀, and at most
+    O_ε(X^ε) integers n ≤ X have f(n) > 1.184 (much stronger than our Theorem 4′).
+  - What may still be ours: the conditional Theorem 5 (a digit-independence hypothesis implies 377) and the barrier remark.
+    We have not checked these against the papers above. 377 itself remains open.
 - **385, Theorems A, B, C:** found independently, but already in Gafni–Tao (arXiv:2508.06463), Aafimalek
   (github.com/Aafimalek/erdos-385-almost-all) and Tong (hexagon:2611.01517). Our Lean proof of B stays in `erdos-385/TheoremB.lean`.
 - **551:** OpenAI's preprint *Cycle–clique Ramsey numbers* (25 Sep 2026, github.com/openai/math), linked from

@@ -4,6 +4,8 @@ Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 2026-
 Status: **[paper proof, unrefereed]**. This does **not** solve Erdős 377, which asks whether f(n) is bounded. It settles
 the weaker statement that Erdős, Graham, Ruzsa and Straus said they had "no doubt" about.
 
+> **Superseded (2026-12-27).** We missed earlier work in our first searches. R. Mori (Zenodo doi:10.5281/zenodo.24242760, v2 15 Nov 2026) proved f(n) = o(log log n) and f(n) ≤ 5 log log log n + O(1). ElonSG (15 Dec 2026) showed that the primes above log n contribute O(1). J. Lopez (github.com/Javilop/erdos-377-prime-windows, 23 Dec 2026) proved stronger results, including an O_ε(X^ε) exceptional set. Our results below were found independently, but they are not new. Theorem 5 and the barrier remark have not been checked against these sources.
+
 ## Statement
 Let f(n) = Σ_{p ≤ n, p ∤ C(2n,n)} 1/p.
 
