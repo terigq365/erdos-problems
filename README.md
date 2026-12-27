@@ -18,9 +18,10 @@ Proven (all [paper proof, unrefereed], in `erdos-377/f_little_o_loglog.md`):
 - **Theorem 3′.** For every η > 0, f(n) = Σ_{p ≤ (log n)^{1+η}, p ∤ C(2n,n)} 1/p + O_η(1). Hence f(n) ≤ log log log n + O(1).
   (Theorem 3 is the case p ≤ (log n)².)
 - **Theorem 4.** There is an absolute constant C₀ with #{n ≤ x : f(n) > C₀} ≤ x^{1 − 0.2/log log x}.
+- Theorems 3′, 3 and 4 use van der Corput's q-th derivative test with q growing, so they need its constants to be controlled in q. We take these from Arias de Reyna (arXiv:2407.02094) and have not checked every case against the full text.
 
 Conditional:
-- **Theorem 5.** 377 follows from a multi-base digit-independence bound (H) for about 10 log P bases near P ≤ (log N)².
+- **Theorem 5.** 377 follows from a strong multi-base digit-independence bound (H) for about 10 log P bases near P ≤ (log N)². (H) is open and is about as strong as Pomerance-type finiteness. *Corrected 2026-12-27:* the first version of (H) counted all n ≤ N and was false (n = 1 is a counterexample). It now counts n ∈ (N/2, N], which is all the proof uses.
 
 Where the barrier is:
 - 377 implies open finiteness statements of Pomerance's type, e.g. "only finitely many n have C(2n,n) coprime to 3·5·7·11".

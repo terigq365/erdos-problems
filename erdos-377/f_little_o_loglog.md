@@ -30,6 +30,7 @@ Let f(n) = Σ_{p ≤ n, p ∤ C(2n,n)} 1/p.
    - Let q ≥ 3, K = 2^{q−1}, and let I be an interval of length L.
    - Suppose λ ≤ |g^{(q)}| ≤ αλ on I, with g^{(q)} of constant sign.
    - Then Σ_{x∈I} e(g(x)) ≪_{q,α} L λ^{1/(2K−2)} + L^{1−2/K} λ^{−1/(2K−2)}.
+   - Theorem 1 uses this with q fixed. Theorems 2, 3 and 3′ let q grow, so they need the implied constant to depend on q and α in an explicit, controlled way. For that we rely on J. Arias de Reyna (arXiv:2407.02094), whose abstract gives explicit constants for this test. We have not checked in the full text that they are uniform in every case we use. This dependency is flagged wherever it is used.
 
 ## Proof
 Fix η ∈ (0, 1). Choose the parameters as follows:
@@ -161,15 +162,13 @@ k_max = ⌊log n / X⁶⌋.
 
 **Total.** f(n) ≤ 6 log X + O(log log X) = (6 + o(1)) log log log n. ∎
 
-**The barrier.** Primes p ≤ exp((log log n)^{C}) remain. At those primes the window length P/k is shorter than the scale on which
-the leading digits change. The method then has nothing to work with, and these are the primes where 377 itself is decided.
-The constant 6 has not been optimised.
+**Note.** With the parameters of Theorem 2, primes p ≤ exp((log log n)^{C}) are left over. Theorems 3 and 3′ below remove most of them by changing the parameters, so this is not a barrier for the method. Theorem 2 is kept for the record; Theorem 3 supersedes it, improving the constant 6 to 1.
 
 ## Remarks
 - **The rate.** Theorem 2 gives f(n) ≤ (6+o(1)) log log log n. Erdős–Graham–Ruzsa–Straus had f(n) ≤ c log log n.
-- **Why the full problem is harder.** Erdős 377 itself (f bounded) fails at the primes p ≤ (log n)^{O(1)}. There, n has many base-p digits and the
+- **Why the full problem is harder.** Erdős 377 itself (f bounded) is decided by the primes p ≤ (log n)^{1+o(1)} (Theorem 3′). There, n has many base-p digits and the
   phases n/p^j are far larger than p, so these methods give nothing. Tao's comment makes the same point and compares it with #376.
-- **Checks.** Every step uses one of the standard tools (1)–(5) in its stated form. The exponents in Lemma 2 were checked by hand for both regimes of T.
+- **Checks.** Every step of Theorem 1 uses one of the standard tools (1)–(5) in its stated form. Theorems 2, 3 and 3′ also need Tool 5 with constants controlled in q (see Tool 5). An independent referee pass (AI, 2026-12-27) rechecked the exponents in Lemma 2.
 
 ## Theorem 3 (reduction to p ≤ (log n)²) and Theorem 4 (exceptional set)
 
@@ -188,7 +187,7 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
   - No window is "bad", and the case T ≤ L disappears.
 - **(ii) Sieve level D = |W|^{1/2} and z = |W|^{1/4}.** All primes down to n^{1/(k₁+1)} ≤ (log n)², with
   k₁ = ⌊log n/(2 log log n)⌋, are covered.
-  - Every window there has |W| ≥ P/(2k) ≥ P^{1/2}, since P ≥ (log n)^{1.9} and 2k ≤ 2 log n/log P.
+  - Every window there has |W| ≥ P/(2k) ≥ P^{1/2}, since P ≥ n^{1/(k₁+1)} = (log n)^{2−o(1)} and 2k ≤ 2 log n/log P ≤ (1+o(1)) log n/log log n. (Windows with k < 4 have J = 0 and lie in p > n^{1/4}, so they contribute only O(1).)
   - So L = |W|/d ≥ P^{1/4}, T ≤ M P′^{J+1} ≤ L^{4J+12}, and 1/log z ≤ 8/log P.
 - **(iii) The digit count J = J(P) depends on the scale.**
   - Lemma 2 now gives the saving exponent δ_J = 2^{−4J−13}. Its constants are uniform in the derivative order (Arias de Reyna), and the factors α^{2/K} and (Cq)^{q/(2K−2)} are bounded.
@@ -201,7 +200,7 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
   - Hence Σ_{p∈W free} 1/p ≤ 10·(0.6)^{J(P)} |W|/(P log P).
 - **Summing over windows.**
   - Where the cap (k−2)/2 applies, the total is ≤ Σ_k (1/k)·10·(0.6)^{(k−3)/2} = O(1).
-  - Elsewhere, with u = log x, the total is ≤ (1+o(1)) ∫_{1.9 log log n}^{∞} 10·(0.6)^{J(e^u)} du/u ≪ ∫_{1.9 log log n}^∞ (u/log u)^{−0.18} du/u = o(1).
+  - Elsewhere, with u = log x, the total is ≤ (1+o(1)) ∫_{(2−o(1)) log log n}^{∞} 10·(0.6)^{J(e^u)} du/u ≪ ∫_{(2−o(1)) log log n}^∞ (u/log u)^{−0.18} du/u = o(1).
 - **Conclusion.** Only the primes below (log n)² remain. By Mertens, they have total mass log log log n + O(1). ∎
 
 *Proof of Theorem 4.*
@@ -214,7 +213,7 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
 - We need Σ_{p ≤ (log n)², n free for p} 1/p = O(1) for every n.
 - For these primes, the window of primes sharing one leading-digit structure holds fewer than P^{1/2} integers, and for p < log n it holds at most one. So the smooth leading-digit structure that the proof uses disappears.
 - Boundedness would imply a finiteness statement: for some finite set S of odd primes, only finitely many n have all base-p digits < p/2 for every p ∈ S. That is, for some finite S, every large n has C(2n, n) divisible by a prime of S.
-- This is a simultaneous digit-restriction problem in several bases. As far as we can tell it is open for every S.
+- This is a simultaneous digit-restriction problem in several bases. As far as we can tell it is open for every S with Σ_{p∈S} θ_p > 1 (θ_p as in Theorem 5). For two primes, finiteness fails (Erdős–Graham–Ruzsa–Straus).
 - **Literature.** Pomerance ("Divisors of the middle binomial coefficient", Amer. Math. Monthly 2015) gives a heuristic: finitely many n should
   have C(2n,n) coprime to 3·5·7·11, since Σ_{p∈S} log(2p/(p+1))/log p > 1. He does not prove it. Even infinitude for 105 = 3·5·7
   (Graham's $1000 question) is open. Erdős–Graham–Ruzsa–Straus settled two primes, and Croot–Mousavi–Schmidt (arXiv:2201.11274)
@@ -223,19 +222,20 @@ f(n) ≤ log log log n + O(1); this improves the constant 6 in Theorem 2 to 1.
   So a proof of 377 would settle a finiteness question of Pomerance's type that is currently open. Theorem 3 shows the converse
   direction is the whole difficulty: everything above (log n)² is unconditional.
 
-## Theorem 5 (conditional): 377 follows from a weak digit-independence hypothesis
+## Theorem 5 (conditional): 377 follows from a digit-independence hypothesis
 
 For a finite set S of odd primes, call n **S-free** if n has all base-p digits < p/2 for every p ∈ S. Equivalently,
 C(2n, n) is coprime to Π S. Put θ_p = log(2p/(p+1))/log p ≥ 0.4/log p.
 
 **Hypothesis (H).** For every dyadic P, every S ⊂ [P, 2P] with |S| ≤ 10 log P, and every N ≥ exp(√P),
 
-  #{n ≤ N : n is S-free} ≤ N^{2 − Σ_{p∈S} θ_p} · exp(C|S| log P),
+  #{n ∈ (N/2, N] : n is S-free} ≤ N^{2 − Σ_{p∈S} θ_p} · exp(C|S| log P),
 
 with an absolute C.
 
-Heuristically the count is about N^{1 − Σθ_p}, so (H) asks for much less: it loses a full factor N. For one prime it is
-trivial: the count is ≤ p·N^{1−θ_p}.
+*Correction (2026-12-27).* An earlier version counted all n ≤ N. That version is false: every n < P/2 is S-free (n = 1, for example), while the right side tends to 0 once Σθ_p > 2. The proof below only ever used n ∈ (N/2, N].
+
+Heuristically the count is about N^{1 − Σθ_p}, and (H) allows an extra factor N. Even so, (H) is **strong**: once Σθ_p > 2 + o(1) it says that no n ∈ (N/2, N] is S-free at all. That is a nonexistence statement of the strength of Pomerance's conjecture, which is open. For one prime the bound is trivial, since the count is ≤ p·N^{1−θ_p}.
 
 **Theorem 5.** (H) implies Erdős 377: f(n) = O(1) for all n.
 
@@ -249,8 +249,8 @@ trivial: the count is ≤ p·N^{1−θ_p}.
 
 **Where 377 stands, both directions.**
 - **Upward.** 377 implies, for every finite S with Σ_{p∈S} 1/p > sup f, that no n ≥ max S is S-free. This includes finiteness statements of the type Pomerance conjectures for 3·5·7·11, which are open.
-- **Downward.** (H), a weak (by a factor N) multi-base digit-independence bound for about 10 log P bases near P ≤ (log N)², implies 377.
-- **Summary.** 377 is a problem about the simultaneous digit structure of a single integer in many small bases. Theorems 1–4 settle every other part.
+- **Downward.** (H) implies 377. (H) is a strong but heuristically plausible multi-base digit-independence bound for about 10 log P bases near P ≤ (log N)².
+- **Summary.** 377 is a problem about the simultaneous digit structure of a single integer in many small bases. Theorems 3 and 3′ reduce it to the primes p ≤ (log n)^{1+η}.
 
 **Why low digits cannot prove (H) (checked).**
 - CRT on the lowest m_p digits uses moduli Π p^{m_p} ≤ N^{c}. That saves at most N^{−c·0.7/log P} in total, however many bases are used.
@@ -267,11 +267,11 @@ trivial: the count is ≤ p·N^{1−θ_p}.
   |W| ≍ P/k ≍ P^{1−1/c} log P ≥ P^{η/(1+η)}.
 - **Sieve.** Take z = |W|^{1/4} and D = |W|^{1/2}. The sieve main term is then ≤ (4(1+η)/η)·|W|/log P instead of 8|W|/log P.
 - **Type I sums.** L = |W|/d ≥ |W|^{1/2}, and the top phase is P ≤ T ≤ M P′^{J+1} ≤ L^{A}, with A = 2(J+1)(1+η)/η + 2.
-  - The q-th derivative test with q = A+1 gives the saving L^{−δ}, where δ = δ(J,η) > 0 is uniform (Arias de Reyna).
-- **Digit count.** Choose J = J(P) → ∞ slowly, as in Theorem 3. The free fraction per window is then O_η((0.6)^{J(P)}).
+  - The q-th derivative test with q = A+1 gives the saving L^{−δ}, where δ = δ(J,η) > 0 (this needs the constant control in Tool 5).
+- **Digit count.** Choose J = J(P) to be the largest J with P^{δ(J,η)·η/(2(1+η))} ≥ 65^J (log P)⁴. Then J(P) → ∞, as in Theorem 3. The free fraction per window is then O_η((0.6)^{J(P)}).
 - **Summing.** Over windows this gives o(1), plus O_η(1) from the windows where J is capped. ∎
 
-**This is the end of the line for every smooth method (structural, checked).**
+**Why the method stops here (heuristic, not a theorem).**
 - For p < log n the window of primes with the same number of base-p digits has length P/k < 1.
 - Equivalently, write u_p = log n/log p. Then the digit of n in base p at position k(p)−i (from the top) is a function of
   w_i(p) = exp(log p · {u_p}) · p^{i}.
@@ -281,8 +281,8 @@ trivial: the count is ≤ p·N^{1−θ_p}.
 - **One-digit check.** At p ≈ log n even the leading digit is useless: by Benford it is < p/2 with probability 1 − (log 2 + o(1))/log p.
   The saving in Σ 1/p is then Σ 0.69/(p log p) < ∞.
 
-So the primes p ≤ (log n)^{1+o(1)}, with total mass log log log n + O(1), are exactly the part of 377 that lies beyond current
-techniques. For them the question is purely about the middle digits of one integer in many bases.
+Heuristically, then, the primes p ≤ (log n)^{1+o(1)}, with total mass log log log n + O(1), are the part of 377 beyond current
+techniques. This argument only covers p log p < log n. We have not shown that the range log n < p < (log n)^{1+η} (mass about log(1+η)) is out of reach. For them the question is purely about the middle digits of one integer in many bases.
 - The two-base integer analogue of Furstenberg's intersection conjecture is known: Glasscock–Moreira–Richter,
   J. London Math. Soc. 2024, arXiv:2007.05480.
 - 377 needs an r-base version with r ≈ log p bases and a power-saving count. That is not known.
