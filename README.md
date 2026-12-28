@@ -4,7 +4,7 @@ By Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). De
 Paper proofs are **unrefereed**; corrections welcome. **No Erdős problem is solved here.**
 
 Labels: **[Lean-checked]** (machine-verified, standard axioms only) · **[paper proof, unrefereed]** ·
-**[conjecture]**. "No prior source found" means we searched and found none; it is not a priority claim.
+**[conjecture]** · **[computer-verified]** (exhaustive search, code included). "No prior source found" means we searched and found none; it is not a priority claim.
 
 ## New results (no prior source found)
 
@@ -23,6 +23,11 @@ F(n) = max{m + p(m) : m < n composite}, where p(m) is the least prime factor of 
 | Conjecture E | (√n − (F(n) − n))/(n^{1/4} log n) has limit law P(> u) = e^{−2u²} | [conjecture], numerics to 10⁸ |
 
 We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap with it is not ruled out.
+
+### Erdős 377 (supporting computation)
+- n = 3160 is the only n in [2, 10^100000] with C(2n,n) coprime to 3·5·7·11. The previous search bound was 10^10000
+  (OEIS A151750; Pomerance 2015). [computer-verified] `erdos-377/coprime-1155/RESULT.md`.
+  Erdős 377 would imply that the least odd prime factor of C(2n,n) is bounded, a question open since 1975; this is evidence, not a proof.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
