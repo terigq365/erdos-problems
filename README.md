@@ -28,6 +28,10 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
 - n = 3160 is the only n in [2, 10^100000] with C(2n,n) coprime to 3·5·7·11. The previous search bound was 10^10000
   (OEIS A151750; Pomerance 2015). [computer-verified] `erdos-377/coprime-1155/RESULT.md`.
   Erdős 377 would imply that the least odd prime factor of C(2n,n) is bounded, a question open since 1975; this is evidence, not a proof.
+- Unconditional count: #{n < N : C(2n,n) coprime to p_1⋯p_d} ≪_ε N^{max(s−(d−1),0)+ε} with s = Σ log((p_i+1)/2)/log p_i.
+  For 3·5·7 this gives N^{0.02595+ε}, matching Pomerance's heuristic; for 3·5·7·11 it gives N^{o(1)}.
+  Previously known only under Schanuel's conjecture (H. Yu, arXiv:2004.05924). This is a short deduction from Corso–Shmerkin
+  (arXiv:2409.04608, Cor. 1.17). [paper proof, unrefereed] `erdos-377/coprime-1155/UPPER_BOUND.md`.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
