@@ -183,9 +183,53 @@ Put ℓ = c·log u/log log u. Then 8^{A} = (log u)^{3 log 2/c}. The left side is
 to infinity when c > 3 log 2, while the right side is O(log log u). The prime powers cost O(√P·ℓ), which is negligible. ∎
 
 **Where the constant 3 log 2 comes from.** The 3 is the factor 1/3 in the shortest interval length P^{1/3} (from U = V = P^{1/3}),
-and log 2 comes from van der Corput's saving 2^{−r}. A better choice of U and V, or Vinogradov's mean-value theorem
-(saving ≈ 1/r² instead of 2^{−r}), should improve the rate. With Vinogradov we expect log g(n) ≪ (log log n)^{2/3+o(1)}
-[conjecture: not worked out].
+and log 2 comes from van der Corput's saving 2^{−r}. Replacing van der Corput with Vinogradov gives a much better rate (Theorem V).
+
+## Vinogradov version (added 29 Dec 2026)
+
+**Theorem V.** There is an absolute constant C such that, for all large n, C(2n,n) has a prime factor
+
+  p ≤ exp( C · (log log n)^{2/3} · (log log log n)^{1/3} ).
+
+So log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}. This is the same shape as the Vinogradov–Korobov zero-free region,
+with log t replaced by log log n.
+
+**The tool.** T. Tao, *254A Notes 5: Bounding exponential sums and the zeta function* (2015), Theorem 2(ii).
+Let 2 ≤ N ≪ T, let I be an interval of length at most N, and let f: I → ℝ be smooth with
+
+  |f^{(j)}(x)| = exp(O(j²)) · T/N^j  for all j ≥ 1 and x ∈ I                (3)
+
+(an upper and a lower bound, with an absolute O-constant). If k is a natural number and T ≤ N^k, then
+(1/N) Σ_{n∈I} e(f(n)) ≪ N^{−c/k²} with c > 0 absolute. The phase is a general smooth function; it need not be T log n.
+
+**Our phases satisfy (3) for every j.**
+- *Same-sign lemma.* For G(y) = y^{−1} or G(y) = (y+s)^{−2}, the Stirling expansion (d/dx)^j G(log x) = x^{−j} Σ_i s(j,i) G^{(i)}(log x)
+  has all its terms of one sign. Indeed sgn s(j,i) = (−1)^{j−i} and sgn G^{(i)} = (−1)^i (resp. (−1)^{i+1}).
+  So |f^{(j)}(x)| is at least the i = 1 term, (j−1)!·hu·x^{−j}·(log x)^{−2}. This holds for every j, with no restriction on j relative to ℓ.
+  (Checked symbolically for j ≤ 14 in `vinogradov_signs.py`.)
+- *Upper bound.* f(z) = hu/log z is analytic on |z − x| ≤ x/2, where |log z| ≥ ℓ/2. Cauchy's estimate gives
+  |f^{(j)}(x)| ≤ j!·(2/x)^j·2hu/ℓ = exp(O(j²))·(hu/ℓ²)·x^{−j}·ℓ. For j ≥ √ℓ the extra factor ℓ ≤ e^{j²} is absorbed.
+  For j < √ℓ, use (D1) instead, whose error term is O(log j/ℓ) by (i) of the previous section.
+- So the Type I phase c ↦ f(bc) on (P/b, 2P/b] satisfies (3) with N = X = P/b and T₁ = hu/ℓ².
+- The Type II phase Δ_{b,q}(c) = ∫ F′(log c + s) ds has an integrand of one sign in s.
+  The same two bounds, integrated over s, give (3) with N ≍ P/M and T₂ = δ·hu/ℓ³, where δ = log(1 + q/b).
+- In both cases T ≫ N, and T ≤ 10ℓ·P^{A} ≤ N^{k} for k := 3A + 3, since N ≥ P^{1/3}/2 and A = o(ℓ).
+
+**Rate.** Every inner sum (Type I, and Type II for every q ≠ 0) is ≪ N·N^{−c/k²} ≤ N·P^{−κ/3}, now with κ := c/k² ≍ 1/A².
+The rest of the proof of Theorem Q goes through word for word (Q = P^{1/6} ≥ P^{κ/3}), giving
+
+  |S(h)| ≪ P·ℓ³·P^{−κ/6}  for 1 ≤ h ≤ 10ℓ,
+
+so the count of prime factors in (P, 2P] is positive as soon as P^{κ/6} ≥ C ℓ⁵, that is, as soon as
+
+  c·ℓ/(6(3A+3)²) ≥ 5 log ℓ + C,  where A = log u/ℓ.
+
+This holds when ℓ³ ≥ C′(log u)² log ℓ, i.e. for ℓ = C″(log u)^{2/3}(log log u)^{1/3}, where u = log n, log u = log log n. ∎
+
+**Status of the cited tool.** We use Tao's Theorem 2(ii) exactly as stated in the notes (general smooth phase, absolute c).
+We read the statement but did not re-derive its proof. Ford (Proc. LMS 85 (2002), Thm. 2) proves the explicit case
+f = t log n, ≪ N^{1−1/(133.66 λ²)} with λ = log t/log N, which is not our phase. Heath-Brown (arXiv:1601.04493,
+Thm. 1) has constants depending on k, so it cannot be used here with k growing.
 
 ## Checks
 - **Top-digit formula.** For random n ~ 10^2000 and 10^20000 and θ ∈ {0.3, 0.5, 0.7, 0.9}, {log n/log p} ≥ α_p agreed with
@@ -197,7 +241,8 @@ and log 2 comes from van der Corput's saving 2^{−r}. A better choice of U and 
 - Script: `check_topdigit.py`.
 
 ## Remarks
-- **Rate of decay.** Done in Theorem Q: g(n) ≤ exp((3 log 2 + o(1))·log log n/log log log n).
+- **Rate of decay.** Theorem Q (van der Corput): log g(n) ≤ (3 log 2 + o(1))·log log n/log log log n.
+  Theorem V (Vinogradov, via Tao's smooth-phase estimate): log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}.
 - **What this does not do.** Only the top digit is used, and it excludes only a fraction ≈ log 2/log p of the primes.
   So the reciprocal mass of the free primes drops by only O(1), and f(n) ≤ log log log n + O(1) is not improved.
   Deeper digits have phases p·p^{φ}, whose Fourier expansion in φ needs frequencies h ≈ p. That costs more than van der Corput saves.
@@ -211,6 +256,8 @@ and log 2 comes from van der Corput's saving 2^{−r}. A better choice of U and 
   - pointwise asymptotics for primes above log n, which give g(n) ≤ (log n)^{1+o(1)};
   - results for p ≤ log n that hold for almost all n.
 - T. Tao, comment on erdosproblems.com/forum/thread/377 (29 Aug 2025).
+- T. Tao, 254A Notes 5 (2015), Theorem 2(ii): Vinogradov's estimate for general smooth phases.
+- K. Ford, Proc. London Math. Soc. 85 (2002); D. R. Heath-Brown, arXiv:1601.04493 (compared, not used).
 - Tools: Vaughan's identity; van der Corput's r-th derivative test; the Weyl–van der Corput inequality; Erdős–Turán.
 - Our literature check covered the papers above, the 377 page, its forum thread and a web search. We found no
   pointwise result for p ≤ (log n)^{1−δ}. If you know one, please open an issue.
