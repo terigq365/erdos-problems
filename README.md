@@ -28,16 +28,15 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
 - n = 3160 is the only n in [2, 10^100000] with C(2n,n) coprime to 3·5·7·11. The previous search bound was 10^10000
   (OEIS A151750; Pomerance 2015). [computer-verified] `erdos-377/coprime-1155/RESULT.md`.
   Erdős 377 would imply that the least odd prime factor of C(2n,n) is bounded, a question open since 1975; this is evidence, not a proof.
-- Unconditional count: #{n < N : C(2n,n) coprime to p_1⋯p_d} ≪_ε N^{max(s−(d−1),0)+ε} with s = Σ log((p_i+1)/2)/log p_i.
-  For 3·5·7 this gives N^{0.02595+ε}, matching Pomerance's heuristic; for 3·5·7·11 it gives N^{o(1)}.
-  Previously known only under Schanuel's conjecture (H. Yu, arXiv:2004.05924). This is a short deduction from Corso–Shmerkin
-  (arXiv:2409.04608, Cor. 1.17). [paper proof, unrefereed] `erdos-377/coprime-1155/UPPER_BOUND.md`.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
 - Wilson form, layer formulas, same-run lemmas [paper proof], `erdos-311-317/RESULTS.md`.
 
 ## Superseded by prior or later work (kept for the record)
+- **376/377 counting bound** (`erdos-377/coprime-1155/UPPER_BOUND.md`): #{n < N : C(2n,n) coprime to p_1⋯p_d} ≪_ε N^{max(s−(d−1),0)+ε}.
+  We found it independently, but it is already Lemma "slice" in J. Lopez (github.com/Javilop/erdos-377-prime-windows,
+  23 Dec 2026), with the same deduction from Corso–Shmerkin (arXiv:2409.04608, Cor. 1.17). Our earlier "no prior source" claim was wrong.
 - **377** (found independently, but earlier work has it): our write-up `erdos-377/f_little_o_loglog.md`
   (Theorems 1, 3, 3′, Corollary 3″, Theorem 4′) is superseded by prior work we missed in our first searches:
   - R. Mori, *Almost all primes up to n, in the logarithmic sense, divide the central binomial coefficient*,

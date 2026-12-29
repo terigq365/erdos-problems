@@ -2,7 +2,11 @@
 
 Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 28 Dec 2026.
 Status: **[paper proof, unrefereed]**. The deep input is a theorem of Corso and Shmerkin; our part is the short deduction below.
-No prior source found that states this consequence for C(2n,n). Corrections welcome.
+**Correction (28 Dec 2026): this is not new.** The same bound, with the same proof from Corso–Shmerkin Cor. 1.17, is
+Lemma "slice" in J. Lopez, *Exceptional values of a prime sum for central binomial coefficients* (23 Dec 2026,
+github.com/Javilop/erdos-377-prime-windows), stated for any interval of length H: the count of n with S ⊆ M(n) is
+≪ H^{max(0,1−b(S))+ε}, and 1−b(S) = s−(d−1). We missed it when we checked for prior work. Credit goes to Lopez;
+this note is kept only as an independent write-up.
 
 ## Statement
 
