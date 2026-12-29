@@ -34,7 +34,8 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
   and in fact about a log 2/log p share of the primes there divide it. g(n) is the least odd prime factor; whether it is
   bounded is the open EGRS 1975 question, which a positive answer to 377 would settle. Previous pointwise methods
   (Mori, Lopez) stop near p ≈ log n, and Lopez's results give (log n)^{1+o(1)}. Method: the top base-p digit of n depends only on {log n/log p},
-  which is equidistributed over primes by Vaughan's identity and van der Corput. [paper proof, unrefereed]
+  which is equidistributed over primes by Vaughan's identity and van der Corput. With constants tracked:
+  **g(n) ≤ exp((3 log 2 + o(1))·log log n / log log log n)**. [paper proof, unrefereed]
   `erdos-377/small-primes/G_SMALL.md`. 377 itself remains open.
 
 ### Erdős 311 / 317

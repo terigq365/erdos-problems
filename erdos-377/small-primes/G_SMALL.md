@@ -141,6 +141,52 @@ This proves Lemma E. ∎
 m ∈ (P,2P] with {u/log m} ∈ [α_m, 1) is therefore W·(mean of (1 − α_m)) + O(P^{1−η₀/3}). The prime powers are
 negligible, and Step 1 converts each such prime into a prime factor of C(2n,n). ∎
 
+## Quantitative version (added 29 Dec 2026)
+
+**Theorem Q.** For every c > 3 log 2 (≈ 2.079) and all large n, C(2n,n) has a prime factor
+
+  p ≤ exp( c · log log n / log log log n ),
+
+so g(n) ≤ (log n)^{(3 log 2 + o(1))/log log log n}. In fact a proportion ≥ (0.64 − o(1))/log P of the primes in
+(P, 2P] divide C(2n,n), with log P = c · log log n / log log log n.
+
+**Proof.** Same as above, with every constant tracked. Write ℓ = log P, u = log n and A = log u/ℓ, so that
+A → ∞ slowly. We need four facts.
+
+*(i) Derivatives, uniformly in r.* Unsigned Stirling numbers satisfy |s(r,i)| = (r−1)!·e_{i−1}(1, 1/2, …, 1/(r−1))
+≤ (r−1)!·H_r^{i−1}/(i−1)!. So in (D1) the terms with i ≥ 2 are at most Σ_{i≥2} i·(H_r/ℓ)^{i−1} = O(log r/ℓ)
+times the main term, uniformly in r ≤ ℓ^{1/2}. The same holds for Δ^{(r)}. Below we only use r ≤ 3A + O(1) = O(log ℓ).
+
+*(ii) The derivative test with uniform constants.* Titchmarsh, Theorem 5.13, states the r-th derivative test with
+implied constants independent of r. (Even constants as large as r^{O(r)} = exp(O(log ℓ·log log ℓ)) would be harmless below.)
+Given a phase on an interval of length N inside [X, 2X] with N ≍ X, whose derivatives satisfy
+|φ^{(r)}| ≍ (r−1)!·T·X^{−r}·(1+o(1)) (ratio between max and min at most 2^{r+3}), choose the **least** r ≥ 3 with
+λ_r ≤ N^{−1}. Since λ_r/λ_{r−1} ≥ (r−1)/(4X), minimality gives λ_r ≥ N^{−2}/C. Both terms of the test are then
+≪ N^{1−1/(2R)} = N^{1−2^{−r}}, using 2/R − 1/(R−1) ≥ 1/(2R) for R = 2^{r−1} ≥ 4. Taking logarithms in λ_r ≤ N^{−1}
+gives r ≤ log T/log X + O(1 + r log r/log X).
+
+*(iii) The worst case.* In Type I (c ≥ P^{1/3}) and Type II (N₂ ≥ P^{1/3}/2) every interval has X ≥ P^{1/3}/2. Every
+phase size is T ≤ h·u ≤ P^{A+o(1)} (we take h ≤ H = 10ℓ). So r ≤ 3A + O(1) =: r*, and every inner sum saves at least
+N^{2^{−r*}} ≥ P^{κ/3} with κ := 2^{−r*} ≫ 8^{−A}. The Type I and Type II bounds above then give, with absolute constants,
+
+  |S(h)| ≪ P·ℓ³·P^{−κ/6}  for 1 ≤ h ≤ 10ℓ.
+
+Here Type I gives Σ_b (P/b)^{1−κ}·ℓ ≪ P·ℓ²·P^{−κ/3}. Type II gives |S_M|² ≪ P²ℓ⁴(Q^{−1} + P^{−κ/3}) with Q = P^{1/6} ≥ P^{κ/3},
+so |S_M| ≪ Pℓ²·P^{−κ/6}. The O(ℓ) dyadic pieces cost one more factor of ℓ.
+
+*(iv) Erdős–Turán with H = 10ℓ.* D ≤ 0.1/ℓ + O(ℓ³ log ℓ · P^{−κ/6}). The target interval has |B| ≥ 0.64/ℓ.
+So the number of primes found is ≥ (|B| − D)·W/log(2P) − O(√P) > 0 as soon as P^{κ/6} ≥ C ℓ⁵, that is, as soon as
+
+  ℓ · 8^{−A} ≥ C′ log ℓ,  where A = log u/ℓ.
+
+Put ℓ = c·log u/log log u. Then 8^{A} = (log u)^{3 log 2/c}. The left side is ≍ (log u)^{1 − 3 log 2/c − o(1)}, which tends
+to infinity when c > 3 log 2, while the right side is O(log log u). The prime powers cost O(√P·ℓ), which is negligible. ∎
+
+**Where the constant 3 log 2 comes from.** The 3 is the factor 1/3 in the shortest interval length P^{1/3} (from U = V = P^{1/3}),
+and log 2 comes from van der Corput's saving 2^{−r}. A better choice of U and V, or Vinogradov's mean-value theorem
+(saving ≈ 1/r² instead of 2^{−r}), should improve the rate. With Vinogradov we expect log g(n) ≪ (log log n)^{2/3+o(1)}
+[conjecture: not worked out].
+
 ## Checks
 - **Top-digit formula.** For random n ~ 10^2000 and 10^20000 and θ ∈ {0.3, 0.5, 0.7, 0.9}, {log n/log p} ≥ α_p agreed with
   the directly computed top digit being ≥ (p+1)/2 for every prime tested: 0 mismatches.
@@ -151,9 +197,7 @@ negligible, and Step 1 converts each such prime into a prime factor of C(2n,n). 
 - Script: `check_topdigit.py`.
 
 ## Remarks
-- **Rate of decay.** Tracking how η₀(A) depends on A (it behaves like 2^{−O(A)}) should allow θ to tend to 0 slowly.
-  We expect g(n) ≤ exp(O(log log n / log log log n)) this way [conjecture: dependence not checked].
-  Vinogradov's method in place of van der Corput might give exp((log log n)^{2/3+o(1)}).
+- **Rate of decay.** Done in Theorem Q: g(n) ≤ exp((3 log 2 + o(1))·log log n/log log log n).
 - **What this does not do.** Only the top digit is used, and it excludes only a fraction ≈ log 2/log p of the primes.
   So the reciprocal mass of the free primes drops by only O(1), and f(n) ≤ log log log n + O(1) is not improved.
   Deeper digits have phases p·p^{φ}, whose Fourier expansion in φ needs frequencies h ≈ p. That costs more than van der Corput saves.
