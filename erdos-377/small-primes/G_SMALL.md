@@ -1,0 +1,172 @@
+# Every C(2n,n) has an odd prime factor at most (log n)^ε
+
+Vemir Michael Ambartsoumean (@terigq365), working with Claude (Anthropic). 28 Dec 2026.
+Status: **[paper proof, unrefereed]**. Corrections welcome.
+
+## Statement
+
+Let g(n) be the least odd prime factor of C(2n,n). Whether g(n) is bounded has been open since
+Erdős, Graham, Ruzsa and Straus (Math. Comp. 29, 1975). A positive answer to Erdős problem 377 would imply it.
+
+**Theorem.** Fix θ ∈ (0,1) and put P = (log n)^θ. There is η = η(θ) > 0 such that, for n ≥ n₀(θ),
+
+  #{ p prime, P < p ≤ 2P : p | C(2n,n) } ≥ Σ_{P<p≤2P} (1 − α_p) − O_θ(P^{1−η}),  where α_p = log((p+1)/2)/log p.
+
+The right side is at least (0.63 + o(1))·π(P)/log P. In particular, g(n) ≤ 2(log n)^θ for every fixed θ > 0
+and all large n, that is, **g(n) = (log n)^{o(1)}**.
+
+**Before this.**
+- Lopez's pointwise theorem for primes above log n (see Prior work) gives g(n) ≤ (log n)^{1+o(1)}.
+- Every published pointwise method stops near p ≈ log n.
+  - Mori (Remark 8) says his argument "relies on n/p^j varying slowly with p, which fails … for p up to about log n/log log n".
+  - Lopez's short-interval lemma has the same restriction.
+  - Lopez's results for p ≤ log n hold for almost all n, not for every n.
+- Tao (377 forum, 29 Aug 2025) calls the very small primes the hard part of the problem.
+
+The theorem is the first pointwise result in the range p ≤ (log n)^{1−δ} that we know of.
+It does not bound g(n), so Erdős 377 stays open.
+
+## The idea
+
+For fixed L the phases n/p^j vary too fast with p. But the **top** base-p digit of n depends only on
+the fractional part of u/log p, where u = log n. Write u/log p = L + φ with L = ⌊u/log p⌋ and φ ∈ [0,1).
+Then p^L ≤ n < p^{L+1}, and the top digit of n is
+
+  d = ⌊n/p^L⌋ = ⌊p^φ⌋.
+
+The phase u/log x is smooth on [P,2P]. Its derivatives *decrease* with the order, so van der Corput applies.
+Its curvature in log x (the function 1/y is not linear) also makes the bilinear (Type II) sums work.
+For the purely multiplicative phase t·log p, Type II sums factor and the method fails.
+
+## Proof
+
+**Step 1 (Kummer).** If φ = {u/log p} ≥ α_p, then n/p^L = p^φ ≥ (p+1)/2. So the top digit d is at least
+(p+1)/2, since (p+1)/2 is an integer. Then 2d ≥ p+1, so adding n+n in base p carries at the top digit,
+and p | C(2n,n). The function α_t = log((t+1)/2)/log t is increasing. So for P < p ≤ 2P the interval
+B = [α_{2P}, 1) lies inside [α_p, 1), and
+
+  |B| = log(4P/(2P+1))/log(2P) ≥ 0.64/log(2P)  (P ≥ 10).
+
+It therefore suffices to show that {u/log p} is equidistributed for primes p ∈ (P,2P], with discrepancy at most P^{−η}.
+
+**Step 2 (Erdős–Turán).** Let w = Λ restricted to (P,2P], and let W = Σ w(m) ~ P. For every H ≥ 1, the
+w-weighted discrepancy D of the points {u/log m} satisfies
+
+  D ≤ 1/(H+1) + 3 Σ_{h=1}^{H} (1/h)·|S(h)|/W,  where S(h) = Σ_{P<m≤2P} Λ(m) e(h u/log m)
+
+(Montgomery, *Ten Lectures*, Ch. 1, Cor. 1.1, for any finite measure). Prime powers p^k with k ≥ 2 carry
+total weight O(√P log P). So the Theorem follows from the next lemma, taking H = P^{η₀/2} with η = η₀/3.
+
+**Lemma E.** Let A > 2/3 be fixed. There are η₀ = η₀(A) > 0 and P₀ such that
+
+  |S(h)| ≤ P^{1−η₀}
+
+for P ≥ P₀, u = P^A and 1 ≤ h ≤ P^{η₀}.
+
+(Here u = log n = P^{1/θ}, so A = 1/θ > 1.)
+
+### Proof of Lemma E
+
+Put F(y) = hu/y and f(x) = F(log x) = hu/log x.
+
+*Derivatives.* With signed Stirling numbers s(r,i), we have (d/dx)^r G(log x) = x^{−r} Σ_{i=1}^{r} s(r,i) G^{(i)}(log x).
+The term i = 1 dominates, because each further y-derivative of y^{−k} gains a factor O_r(1/log x).
+This gives, uniformly for x ∈ [P, 2P] and P ≥ P₀(r):
+
+  f^{(r)}(x) = (−1)^r (r−1)! · hu · x^{−r} (log x)^{−2} · (1 + O_r(1/log P)).                (D1)
+
+So f^{(r)} has constant sign, and its modulus lies between λ and 2^{r+3}λ on any subinterval of [P/2, 4P].
+
+*Van der Corput.* We use the r-th derivative test with an absolute constant (Titchmarsh 5.11, 5.13;
+Heath-Brown, arXiv:1601.04493, §1). Let r ≥ 3 and R = 2^{r−1}, and suppose λ ≤ |F^{(r)}| ≤ αλ on (a, b], with b − a ≥ 1. Then
+
+  |Σ_{a<l≤b} e(F(l))| ≪ α^{2/R}(b−a)λ^{1/(2R−2)} + (b−a)^{1−2/R} λ^{−1/(2R−2)}.
+
+Call a smooth phase on an interval of length N, with |F^{(r)}| ≍_r T·N^{−r} for every fixed r, "of size T".
+If T ≥ N^{β} for some fixed β > 0, the test gives
+
+  Σ e(F) ≪ N^{1−κ},  κ = κ(β, log T/log N) > 0.                (VdC)
+
+Proof of (VdC): if log T/log N =: B ≥ 1, take r = ⌊B⌋+2, so that λ ∈ [N^{−2}, N^{−1}] up to constants.
+Then both terms are ≪ N^{1−1/(2R)}, because 2/R − 1/(R−1) ≥ 1/(2R) for R ≥ 4. If β ≤ B < 1, take r = 3, so λ ≍ N^{B−3}.
+Then the terms are ≪ N^{2/3} and N^{1−B/6}.
+
+*Vaughan's identity* (Iwaniec–Kowalski, Prop. 13.4) with U = V = P^{1/3}. For m > U, Λ(m) is a combination of:
+- (I₁) Σ_{bc=m, b≤U} μ(b) log c;
+- (I₂) Σ_{bc=m, b≤UV} a_b, with |a_b| ≤ log b;
+- (II) Σ_{bc=m, b>U, c>V} a_b Λ(c), with |a_b| ≤ τ(b).
+
+*Type I.* For b ≤ P^{2/3}, the inner sum runs over c ∈ (P/b, 2P/b], an interval of length N₁ = P/b ≥ P^{1/3}.
+Its phase is c ↦ f(bc). By (D1), b^r f^{(r)}(bc) ≍ hu·c^{−r}/log²P, so the phase has size T = hu/log²P ≥ N₁^{A/2}.
+By (VdC) and partial summation (for the weight log c), the inner sum is ≪ (P/b)^{1−κ₁} log P. Summing over b gives ≪ P^{1−κ₁/3} log²P.
+
+*Type II.* Split b dyadically into (M, 2M] with P^{1/3}/2 ≤ M ≤ 2P^{2/3}; there are O(log P) pieces.
+By Cauchy–Schwarz in c (Σ Λ(c)² ≪ (P/M) log P),
+
+  |S_M|² ≪ (P/M) log P · Σ_{c≍P/M} |Σ_b a_b 1_{P<bc≤2P} e(f(bc))|².
+
+Apply the Weyl–van der Corput inequality in b with 1 ≤ Q ≤ M (Iwaniec–Kowalski Lemma 8.17, or Graham–Kolesnik Lemma 2.5),
+then swap the sums. The c-sum for given b, q runs over an interval I(b,q) of length ≍ P/M =: N₂. This gives
+
+  Σ_c |…|² ≪ (M/Q) Σ_{|q|<Q} Σ_b |a_{b+q} a_b| · |Σ_{c∈I(b,q)} e(Δ_{b,q}(c))|,  where Δ_{b,q}(c) = f((b+q)c) − f(bc).
+
+The diagonal q = 0 contributes ≪ (M/Q)·P log³P.
+
+For q ≠ 0 we use the exact formula
+
+  Δ_{b,q}(c) = ∫_{log b}^{log(b+q)} F′(log c + s) ds,
+
+so Δ^{(r)}(c) = ∫ (d/dc)^r [F′(log c + s)] ds. Apply the Stirling expansion to G(y) = F′(y+s) = −hu (y+s)^{−2}.
+The leading term is s(r,1)·G′ = (−1)^{r−1}(r−1)!·2hu (log c + s)^{−3}, and the other terms are smaller by O_r(1/log P).
+For s in the range of integration, c·e^s ∈ (P, 2P]. Hence, with δ = log(1+q/b) ≍ q/M,
+
+  Δ^{(r)}(c) = (−1)^{r−1} 2(r−1)! · hu·δ · c^{−r} (log P)^{−3} · (1 + O_r(1/log P)).
+
+This has constant sign, so Δ is a phase of size T₂ ≍ hu·q/(M log³P) on an interval of length N₂ ≥ P^{1/3}/2.
+Since q ≥ 1, M ≤ 2P^{2/3} and A > 2/3, we have T₂ ≥ P^{(A−2/3)/2} ≥ N₂^{β} with β = (3A−2)/4 > 0.
+
+The curvature of F(y) = hu/y is what makes T₂ large. For F(y) = t·y the phase Δ would not depend on c.
+
+So (VdC) gives Σ_{c∈I(b,q)} e(Δ) ≪ N₂^{1−κ₂}. Using Σ_b τ(b)τ(b+q) ≪ M log³M, the off-diagonal terms contribute
+≪ (M/Q)·Q·M log³P·(P/M)^{1−κ₂}. Altogether
+
+  |S_M|² ≪ (P/M) log⁴P · ( PM/Q + PM·(P/M)^{−κ₂} ) ≪ P² log⁴P · ( Q^{−1} + P^{−κ₂/3} ).
+
+With Q = P^{1/6} ≤ M we get |S_M| ≪ P^{1−min(1/12, κ₂/6)} log²P.
+
+The exponents κ₁, κ₂ depend only on A and on an upper bound for log(hu)/log P, which is at most A+1.
+This proves Lemma E. ∎
+
+**End of proof.** Take H = P^{η₀/2}. Step 2 gives D ≪ P^{−η₀/2} + P^{−η₀} log P. The weighted number of
+m ∈ (P,2P] with {u/log m} ∈ [α_m, 1) is therefore W·(mean of (1 − α_m)) + O(P^{1−η₀/3}). The prime powers are
+negligible, and Step 1 converts each such prime into a prime factor of C(2n,n). ∎
+
+## Checks
+- **Top-digit formula.** For random n ~ 10^2000 and 10^20000 and θ ∈ {0.3, 0.5, 0.7, 0.9}, {log n/log p} ≥ α_p agreed with
+  the directly computed top digit being ≥ (p+1)/2 for every prime tested: 0 mismatches.
+- **Counts.** The number of bad-top-digit primes tracked Σ(1−α_p). For n ~ 10^20000 and θ = 0.9 it was 110 against 107.1
+  predicted; for θ = 0.7 it was 21 against 20.3.
+- **Exponential sums.** For P = 10^5 and 10^6, with u = P^{1.5}, P^2 and P^3, |S(h)|/W is about 1/√π(P),
+  i.e. square-root cancellation. A run at u = P^4 was invalid because double precision has no fractional bits at that size.
+- Script: `check_topdigit.py`.
+
+## Remarks
+- **Rate of decay.** Tracking how η₀(A) depends on A (it behaves like 2^{−O(A)}) should allow θ to tend to 0 slowly.
+  We expect g(n) ≤ exp(O(log log n / log log log n)) this way [conjecture: dependence not checked].
+  Vinogradov's method in place of van der Corput might give exp((log log n)^{2/3+o(1)}).
+- **What this does not do.** Only the top digit is used, and it excludes only a fraction ≈ log 2/log p of the primes.
+  So the reciprocal mass of the free primes drops by only O(1), and f(n) ≤ log log log n + O(1) is not improved.
+  Deeper digits have phases p·p^{φ}, whose Fourier expansion in φ needs frequencies h ≈ p. That costs more than van der Corput saves.
+- **Related open question.** The theorem says nothing about fixed sets of primes such as {3,5,7,11}, so it does not
+  show that g(n) is bounded.
+
+## Prior work and credits
+- P. Erdős, R. L. Graham, I. Z. Ruzsa, E. G. Straus, *On the prime factors of C(2n,n)*, Math. Comp. 29 (1975).
+- R. Mori, Zenodo doi:10.5281/zenodo.24242760 (v2, 15 Nov 2026), Remark 8: his method works only for p ≳ log n/log log n.
+- J. Lopez, github.com/Javilop/erdos-377-prime-windows (23 Dec 2026):
+  - pointwise asymptotics for primes above log n, which give g(n) ≤ (log n)^{1+o(1)};
+  - results for p ≤ log n that hold for almost all n.
+- T. Tao, comment on erdosproblems.com/forum/thread/377 (29 Aug 2025).
+- Tools: Vaughan's identity; van der Corput's r-th derivative test; the Weyl–van der Corput inequality; Erdős–Turán.
+- Our literature check covered the papers above, the 377 page, its forum thread and a web search. We found no
+  pointwise result for p ≤ (log n)^{1−δ}. If you know one, please open an issue.

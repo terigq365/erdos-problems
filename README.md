@@ -29,6 +29,14 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
   (OEIS A151750; Pomerance 2015). [computer-verified] `erdos-377/coprime-1155/RESULT.md`.
   Erdős 377 would imply that the least odd prime factor of C(2n,n) is bounded, a question open since 1975; this is evidence, not a proof.
 
+### Erdős 377 (pointwise, small primes)
+- **g(n) = (log n)^{o(1)}**: for every fixed θ > 0 and all large n, C(2n,n) has a prime factor in ((log n)^θ, 2(log n)^θ],
+  and in fact about a log 2/log p share of the primes there divide it. g(n) is the least odd prime factor; whether it is
+  bounded is the open EGRS 1975 question, which a positive answer to 377 would settle. Previous pointwise methods
+  (Mori, Lopez) stop near p ≈ log n, and Lopez's results give (log n)^{1+o(1)}. Method: the top base-p digit of n depends only on {log n/log p},
+  which is equidistributed over primes by Vaughan's identity and van der Corput. [paper proof, unrefereed]
+  `erdos-377/small-primes/G_SMALL.md`. 377 itself remains open.
+
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
 - Wilson form, layer formulas, same-run lemmas [paper proof], `erdos-311-317/RESULTS.md`.
