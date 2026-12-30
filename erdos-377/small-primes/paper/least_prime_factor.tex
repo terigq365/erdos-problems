@@ -14,7 +14,7 @@
 \newcommand{\e}{\mathrm{e}}
 \newcommand{\eps}{\varepsilon}
 
-\title{Small prime factors of the central binomial coefficient}
+\title{Small prime factors and large prime powers of the central binomial coefficient}
 \author{Vemir Michael Ambartsoumean}
 \thanks{Developed with AI assistance (Claude, Anthropic). This is an unrefereed preprint; corrections are welcome.}
 \date{30 December 2026}
@@ -34,6 +34,9 @@ Using the second digit when the leading digit is small, a proportion $\gg\theta^
 divide $\binom{2n}{n}$. The proof uses the fact that the leading base-$p$ digit of $n$ depends only on $\{\log n/\log p\}$, which is a smooth
 function of $p$. We show this phase is equidistributed over primes using Vaughan's identity, Vinogradov's estimate for
 smooth phases, and van der Corput's method.
+The same method, applied to every base-$p$ digit of $n$, shows that some prime power $p^e$ with
+$e\gg(\log n/\log\log n)^{1/3}$ divides $\binom{2n}{n}$. This improves the exponent $1/4$ of Erd\H{o}s and Kolesnik (1999)
+in a question attached to Erd\H{o}s problem \#175.
 \end{abstract}
 
 \maketitle
@@ -91,6 +94,23 @@ The shape $(\log\log n)^{2/3}(\log\log\log n)^{1/3}$ is that of the Vinogradov--
 $\log t$ replaced by $\log\log n$. This is not a coincidence: both come from Vinogradov's mean value method applied to a phase
 of height $\approx\log n$ on a range of length $\approx P$. Theorem~\ref{thm:main} does not bound $g(n)$, and it does
 not improve the known upper bounds for $f(n)$; see Section~\ref{sec:remarks}.
+
+\subsection*{Large prime powers}
+Let $F(n)=\max_p v_p\big(\binom{2n}{n}\big)$. Granville--Ramar\'e~\cite{GrRa} and Velammal proved that $\binom{2n}{n}$ is not
+squarefree for $n\ge5$ (Erd\H{o}s problem \#175~\cite{EP175}). Erd\H{o}s and Graham asked more generally how large $F(n)$ must be.
+Easy arguments give $F(n)\ll\log n$ for all $n$, and Sander~\cite{Sander} proved $F(n)\to\infty$. Erd\H{o}s and
+Kolesnik~\cite{ErKo} proved $F(n)\gg(\log n)^{1/4-o(1)}$. Whether $F(n)\gg\log n$ for all $n$ is open.
+
+\begin{theorem}\label{thm:val}
+There is an absolute constant $c>0$ such that, for all large $n$,
+\[
+  F(n)=\max_p v_p\big(\tbinom{2n}{n}\big)\ \ge\ c\,\Big(\frac{\log n}{\log\log n}\Big)^{1/3}.
+\]
+\end{theorem}
+
+Here every digit position matters, not only the leading one, and the primes involved are much larger:
+$p\approx\exp((\log n)^{2/3+o(1)})$. The exponent $1/3$ is where Vinogradov's saving of order $1/k^2$ balances the
+number of digits. See Section~\ref{sec:val}.
 
 \subsection*{Notation}
 Throughout, $u=\log n$, $P\le u$ is a parameter, $\ell=\log P$, and $A=\log u/\ell\ge1$. We write $e(x)=\e^{2\pi i x}$ and
@@ -336,6 +356,69 @@ For $n\approx10^{20000}$, the observed counts of primes with leading digit $j\le
 In each case this is about $31\%$ of the primes in $(P,2P]$. The event matched $\varphi\in I_j(p)$ in every case.
 \end{remark}
 
+\section{Large prime powers: proof of Theorem~\ref{thm:val}}\label{sec:val}
+
+In this section $Y$ is a parameter, $\ell=\log Y$ and $L=\lfloor\log n/\log 2Y\rfloor$. By Legendre's formula,
+$v_p(\binom{2n}{n})=\sum_{j\ge1}(\lfloor2n/p^j\rfloor-2\lfloor n/p^j\rfloor)$, and the $j$-th term is $1$ exactly when
+$\{n/p^j\}\ge\tfrac12$. Hence
+\begin{equation}\label{eq:legendre}
+  v_p\Big(\binom{2n}{n}\Big)=\#\big\{j\ge1:\ \{n/p^j\}\ge\tfrac12\big\}.
+\end{equation}
+
+\begin{lemma}[Monomial phases]\label{lem:mono}
+Let $B>0$, $j\ge1$ and $\phi(c)=Bc^{-j}$ on $[X',X'(1+1/j)]$. Put $T=BX'^{-j}$ and $N=X'/j$. Then
+$|\phi^{(r)}(c)|=\exp(O(r^2))\,T\,N^{-r}$ for all $r\ge1$, with an absolute implied constant.
+\end{lemma}
+
+\begin{proof}
+$|\phi^{(r)}(c)|=\prod_{i<r}(1+i/j)\cdot Bc^{-j}\cdot(j/c)^r$. The product lies in $[1,e^{r^2}]$. Also
+$Bc^{-j}\in[T/e,T]$ and $(j/c)^r\in[e^{-r}N^{-r},N^{-r}]$.
+\end{proof}
+
+\begin{proposition}\label{prop:val}
+Let $1\le j\le L-2$, $1\le h\le\ell$ and $S_j(h)=\sum_{Y<m\le2Y}\Lambda(m)e(hn\,m^{-j})$. Suppose $Y$ is large and $L\le\ell$.
+Then $|S_j(h)|\ll Y\ell^4\,Y^{-c'/(2L^2)}$ with $c'=c_0/100$.
+\end{proposition}
+
+\begin{proof}
+Apply Vaughan's identity with $U=V=Y^{1/3}$, as in Proposition~\ref{prop:S}. Every phase that occurs is a monomial $Bc^{-j}$.
+Split each range of $c$ into $O(j)$ pieces of the form $[X',X'(1+1/j)]$, so that Lemma~\ref{lem:mono} applies. On each piece
+$N\ge Y^{1/3}/(2L)\ge Y^{1/4}$, and $Y\le T\le hn\le N^{k}$ with $k\le5L$. The lower bound uses $(2Y)^{j+2}\le n$.
+By Tao's estimate (Lemma~\ref{lem:tools}, first case), each piece contributes $\ll N^{1-c_0/k^2}\le N\,Y^{-c'/L^2}$.
+
+\emph{Type~I.} Summing the pieces, using partial summation for $\log c$, and summing over $b\le Y^{2/3}$ gives
+$\ll Y\ell^2Y^{-c'/L^2}$.
+
+\emph{Type~II.} Take $b\in(M,2M]$ with $Y^{1/3}/2\le M\le2Y^{2/3}$. Apply Cauchy--Schwarz in $c$ and the Weyl--van der Corput
+inequality in $b$ with $Q=Y^{1/6}$. The differenced phase is again exactly a monomial:
+\[
+  hn\big((b+q)^{-j}-b^{-j}\big)c^{-j}=-hn\beta\,c^{-j},\qquad \beta=b^{-j}\big(1-(1+q/b)^{-j}\big)\asymp\frac{jq}{b}\,b^{-j}.
+\]
+Here $jq/b\le2LY^{-1/6}\le1$, so $T_2\asymp T\,jq/M\ge Y^{4/3}/2$ and $T_2\le N^{5L}$. Each inner sum is therefore
+$\ll XY^{-c'/L^2}$ with $X\asymp Y/M$. The diagonal is $\ll Y^2\ell^4/Q$, and $\sum_b\tau(b)\tau(b+q)\ll M\ell^3$. So
+$|S_M|^2\ll Y^2\ell^6(Q^{-1}+Y^{-c'/L^2})$. Summing over the $O(\ell)$ ranges $M$ completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:val}]
+Choose $\ell=C(\log n)^{2/3}(\log\log n)^{1/3}$ with $C$ large. Then $L\asymp(\log n/\log\log n)^{1/3}$, and
+$c'\ell/(2L^2)\ge7\log\ell$. Proposition~\ref{prop:val} gives $|S_j(h)|=o(Y/(\ell\log\ell))$ for all $j\le L-2$ and $h\le\ell$.
+By the weighted Erd\H{o}s--Tur\'an inequality with $H=\ell$, the points $\{n/m^j\}$ with weights $\Lambda(m)$ on $(Y,2Y]$
+have discrepancy $o(1)$, uniformly in $j\le L-2$. Prime powers contribute $O(\sqrt Y\ell)$. Hence
+$\#\{Y<p\le2Y:\{n/p^j\}\ge\frac12\}\ge(\frac12-o(1))Y/\ell$ for each such $j$. Summing over $j$ and using \eqref{eq:legendre},
+\[
+  \sum_{Y<p\le2Y}v_p\Big(\binom{2n}{n}\Big)\ \ge\ \big(\tfrac12-o(1)\big)(L-2)\frac Y\ell.
+\]
+There are $(1+o(1))Y/\ell$ primes in $(Y,2Y]$, so some prime has $v_p\ge(\frac12-o(1))L$.
+\end{proof}
+
+\begin{remark}
+Using only the top digits, where the height $n/Y^j$ is small, leads to the same balance between the number of digits and the
+size of $Y$. So $1/3$ is the natural limit of this method. Reaching $F(n)\gg\log n$ would need many carries for a prime
+$p$ of bounded size, which is a statement about the base-$p$ digits of a single $n$. That is the same obstacle as for
+$g(n)$. Numerically, for $n\approx10^{5000}$ and the $353$ primes in $(3000,6000]$, every digit position carried for between
+$41\%$ and $58\%$ of the primes, with mean exactly $0.5000$.
+\end{remark}
+
 \section{Remarks}\label{sec:remarks}
 
 \begin{remark}[A version using van der Corput only]
@@ -376,12 +459,17 @@ Scripts are in the accompanying repository.
 \bibitem{EGRS} P.~Erd\H{o}s, R.~L.~Graham, I.~Z.~Ruzsa, E.~G.~Straus, On the prime factors of $\binom{2n}{n}$,
 \emph{Math. Comp.} \textbf{29} (1975), 83--92.
 \bibitem{EP377} T.~F.~Bloom, Erd\H{o}s problem \#377, \url{https://www.erdosproblems.com/377}.
+\bibitem{EP175} T.~F.~Bloom, Erd\H{o}s problem \#175, \url{https://www.erdosproblems.com/175}.
+\bibitem{ErKo} P.~Erd\H{o}s, G.~Kolesnik, Prime power divisors of binomial coefficients, \emph{Discrete Math.} \textbf{200} (1999), 101--117.
+\bibitem{GrRa} A.~Granville, O.~Ramar\'e, Explicit bounds on exponential sums and the scarcity of squarefree binomial
+coefficients, \emph{Mathematika} \textbf{43} (1996), 73--107.
 \bibitem{IK} H.~Iwaniec, E.~Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publ.~53, 2004.
 \bibitem{Lopez} J.~Lopez, Prime windows for Erd\H{o}s problem 377, \url{https://github.com/Javilop/erdos-377-prime-windows} (2026).
 \bibitem{Montgomery} H.~L.~Montgomery, \emph{Ten Lectures on the Interface between Analytic Number Theory and Harmonic
 Analysis}, CBMS 84, AMS, 1994.
 \bibitem{Mori} R.~Mori, Almost all primes up to $n$, in the logarithmic sense, divide the central binomial coefficient,
 Zenodo, doi:10.5281/zenodo.24242760 (2026).
+\bibitem{Sander} J.~W.~Sander, papers of 1992 and 1995 on prime power divisors of $\binom{2n}{n}$, as cited on the page~\cite{EP175}.
 \bibitem{TaoForum} T.~Tao, comment on the Erd\H{o}s problem \#377 forum thread (29 Aug 2025),
 \url{https://www.erdosproblems.com/forum/thread/377}.
 \bibitem{Tao254A} T.~Tao, 254A, Notes 5: Bounding exponential sums and the zeta function (2015),
