@@ -36,7 +36,9 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
   (Mori, Lopez) stop near p ≈ log n, and Lopez's results give (log n)^{1+o(1)}. Method: the top base-p digit of n depends only on {log n/log p},
   which is equidistributed over primes by Vaughan's identity and van der Corput. With constants tracked:
   g(n) ≤ exp((3 log 2 + o(1))·log log n / log log log n), and with Vinogradov's method
-  **log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}**. [paper proof, unrefereed]
+  **log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}**.
+  Uniformly for exp(C(log log n)^{2/3}(log log log n)^{1/3}) ≤ P ≤ log n, exactly (log 2 + o(1))·P/log²P primes in (P, 2P]
+  have a top base-p digit of n that is ≥ (p+1)/2, and every one of them divides C(2n,n). [paper proof, unrefereed]
   `erdos-377/small-primes/G_SMALL.md`. 377 itself remains open.
 
 ### Erdős 311 / 317

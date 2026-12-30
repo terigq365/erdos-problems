@@ -213,7 +213,8 @@ Let 2 ≤ N ≪ T, let I be an interval of length at most N, and let f: I → �
 - So the Type I phase c ↦ f(bc) on (P/b, 2P/b] satisfies (3) with N = X = P/b and T₁ = hu/ℓ².
 - The Type II phase Δ_{b,q}(c) = ∫ F′(log c + s) ds has an integrand of one sign in s.
   The same two bounds, integrated over s, give (3) with N ≍ P/M and T₂ = δ·hu/ℓ³, where δ = log(1 + q/b).
-- In both cases T ≫ N, and T ≤ 10ℓ·P^{A} ≤ N^{k} for k := 3A + 3, since N ≥ P^{1/3}/2 and A = o(ℓ).
+- In both cases T ≫ N, since T/N ≥ u/(Pℓ³) = P^{A−1}/ℓ³. And T ≤ P^{A} ≤ N^{k} for the integer k := ⌈3A⌉ + 3,
+  since N ≥ P^{1/3}/2 and 2^{k} ≤ P (as A = o(ℓ)).
 
 **Rate.** Every inner sum (Type I, and Type II for every q ≠ 0) is ≪ N·N^{−c/k²} ≤ N·P^{−κ/3}, now with κ := c/k² ≍ 1/A².
 The rest of the proof of Theorem Q goes through word for word (Q = P^{1/6} ≥ P^{κ/3}), giving
@@ -225,6 +226,25 @@ so the count of prime factors in (P, 2P] is positive as soon as P^{κ/6} ≥ C �
   c·ℓ/(6(3A+3)²) ≥ 5 log ℓ + C,  where A = log u/ℓ.
 
 This holds when ℓ³ ≥ C′(log u)² log ℓ, i.e. for ℓ = C″(log u)^{2/3}(log log u)^{1/3}, where u = log n, log u = log log n. ∎
+
+**Corollary C (counting, uniform in P).** Let 𝒫(n,P) be the set of primes p ∈ (P, 2P] whose top base-p digit of n
+is at least (p+1)/2. Every such p divides C(2n,n). Uniformly for
+
+  exp(C(log log n)^{2/3}(log log log n)^{1/3}) ≤ P ≤ log n,
+
+  #𝒫(n,P) = (log 2 + o(1)) · P/log²P.
+
+*Proof.* Run the argument with general ℓ, so A = log u/ℓ ≥ 1. Every inner phase (Type I, and Type II with q ≠ 0)
+has T ≥ u/(Pℓ³)·N ≥ N/ℓ³. If T ≥ N^{3/2}, Tao's theorem applies (here k ≤ 3A + 4 is bounded once A is bounded).
+If N/ℓ³ ≤ T ≤ N^{3/2}, the phase has |φ″| ≍ T/N² and van der Corput's second-derivative test gives
+Σ ≪ N(T/N²)^{1/2} + (N²/T)^{1/2} ≪ N^{3/4} + N^{1/2}ℓ^{3/2}. Since N ≥ P^{1/3}/2, either way every inner sum saves a power of P.
+As ℓ increases, A decreases, so the condition ℓ ≥ C(A+2)² log ℓ only gets easier. Take H = ℓ·ω with ω → ∞ slowly.
+Then D = o(1/ℓ), at the cost of a slightly larger C. The targets [α_p, 1) differ from B by O(1/ℓ²) = o(|B|), and
+|B| = (log 2 + o(1))/ℓ, because 1 − α_p = (log 2 − log(1+1/p))/log p. ∎
+
+For comparison, the heuristic density of prime factors of C(2n,n) in (P, 2P] is 1 − ((p+1)/(2p))^{L+1} ≈ 1. Corollary C
+proves pointwise only the top-digit part, a log 2/log P share of it. It is the first pointwise statement of this kind
+for primes below log n that we know of.
 
 **Status of the cited tool.** We use Tao's Theorem 2(ii) exactly as stated in the notes (general smooth phase, absolute c).
 We read the statement but did not re-derive its proof. Ford (Proc. LMS 85 (2002), Thm. 2) proves the explicit case
@@ -238,6 +258,9 @@ Thm. 1) has constants depending on k, so it cannot be used here with k growing.
   predicted; for θ = 0.7 it was 21 against 20.3.
 - **Exponential sums.** For P = 10^5 and 10^6, with u = P^{1.5}, P^2 and P^3, |S(h)|/W is about 1/√π(P),
   i.e. square-root cancellation. A run at u = P^4 was invalid because double precision has no fractional bits at that size.
+- **Up to P = log n.** For n ≈ 10^20000 (log n ≈ 46052), the counts in (P, 2P] against Σ(1−α_p) were:
+  P = 1000: 16 vs 12.8; P = 4000: 40 vs 36.5; P = log n/4: 98 vs 84.1; P = log n/2: 166 vs 146.0; P = log n: 257 vs 257.5.
+  The digit criterion had 0 mismatches. Script: `check_nearlog.py`.
 - Script: `check_topdigit.py`.
 
 ## Remarks
@@ -245,7 +268,13 @@ Thm. 1) has constants depending on k, so it cannot be used here with k growing.
   Theorem V (Vinogradov, via Tao's smooth-phase estimate): log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}.
 - **What this does not do.** Only the top digit is used, and it excludes only a fraction ≈ log 2/log p of the primes.
   So the reciprocal mass of the free primes drops by only O(1), and f(n) ≤ log log log n + O(1) is not improved.
-  Deeper digits have phases p·p^{φ}, whose Fourier expansion in φ needs frequencies h ≈ p. That costs more than van der Corput saves.
+- **Why the second digit is out of reach of this method (barrier, 30 Dec 2026).** The second digit is ≥ (p+1)/2 iff
+  {p^{φ}} ≥ 1/2 + 1/(2p), with φ = {u/log p}. Locally n/p^{L} = p^{φ}, but L = ⌊u/log p⌋ changes by about u/(Pℓ²) ≫ 1 between
+  consecutive integers when P ≤ (log n)^{1−δ}. So no short stretch of primes shares one L, and the only handle is φ itself.
+  Expanding e(t·m^{φ}) in e(hφ), stationary phase gives coefficients of size ≈ (hℓ)^{−1/2} for h up to ≈ tPℓ. That is a
+  total coefficient mass of about √(tP). Beating it would need |S(h)| ≤ P^{1/2−δ}, better than square-root cancellation,
+  which no exponential-sum method gives. Above log n, L is locally constant and the second digit has the smooth phase n·x^{−L}.
+  That is where Mori and Lopez work. A different idea is needed for the second digit below log n.
 - **Related open question.** The theorem says nothing about fixed sets of primes such as {3,5,7,11}, so it does not
   show that g(n) is bounded.
 
