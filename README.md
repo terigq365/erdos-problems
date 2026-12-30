@@ -43,6 +43,12 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
   `erdos-377/small-primes/G_SMALL.md`; preprint (LaTeX) `erdos-377/small-primes/paper/least_prime_factor.tex`.
   377 itself remains open.
 
+### Erdős 175 (largest prime power in C(2n,n))
+- **max_p v_p(C(2n,n)) ≫ (log n/log log n)^{1/3}** for all large n. This improves the Erdős–Kolesnik (1999) bound
+  (log n)^{1/4−o(1)}. Method: v_p = #{j : {n/p^j} ≥ 1/2}, and every digit position is equidistributed over primes
+  p ≈ exp((log n)^{2/3+o(1)}) by Vaughan's identity and Vinogradov's estimate (monomial phases). Whether the maximum is ≫ log n
+  remains open. [paper proof, unrefereed] `erdos-175/LARGE_VALUATION.md`.
+
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
 - Wilson form, layer formulas, same-run lemmas [paper proof], `erdos-311-317/RESULTS.md`.
