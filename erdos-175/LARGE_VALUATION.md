@@ -79,6 +79,27 @@ The O(ℓ) dyadic ranges give the Claim. ∎
 **Parameters.** We need Y^{c′/(2L²)} ≥ ℓ⁶, that is, c′ℓ/(2L²) ≥ 6 log ℓ. With L = log n/ℓ this reads ℓ³ ≥ (12/c′)(log n)²·log ℓ,
 which holds for ℓ = C(log n)^{2/3}(log log n)^{1/3} with C large. Then L ≍ (log n)^{1/3}(log log n)^{−1/3}.
 
+## Corollary: every prime signature occurs (answers a forum question)
+
+On the #175 forum (22 Aug 2025), DesmondWeisenberg asked: if S is a multiset of positive integers and n is large in terms of S,
+does C(2n,n) have a divisor whose prime signature is S? If so, how large must n be? (A divisor d = ∏ p_i^{e_i} with distinct
+p_i has signature S = {e_i}, and it divides C(2n,n) iff v_{p_i}(C(2n,n)) ≥ e_i for every i.)
+
+**Corollary.** There is an absolute constant C such that, if S = {e₁, …, e_r} with e = max e_i and
+
+  log n ≥ C·e³·log(e + 2)  and  r ≤ exp((log n)^{2/3}),
+
+then C(2n,n) has a divisor with prime signature S. In fact, a proportion ≥ 1/9 of the primes in (Y, 2Y] satisfy
+v_p(C(2n,n)) ≥ L/4, with Y and L as above.
+
+*Proof.* For p ∈ (Y, 2Y], v_p ≤ log 2n/log p ≤ L + 2. Let m be the number of primes with v_p ≥ L/4. Then
+Σ_p v_p ≤ (L/4)·π + (L+2)·m, where π = #primes in (Y, 2Y]. The Theorem's proof gives Σ_p v_p ≥ (1/2 − o(1))(L−2)π.
+So m ≥ (1/4 − o(1))·π·L/(L+2) ≥ π/9. Choose r of these primes. This needs L/4 ≥ e, which holds once
+(log n/log log n)^{1/3} ≥ Ce, and r ≤ π/9. ∎
+
+The necessary condition is only 2^{e} ≤ p^{e} ≤ 2n, i.e. log n ≳ e. So the true threshold lies between e and e³ log e,
+on the log n scale.
+
 ## Check (`check_valuation.py`)
 For a random n ≈ 10^5000 and the 353 primes in (3000, 6000], each with about 1323 base-p digits:
 - the identity (1) was confirmed against the carries of n + n;
