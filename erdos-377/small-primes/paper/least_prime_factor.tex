@@ -1,0 +1,324 @@
+% Licence: CC BY 4.0. Status: preprint, unrefereed.
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Small prime factors of the central binomial coefficient}
+\author{Vemir Michael Ambartsoumean}
+\thanks{Developed with AI assistance (Claude, Anthropic). This is an unrefereed preprint; corrections are welcome.}
+\date{30 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $g(n)$ be the least odd prime factor of $\binom{2n}{n}$. Whether $g(n)$ is bounded has been open since
+Erd\H{o}s, Graham, Ruzsa and Straus (1975). We prove that, for all large $n$,
+\[
+  g(n) \le \exp\!\Big( C\,(\log\log n)^{2/3}(\log\log\log n)^{1/3} \Big),
+\]
+with $C$ an absolute constant. The previous pointwise bound, implied by work of Lopez, was $(\log n)^{1+o(1)}$. More precisely, uniformly for
+$\exp(C(\log\log n)^{2/3}(\log\log\log n)^{1/3}) \le P \le \log n$, exactly $(\log 2+o(1))P/\log^2 P$ primes
+$p\in(P,2P]$ have leading base-$p$ digit of $n$ at least $(p+1)/2$, and each such prime divides $\binom{2n}{n}$.
+The proof uses the fact that the leading base-$p$ digit of $n$ depends only on $\{\log n/\log p\}$, which is a smooth
+function of $p$. We show this phase is equidistributed over primes using Vaughan's identity, Vinogradov's estimate for
+smooth phases, and van der Corput's method.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+By Kummer's theorem, a prime $p$ divides $\binom{2n}{n}$ if and only if adding $n+n$ in base $p$ produces at least one carry.
+Equivalently, $p\nmid\binom{2n}{n}$ exactly when every base-$p$ digit of $n$ is at most $(p-1)/2$. Erd\H{o}s, Graham,
+Ruzsa and Straus~\cite{EGRS} studied
+\[
+  f(n)=\sum_{p\le n,\ p\nmid\binom{2n}{n}}\frac1p
+\]
+and asked whether $f(n)$ is bounded (Erd\H{o}s problem \#377~\cite{EP377}). A bounded $f$ would imply that $g(n)$, the least
+odd prime factor of $\binom{2n}{n}$, is bounded. Even this weaker question is open.
+
+Recent work controls the primes $p\gtrsim\log n$ for every $n$:
+\begin{itemize}
+  \item Mori~\cite{Mori} proves $f(n)\le 5\log\log\log n+O(1)$. He notes (Remark~8) that his method, which relies on
+  $n/p^j$ varying slowly in $p$, fails for $p$ below about $\log n/\log\log n$.
+  \item Lopez~\cite{Lopez} proves that $\sum_{\log n<p\le n,\ p\nmid\binom{2n}{n}}1/p=\gamma_0+o(1)$ for every $n$.
+  This gives $g(n)\le(\log n)^{1+o(1)}$.
+\end{itemize}
+Lopez's results for $p\le\log n$ hold only for almost all $n$. Tao~\cite{TaoForum} describes the very small primes as the
+heart of the problem. We know of no earlier result for every $n$ concerning primes $p\le(\log n)^{1-\delta}$.
+
+\begin{theorem}\label{thm:main}
+There is an absolute constant $C$ such that, for all sufficiently large $n$, $\binom{2n}{n}$ has a prime factor
+\[
+  3\le p\le \exp\!\Big(C(\log\log n)^{2/3}(\log\log\log n)^{1/3}\Big).
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:count}
+For $p\le n$ let $d_p(n)$ be the leading base-$p$ digit of $n$. Uniformly for
+$\exp(C(\log\log n)^{2/3}(\log\log\log n)^{1/3})\le P\le\log n$,
+\[
+  \#\{P<p\le 2P:\ d_p(n)\ge (p+1)/2\}=(\log 2+o(1))\frac{P}{\log^2P},
+\]
+and every prime counted divides $\binom{2n}{n}$.
+\end{theorem}
+
+The shape $(\log\log n)^{2/3}(\log\log\log n)^{1/3}$ is that of the Vinogradov--Korobov zero-free region, with
+$\log t$ replaced by $\log\log n$. This is not a coincidence: both come from Vinogradov's mean value method applied to a phase
+of height $\approx\log n$ on a range of length $\approx P$. Theorem~\ref{thm:main} does not bound $g(n)$, and it does
+not improve the known upper bounds for $f(n)$; see Section~\ref{sec:remarks}.
+
+\subsection*{Notation}
+Throughout, $u=\log n$, $P\le u$ is a parameter, $\ell=\log P$, and $A=\log u/\ell\ge1$. We write $e(x)=\e^{2\pi i x}$ and
+$\alpha_t=\log((t+1)/2)/\log t$. Implied constants are absolute unless indicated otherwise.
+
+\section{The leading digit}
+
+\begin{lemma}\label{lem:digit}
+Let $p\le n$ be an odd prime, $L=\lfloor u/\log p\rfloor$ and $\varphi=\{u/\log p\}$. Then $d_p(n)=\lfloor p^{\varphi}\rfloor$.
+If $\varphi\ge\alpha_p$, then $p\mid\binom{2n}{n}$.
+\end{lemma}
+
+\begin{proof}
+Since $u/\log p=L+\varphi$, we have $n=p^{L+\varphi}$, so $p^L\le n<p^{L+1}$ and the leading digit is
+$\lfloor n/p^L\rfloor=\lfloor p^\varphi\rfloor$. If $\varphi\ge\alpha_p$ then $p^\varphi\ge (p+1)/2$, an integer.
+Hence $d_p(n)\ge(p+1)/2$, so $2d_p(n)\ge p+1$ and the addition $n+n$ carries out of the leading digit.
+By Kummer's theorem, $p$ divides $\binom{2n}{n}$.
+\end{proof}
+
+Conversely, $d_p(n)\ge(p+1)/2$ if and only if $\varphi\ge\alpha_p$. So Theorem~\ref{thm:count} counts
+the primes $p\in(P,2P]$ with $\{u/\log p\}\in[\alpha_p,1)$. Note that $1-\alpha_t=(\log 2-\log(1+1/t))/\log t$.
+
+\section{Reduction to exponential sums}
+
+For $h\ge1$ put
+\[
+  S(h)=\sum_{P<m\le 2P}\Lambda(m)\,e\!\Big(\frac{hu}{\log m}\Big).
+\]
+
+\begin{proposition}\label{prop:reduction}
+Let $H=\ell^2$. Suppose $|S(h)|\le\eps P$ for $1\le h\le H$, where $\eps\,\ell\log\ell\to0$ as $P\to\infty$.
+Then the count in Theorem~\ref{thm:count} is $(\log2+o(1))P/\ell^2$.
+\end{proposition}
+
+\begin{proof}
+Let $W=\sum_{P<m\le2P}\Lambda(m)=(1+o(1))P$. Consider the points $x_m=\{u/\log m\}$ with weights $\Lambda(m)$.
+By the Erd\H{o}s--Tur\'an inequality for weighted point sets (Montgomery~\cite[Ch.~1, Cor.~1.1]{Montgomery}), their
+discrepancy is
+\[
+  D\le\frac1{H+1}+3\sum_{h\le H}\frac{|S(h)|}{hW}\ll \frac1{\ell^2}+\eps\log\ell=o(1/\ell).
+\]
+Since $\alpha_t$ is increasing, $[\alpha_{2P},1)\subseteq[\alpha_p,1)\subseteq[\alpha_P,1)$ for $P<p\le2P$, and both
+outer intervals have length $(\log2+O(1/\ell))/\ell$. So the $\Lambda$-weighted number of $m\in(P,2P]$ with
+$x_m\in[\alpha_m,1)$ is $W(\log2+o(1))/\ell$. Prime powers $m=p^k$ with $k\ge2$ have total weight $O(\sqrt P\,\ell)$.
+Every prime $p$ in the range has $\log p=\ell+O(1)$. Dividing by $\log p$ gives the count $(\log2+o(1))P/\ell^2$.
+\end{proof}
+
+\section{The phases}
+
+Let $F(y)=hu/y$ and $f(x)=F(\log x)$. Write $s(j,i)$ for the signed Stirling numbers of the first kind, so that
+$\operatorname{sgn}s(j,i)=(-1)^{j-i}$. Since $x^jD^j=\sum_i s(j,i)(xD)^i$ and $(xD)\,G(\log x)=G'(\log x)$, we have
+\begin{equation}\label{eq:stirling}
+  x^j\frac{d^j}{dx^j}G(\log x)=\sum_{i=1}^j s(j,i)\,G^{(i)}(\log x).
+\end{equation}
+
+\begin{lemma}[Type I phase]\label{lem:typeI}
+For $x\ge \e^4$ and every $j\ge1$, put $y=\log x$. Then $(-1)^jf^{(j)}(x)>0$, and
+\[
+  (j-1)!\,\frac{hu}{x^jy^2}\le|f^{(j)}(x)|\le j!\,2^{j+1}\frac{hu}{x^jy}.
+\]
+If moreover $j\le\sqrt y$, then $|f^{(j)}(x)|=(j-1)!\,hu\,x^{-j}y^{-2}(1+O(\log(j+1)/y))$.
+\end{lemma}
+
+\begin{proof}
+We have $F^{(i)}(y)=(-1)^ii!\,hu\,y^{-i-1}$. By \eqref{eq:stirling}, $(-1)^jx^jf^{(j)}(x)=\sum_i|s(j,i)|\,i!\,hu\,y^{-i-1}$.
+Every term is positive, and the $i=1$ term is $(j-1)!\,hu\,y^{-2}$; this gives the sign and the lower bound.
+
+For the upper bound, $z\mapsto hu/\log z$ is analytic on $|z-x|\le x/2$. There $\operatorname{Re}\log z\ge y-\log 2\ge y/2$,
+so $|hu/\log z|\le 2hu/y$, and Cauchy's estimate gives the bound.
+
+For the asymptotic formula, $|s(j,i)|=(j-1)!\,e_{i-1}(1,\tfrac12,\dots,\tfrac1{j-1})\le(j-1)!\,H_{j-1}^{i-1}/(i-1)!$.
+So the $i$-th term is at most $i(H_{j-1}/y)^{i-1}$ times the first. Since $H_{j-1}\le 1+\log j\le y/2$, the terms with
+$i\ge2$ sum to $O(\log(j+1)/y)$ times the first.
+\end{proof}
+
+\begin{lemma}[Type II phase]\label{lem:typeII}
+Let $1\le b<b'\le 2b$, $\delta=\log(b'/b)$ and $\Delta(c)=f(b'c)-f(bc)$. Suppose $c$ is such that $bc,b'c\in[P,2P]$.
+Then $(-1)^{j+1}\Delta^{(j)}(c)>0$ for every $j\ge1$, and
+\[
+  (j-1)!\,\frac{2hu\delta}{c^j(\ell+1)^3}\le|\Delta^{(j)}(c)|\le j!\,2^{j+4}\frac{hu\delta}{c^j\ell^2}.
+\]
+If moreover $j\le\sqrt\ell$, then $|\Delta^{(j)}(c)|\le (j-1)!\,2hu\delta\,c^{-j}\ell^{-3}(1+O(\log(j+1)/\ell))$.
+\end{lemma}
+
+\begin{proof}
+We have $\Delta(c)=\int_{\log b}^{\log b'}F'(\log c+s)\,ds$. Apply \eqref{eq:stirling} to $G_s(y)=F'(y+s)=-hu(y+s)^{-2}$,
+whose derivatives are $G_s^{(i)}(y)=(-1)^{i+1}(i+1)!\,hu\,(y+s)^{-i-2}$. Then
+$(-1)^{j+1}c^j\Delta^{(j)}(c)=\int\sum_i|s(j,i)|(i+1)!\,hu\,(\log c+s)^{-i-2}\,ds$, again a sum of positive terms.
+On the range of integration $\log c+s=\log(ce^s)\in[\ell,\ell+1]$. The $i=1$ term gives the lower bound.
+
+For the upper bound, on $|z-c|\le c/2$ we have $|\log z+s|\ge\ell/2$, so $|\Delta(z)|\le\delta\cdot4hu/\ell^2$; apply Cauchy.
+The asymptotic bound follows as in Lemma~\ref{lem:typeI}.
+\end{proof}
+
+\begin{corollary}\label{cor:hyp}
+Let $\phi$ be either $c\mapsto f(bc)$ with $T=hu/\ell^2$, or $\Delta$ as in Lemma~\ref{lem:typeII} with $T=hu\delta/\ell^3$.
+Let $I\subseteq[X,2X]$ be an interval on which the hypotheses of the relevant lemma hold. Then for every $j\ge1$ and $c\in I$,
+\begin{equation}\label{eq:hyp}
+  |\phi^{(j)}(c)|=\exp(O(j^2))\,T\,X^{-j}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For $c\mapsto f(bc)$ the $j$-th derivative is $b^jf^{(j)}(bc)$, and $b^j(bc)^{-j}=c^{-j}=2^{O(j)}X^{-j}$.
+Lemmas~\ref{lem:typeI} and~\ref{lem:typeII} give lower bounds of the form $(j-1)!\,e^{-O(1)}\,T X^{-j}2^{-O(j)}$.
+For the upper bounds: when $j\le\sqrt\ell$, the asymptotic forms give $(j-1)!\,e^{O(1)}\,T X^{-j}2^{O(j)}$.
+When $j>\sqrt\ell$, the Cauchy bounds give $j!\,2^{O(j)}\,\ell\,T X^{-j}$, and $\ell<e^{j^2}$.
+\end{proof}
+
+\section{Exponential sum estimates}
+
+\begin{lemma}\label{lem:tools}
+Let $I\subseteq[X,2X]$ be an interval and let $\phi$ satisfy \eqref{eq:hyp} on $I$ with $X/\ell^{4}\le T\le X^k$
+for an integer $k\ge2$. Then
+\[
+  \sum_{c\in I}e(\phi(c))\ll X^{1-c_0/k^2}+X^{3/4}+X^{1/2}\ell^{2},
+\]
+where $c_0>0$ is an absolute constant.
+\end{lemma}
+
+\begin{proof}
+If $T\ge X^{3/2}$, apply Tao's form of Vinogradov's estimate~\cite[Theorem~2(ii)]{Tao254A}. It states: if
+$2\le N\ll T$, $I$ is an interval of length at most $N$, and $\phi$ obeys $|\phi^{(j)}|=\exp(O(j^2))TN^{-j}$ for all
+$j\ge1$ on $I$, then $T\le N^k$ implies $\frac1N\sum_{n\in I}e(\phi(n))\ll N^{-c_0/k^2}$ with $c_0$ absolute.
+Take $N=X$.
+
+If $X/\ell^4\le T\le X^{3/2}$, then $|\phi''|\asymp T/X^2$ on $I$ by \eqref{eq:hyp}. Van der Corput's second-derivative
+test~\cite[Thm.~5.9]{Titchmarsh} gives $\ll X(T/X^2)^{1/2}+(X^2/T)^{1/2}\ll X^{3/4}+X^{1/2}\ell^2$.
+\end{proof}
+
+\begin{proposition}\label{prop:S}
+Let $P\le u$ be large, $1\le h\le\ell^2$, $k=\lceil 3A\rceil+3$, and suppose $A\le\sqrt\ell$. Then
+\[
+  |S(h)|\ll P\,\ell^{4}\,P^{-\kappa/2},\qquad \kappa=\min\Big(\frac{c_0}{3k^2},\frac1{12}\Big).
+\]
+\end{proposition}
+
+\begin{proof}
+Apply Vaughan's identity~\cite[Prop.~13.4]{IK} with $U=V=P^{1/3}$. For $m>V$ it writes $\Lambda(m)$ as a combination of
+three kinds of sums:
+\begin{itemize}
+  \item $\sum_{bc=m,\,b\le U}\mu(b)\log c$;
+  \item $\sum_{bc=m,\,b\le UV}a_b$ with $|a_b|\le\log b$;
+  \item $\sum_{bc=m,\,b>U,\,c>V}a_b\Lambda(c)$ with $|a_b|\le\tau(b)$.
+\end{itemize}
+
+\emph{Type I.} The inner sums are over $c\in(X,2X]$ with $X=P/b\ge P^{1/3}$, and have phase $c\mapsto f(bc)$ and $T_1=hu/\ell^2$.
+Since $u\ge P\ge X$, we have $T_1\ge X/\ell^2$. Also $T_1\le\ell^2P^A\le X^k$, because $X^k\ge P^{k/3}\ge P^{A+1}$.
+By Lemma~\ref{lem:tools}, and partial summation for the weight $\log c$, each inner sum, multiplied by its coefficient ($|\mu(b)|\le1$ or $|a_b|\le\ell$), is
+$\ll\ell\,X(P^{-c_0/(3k^2)}+P^{-1/12}+\ell^2P^{-1/6})\ll\ell^3XP^{-\kappa}$. Summing over $b\le P^{2/3}$ gives $\ll P\ell^4P^{-\kappa}$.
+
+\emph{Type II.} Split $b$ into dyadic ranges $(M,2M]$ with $P^{1/3}/2\le M\le2P^{2/3}$; there are $O(\ell)$ of them.
+Write $S_M$ for the contribution of one range. Then $c\in(P/(2M),2P/M]$ and $\sum_c\Lambda(c)^2\ll\ell P/M$.
+By Cauchy--Schwarz, followed by the Weyl--van der Corput inequality~\cite[Lemma~8.17]{IK} in $b$ with $Q=P^{1/6}\le M$,
+\[
+  |S_M|^2\ll\frac{\ell P}{M}\cdot\frac MQ\sum_{|q|<Q}\sum_b|a_{b+q}a_b|\,
+  \Big|\sum_{c\in I(b,q)}e\big(f((b+q)c)-f(bc)\big)\Big|.
+\]
+Here $I(b,q)$ is the interval of $c$ with $bc,(b+q)c\in(P,2P]$.
+
+The term $q=0$ is $\ll(\ell P/Q)\sum_b\tau(b)^2\cdot P/M\ll P^2\ell^4/Q$.
+
+For $q\ne0$, say $q>0$, split $I(b,q)$ into at most three pieces, each inside some $[X,2X]$ with $X\asymp P/M$.
+The phase is $\Delta$ of Lemma~\ref{lem:typeII}, with $\delta=\log(1+q/b)\in[q/(2b),q/b]$ and $T_2=hu\delta/\ell^3$.
+Then $T_2\ge u/(4M\ell^3)\ge X/\ell^4$, and $T_2\le hu\le X^k$ as before. By Lemma~\ref{lem:tools} each piece is
+$\ll\ell^2XP^{-\kappa}$. Also $\sum_b\tau(b)\tau(b+q)\le\sum_b(\tau(b)^2+\tau(b+q)^2)\ll M\ell^3$. So these terms
+contribute $\ll(\ell P/M)(M/Q)\cdot Q\cdot M\ell^3\cdot\ell^2(P/M)P^{-\kappa}=P^2\ell^6P^{-\kappa}$.
+
+Since $Q^{-1}=P^{-1/6}\le P^{-\kappa}$, we get $|S_M|\ll P\ell^3P^{-\kappa/2}$. Summing over the $O(\ell)$ ranges completes
+the proof.
+\end{proof}
+
+\section{Proofs of the theorems}
+
+Let $P\le u$ with $A=\log u/\ell$. By Proposition~\ref{prop:S}, the hypothesis of Proposition~\ref{prop:reduction}
+holds with $\eps=C'\ell^4P^{-\kappa/2}$, provided $\kappa\ell/2\ge 7\log\ell$. Since $k\le3A+4$, this
+follows from
+\[
+  \frac{c_0\,\ell}{6(3A+4)^2}\ge7\log\ell,\qquad A=\frac{\log u}{\ell}.
+\]
+For $A\ge1$ this holds as soon as $\ell^3\ge C_1(\log u)^2\log\ell$, and in particular for every
+\[
+  \ell\ge C_2(\log u)^{2/3}(\log\log u)^{1/3}.
+\]
+The condition $A\le\sqrt\ell$ then holds automatically. As $\ell$ grows, $A$ decreases, so the condition holds uniformly
+for all $P$ between $\exp(C_2(\log u)^{2/3}(\log\log u)^{1/3})$ and $u$. Proposition~\ref{prop:reduction} together with
+Lemma~\ref{lem:digit} gives Theorem~\ref{thm:count}. Its count is positive, which gives Theorem~\ref{thm:main}
+(with $C=C_2+1$; note $p>P>2$).
+\qed
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[A version using van der Corput only]
+Replacing Lemma~\ref{lem:tools} by the $r$-th derivative test with constants independent of $r$~\cite[Thm.~5.13]{Titchmarsh}
+saves $X^{-2^{-r}}$ with $r\le3A+O(1)$. The same argument then gives
+$\log g(n)\le(3\log2+o(1))\log\log n/\log\log\log n$. The proof is elementary, apart from the classical tools used.
+\end{remark}
+
+\begin{remark}[The second digit]
+The second base-$p$ digit of $n$ is at least $(p+1)/2$ when $\{p^{\varphi}\}\ge\tfrac12+\tfrac1{2p}$. For
+$p\le(\log n)^{1-\delta}$ the exponent $L=\lfloor u/\log p\rfloor$ changes by about $u/(P\ell^2)\gg1$ between consecutive
+integers. So the only smooth handle is $\varphi$ itself. Expanding $e(t\,p^\varphi)$ in characters $e(h\varphi)$ needs
+frequencies $h$ up to about $tP\ell$, with coefficients of size about $(h\ell)^{-1/2}$. Beating this would need
+better than square-root cancellation in $S(h)$. A new idea is needed to control deeper digits pointwise below $\log n$.
+For $p>\log n$, $L$ is locally constant and every digit has a smooth phase $n/x^{j}$; this is where~\cite{Mori,Lopez} work.
+\end{remark}
+
+\begin{remark}[What is not proved]
+Only a proportion $\approx\log 2/\log p$ of the small primes is shown to divide $\binom{2n}{n}$. So the reciprocal sum
+$f(n)$ gains only $O(1)$, and the best bound remains $f(n)\le\log\log\log n+O(1)$ (from Lopez's tail theorem and Mertens).
+Nothing is said about any fixed finite set of primes. The boundedness of $g(n)$, Erd\H{o}s problem \#377, and the
+EGRS question whether $\binom{2n}{n}$ is coprime to $105$ infinitely often (\#376) all remain open.
+\end{remark}
+
+\begin{remark}[Numerical checks]
+For random $n\approx10^{20000}$ (so $\log n\approx46052$), the criterion of Lemma~\ref{lem:digit} matched direct
+computation of the leading digit on every sampled prime. The counts in $(P,2P]$ against $\sum(1-\alpha_p)$ were:
+\begin{itemize}
+  \item $P=10^3$: $16$ against $12.8$;
+  \item $P=4000$: $40$ against $36.5$;
+  \item $P=\log n/2$: $166$ against $146.0$;
+  \item $P=\log n$: $257$ against $257.5$.
+\end{itemize}
+Scripts are in the accompanying repository.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{EGRS} P.~Erd\H{o}s, R.~L.~Graham, I.~Z.~Ruzsa, E.~G.~Straus, On the prime factors of $\binom{2n}{n}$,
+\emph{Math. Comp.} \textbf{29} (1975), 83--92.
+\bibitem{EP377} T.~F.~Bloom, Erd\H{o}s problem \#377, \url{https://www.erdosproblems.com/377}.
+\bibitem{IK} H.~Iwaniec, E.~Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publ.~53, 2004.
+\bibitem{Lopez} J.~Lopez, Prime windows for Erd\H{o}s problem 377, \url{https://github.com/Javilop/erdos-377-prime-windows} (2026).
+\bibitem{Montgomery} H.~L.~Montgomery, \emph{Ten Lectures on the Interface between Analytic Number Theory and Harmonic
+Analysis}, CBMS 84, AMS, 1994.
+\bibitem{Mori} R.~Mori, Almost all primes up to $n$, in the logarithmic sense, divide the central binomial coefficient,
+Zenodo, doi:10.5281/zenodo.24242760 (2026).
+\bibitem{TaoForum} T.~Tao, comment on the Erd\H{o}s problem \#377 forum thread (29 Aug 2025),
+\url{https://www.erdosproblems.com/forum/thread/377}.
+\bibitem{Tao254A} T.~Tao, 254A, Notes 5: Bounding exponential sums and the zeta function (2015),
+\url{https://terrytao.wordpress.com/2015/02/07/254a-notes-5-bounding-exponential-sums-and-the-zeta-function/}.
+\bibitem{Titchmarsh} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}, 2nd ed., rev.\ D.~R.~Heath-Brown, Oxford, 1986.
+\end{thebibliography}
+
+\end{document}

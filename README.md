@@ -39,7 +39,8 @@ We could not read M. Tong's Nov 2026 preprint (hexagon:2611.01517), so overlap w
   **log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}**.
   Uniformly for exp(C(log log n)^{2/3}(log log log n)^{1/3}) ≤ P ≤ log n, exactly (log 2 + o(1))·P/log²P primes in (P, 2P]
   have a top base-p digit of n that is ≥ (p+1)/2, and every one of them divides C(2n,n). [paper proof, unrefereed]
-  `erdos-377/small-primes/G_SMALL.md`. 377 itself remains open.
+  `erdos-377/small-primes/G_SMALL.md`; preprint (LaTeX) `erdos-377/small-primes/paper/least_prime_factor.tex`.
+  377 itself remains open.
 
 ### Erdős 311 / 317
 - Hneg ⇒ ¬erdos_311 [Lean-checked], `erdos-311-317/Erdos311_Hneg.lean`.
