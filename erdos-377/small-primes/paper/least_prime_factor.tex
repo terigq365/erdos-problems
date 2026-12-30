@@ -30,7 +30,8 @@ Erd\H{o}s, Graham, Ruzsa and Straus (1975). We prove that, for all large $n$,
 with $C$ an absolute constant. The previous pointwise bound, implied by work of Lopez, was $(\log n)^{1+o(1)}$. More precisely, uniformly for
 $\exp(C(\log\log n)^{2/3}(\log\log\log n)^{1/3}) \le P \le \log n$, exactly $(\log 2+o(1))P/\log^2 P$ primes
 $p\in(P,2P]$ have leading base-$p$ digit of $n$ at least $(p+1)/2$, and each such prime divides $\binom{2n}{n}$.
-The proof uses the fact that the leading base-$p$ digit of $n$ depends only on $\{\log n/\log p\}$, which is a smooth
+Using the second digit when the leading digit is small, a proportion $\gg\theta^2$ of the primes near $(\log n)^\theta$
+divide $\binom{2n}{n}$. The proof uses the fact that the leading base-$p$ digit of $n$ depends only on $\{\log n/\log p\}$, which is a smooth
 function of $p$. We show this phase is equidistributed over primes using Vaughan's identity, Vinogradov's estimate for
 smooth phases, and van der Corput's method.
 \end{abstract}
@@ -72,6 +73,18 @@ $\exp(C(\log\log n)^{2/3}(\log\log\log n)^{1/3})\le P\le\log n$,
   \#\{P<p\le 2P:\ d_p(n)\ge (p+1)/2\}=(\log 2+o(1))\frac{P}{\log^2P},
 \]
 and every prime counted divides $\binom{2n}{n}$.
+\end{theorem}
+
+Using the second digit when the leading digit is small, we get a positive proportion at every scale $(\log n)^\theta$.
+
+\begin{theorem}\label{thm:prop}
+There are absolute constants $c_1>0$ and $C$ such that, for all large $n$ and all
+$\exp(C(\log\log n)^{2/3}(\log\log\log n)^{1/3})\le P\le\log n$,
+\[
+  \#\{P<p\le2P:\ p\mid\tbinom{2n}{n}\}\ \ge\ c_1\Big(\frac{\log P}{\log\log n}\Big)^2\frac{P}{\log P}.
+\]
+In particular, for each fixed $\theta\in(0,1]$, a proportion $\ge c_1\theta^2$ of the primes in
+$((\log n)^\theta,2(\log n)^\theta]$ divide $\binom{2n}{n}$.
 \end{theorem}
 
 The shape $(\log\log n)^{2/3}(\log\log\log n)^{1/3}$ is that of the Vinogradov--Korobov zero-free region, with
@@ -268,6 +281,61 @@ Lemma~\ref{lem:digit} gives Theorem~\ref{thm:count}. Its count is positive, whic
 (with $C=C_2+1$; note $p>P>2$).
 \qed
 
+\section{A positive proportion: proof of Theorem~\ref{thm:prop}}
+
+\begin{lemma}\label{lem:second}
+Let $p\le n$ be prime, $1\le j\le (p-1)/2$, and
+$I_j(p)=\big[\log(j+\tfrac12+\tfrac1{2p})/\log p,\ \log(j+1)/\log p\big)$.
+If $\varphi=\{u/\log p\}\in I_j(p)$, then $p\mid\binom{2n}{n}$.
+\end{lemma}
+
+\begin{proof}
+We have $p^\varphi=n/p^L\in[j+\frac{p+1}{2p},j+1)$. So the leading digit is $j$, and the next digit is
+$d_2=\lfloor p(p^\varphi-j)\rfloor\ge(p+1)/2$. Hence $n+n$ carries out of position $L-1$, and Kummer's theorem applies.
+\end{proof}
+
+The intervals $I_j(p)$ are disjoint from each other and from $[\alpha_p,1)$, and
+$|I_j(p)|=\log\frac{j+1}{j+1/2+1/(2p)}/\log p\ge 0.4/((j+1)\log p)$ for $p\ge11$.
+The point is that resolving $j\le J$ needs only frequencies $h\approx J$, not $h\approx p$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:prop}]
+Let $\kappa$ be as in Proposition~\ref{prop:S}, but with $k=\lceil3A\rceil+5$, and put $\eta=\kappa/4$ and $J=P^{\eta/2}$.
+
+\emph{Step 1 (short ranges).} Cut $(P,2P]$ into ranges $R=(Y,Y+Z]$ with $Z=P^{1-\eta}$. For $p\in R$, $\log p$ varies by
+at most $P^{-\eta}$, so the endpoints of $I_j(p)$ move by at most $\log(j+1)P^{-\eta}/\ell^2$. Hence, for $j\le J$, all
+$I_j(p)$ with $p\in R$ contain a common interval $I_j^R$ with $|I_j^R|\ge|I_j(Y)|(1-O(\ell P^{-\eta/2}))$.
+
+\emph{Step 2 (exponential sums on $R$).} Let $S_R(h)=\sum_{m\in R}\Lambda(m)e(hu/\log m)$ with $1\le h\le P^{1/2}$.
+The proof of Proposition~\ref{prop:S} applies with these changes:
+\begin{itemize}
+  \item Type~I inner intervals have length $\ge P^{1/3-\eta}$. Lemma~\ref{lem:tools} still bounds them by
+  $\ll\ell^2XP^{-\kappa}$, which is $\ell^2$ times their length times $P^{\eta-\kappa}$.
+  \item In Type~II, for each $c$ the $b$-range has length $\asymp MP^{-\eta}\ge Q=P^{1/6}$. The Weyl--van der Corput step
+  then gives $|S_M|^2\ll Z^2\ell^6(Q^{-1}+P^{\eta-\kappa})$.
+  \item All phase sizes satisfy $T\le hu\le P^{A+1/2}\le X^k$.
+\end{itemize}
+Hence $S_R(h)\ll Z\ell^4P^{-\kappa/4}$.
+
+\emph{Step 3 (equidistribution).} Primes in $R$ carry weight $(1+o(1))Z$ by Huxley's theorem. Apply Erd\H{o}s--Tur\'an
+with $H=P^{\eta}$ to each of the $J$ intervals $I_j^R$. The total error is
+$\ll J\big(H^{-1}+\ell^5P^{-\kappa/4}\big)\ll(1+\ell^5)P^{-\kappa/8}=o(1)$. This holds once $\kappa\ell/8\ge7\log\ell$,
+which, as in Section~6, holds throughout the stated range of $P$.
+
+\emph{Step 4 (main term).} We have $\sum_{j\le J}|I_j^R|\ge(\log J-O(1))/(2(\ell+1))=\kappa/16-o(1)$. So $R$ contains
+$\ge(\kappa/16-o(1))Z/\log P$ primes $p$ with $\varphi(p)\in\bigcup_jI_j(p)$, and each divides $\binom{2n}{n}$ by
+Lemma~\ref{lem:second}. Summing over the ranges $R$, and using $\kappa\asymp A^{-2}=(\log P/\log\log n)^2$, proves the theorem.
+\end{proof}
+
+\begin{remark}
+For $n\approx10^{20000}$, the observed counts of primes with leading digit $j\le J$ and second digit $\ge(p+1)/2$ were:
+\begin{itemize}
+  \item $(P,J)=(10^3,100)$: $40$ against $40.5$ predicted;
+  \item $(P,J)=(5000,300)$: $176$ against $172.0$;
+  \item $(P,J)=(20000,1000)$: $611$ against $629.3$.
+\end{itemize}
+In each case this is about $31\%$ of the primes in $(P,2P]$. The event matched $\varphi\in I_j(p)$ in every case.
+\end{remark}
+
 \section{Remarks}\label{sec:remarks}
 
 \begin{remark}[A version using van der Corput only]
@@ -276,8 +344,8 @@ saves $X^{-2^{-r}}$ with $r\le3A+O(1)$. The same argument then gives
 $\log g(n)\le(3\log2+o(1))\log\log n/\log\log\log n$. The proof is elementary, apart from the classical tools used.
 \end{remark}
 
-\begin{remark}[The second digit]
-The second base-$p$ digit of $n$ is at least $(p+1)/2$ when $\{p^{\varphi}\}\ge\tfrac12+\tfrac1{2p}$. For
+\begin{remark}[Deeper digits]
+When the leading digit is not small, the second base-$p$ digit of $n$ is at least $(p+1)/2$ when $\{p^{\varphi}\}\ge\tfrac12+\tfrac1{2p}$. For
 $p\le(\log n)^{1-\delta}$ the exponent $L=\lfloor u/\log p\rfloor$ changes by about $u/(P\ell^2)\gg1$ between consecutive
 integers. So the only smooth handle is $\varphi$ itself. Expanding $e(t\,p^\varphi)$ in characters $e(h\varphi)$ needs
 frequencies $h$ up to about $tP\ell$, with coefficients of size about $(h\ell)^{-1/2}$. Beating this would need
@@ -286,8 +354,8 @@ For $p>\log n$, $L$ is locally constant and every digit has a smooth phase $n/x^
 \end{remark}
 
 \begin{remark}[What is not proved]
-Only a proportion $\approx\log 2/\log p$ of the small primes is shown to divide $\binom{2n}{n}$. So the reciprocal sum
-$f(n)$ gains only $O(1)$, and the best bound remains $f(n)\le\log\log\log n+O(1)$ (from Lopez's tail theorem and Mertens).
+Theorem~\ref{thm:prop} gives a proportion $\gg(\log p/\log\log n)^2$ of the primes near $p$, which decays at
+small scales. Summed against $1/p$, the reciprocal sum $f(n)$ therefore gains only $O(1)$, and the best bound remains $f(n)\le\log\log\log n+O(1)$ (from Lopez's tail theorem and Mertens).
 Nothing is said about any fixed finite set of primes. The boundedness of $g(n)$, Erd\H{o}s problem \#377, and the
 EGRS question whether $\binom{2n}{n}$ is coprime to $105$ infinitely often (\#376) all remain open.
 \end{remark}

@@ -251,6 +251,59 @@ We read the statement but did not re-derive its proof. Ford (Proc. LMS 85 (2002)
 f = t log n, ≪ N^{1−1/(133.66 λ²)} with λ = log t/log N, which is not our phase. Heath-Brown (arXiv:1601.04493,
 Thm. 1) has constants depending on k, so it cannot be used here with k growing.
 
+## Positive proportion via the second digit (added 30 Dec 2026)
+
+**Theorem P.** There are absolute constants c₁ > 0 and C such that, for all large n and all P with
+
+  exp(C(log log n)^{2/3}(log log log n)^{1/3}) ≤ P ≤ log n,
+
+  #{p ∈ (P, 2P] : p | C(2n,n)} ≥ c₁ · (log P / log log n)² · P/log P.
+
+So for every fixed θ ∈ (0, 1], a proportion ≥ c₁θ² of the primes in ((log n)^θ, 2(log n)^θ] divide C(2n,n). The top digit
+alone gives only a proportion ≈ log 2/log P, which tends to 0.
+
+**The key observation.** The second digit is out of reach in general (see Remarks), but not when the top digit is small.
+Let 1 ≤ j ≤ (p−1)/2 and
+
+  I_j(p) = [ log(j + ½ + 1/(2p))/log p, log(j+1)/log p ).
+
+If φ = {u/log p} ∈ I_j(p), then p^φ = n/p^L ∈ [j + (p+1)/(2p), j+1). So the top digit is j, and the second digit is
+d₂ = ⌊p(p^φ − j)⌋ ≥ (p+1)/2. Adding n + n therefore carries out of position L−1, and p | C(2n,n).
+The interval I_j(p) has length ≥ 0.4/((j+1) log p) for p ≥ 11. That is coarse when j is small: resolving all j ≤ J needs
+only frequencies h ≈ J, not h ≈ p. The intervals are disjoint from each other and from [α_p, 1).
+Their total length over j ≤ J is (log J + O(1))/(2 log p), a positive constant once J = P^{c}.
+
+**Proof.**
+1. *Short ranges.* Cut (P, 2P] into ranges R = (Y, Y+Z] with Z = P^{1−η} and η = κ/4. Here κ = min(c₀/(3k²), 1/12) and
+   k = ⌈3A⌉ + 5, as in Theorem V. On R we have log p ∈ [log Y, log Y + P^{−η}]. So the endpoints of I_j(p) move by at most
+   log(j+1)·P^{−η}/ℓ². For j ≤ J := P^{η/2}, every I_j(p) with p ∈ R contains a common interval I_j^R of length
+   |I_j(Y)|·(1 − O(ℓP^{−η/2})).
+2. *Exponential sums on R, for 1 ≤ h ≤ P^{1/2}.* Run Vaughan's identity on m ∈ R. In Type I, the inner c-intervals have
+   length ≥ P^{1/3−η}, and Lemma-tools gives ≪ ℓ²·X·P^{−κ} = ℓ²·(length)·P^{η−κ}. In Type II, Cauchy–Schwarz and
+   Weyl–van der Corput with Q = P^{1/6} give |S_M|² ≪ Z²ℓ⁶(Q^{−1} + P^{η−κ}). The phase sizes satisfy T ≤ hu ≤ P^{A+1/2} ≤ X^{k}.
+   Hence S_R(h) := Σ_{m∈R} Λ(m) e(hu/log m) ≪ Z·ℓ⁴·P^{−κ/4}.
+3. *Erdős–Turán for the union of J intervals, with H = P^{η}.* The error is ≤ J·D, where
+   D ≪ 1/H + ℓ⁵P^{−κ/4}. So J·D ≪ P^{−κ/8}(1 + ℓ⁵), which is o(1) once P^{κ/8} ≥ ℓ⁶. This is the same kind of
+   threshold as in Theorem V, met for log P ≥ C(log log n)^{2/3}(log log log n)^{1/3}.
+4. *Main term.* Σ_{j≤J} |I_j^R| ≥ (log J − O(1))/(2(ℓ+1)) = η/4 − o(1) = κ/16 − o(1). By Huxley's theorem, primes in R
+   carry weight W_R = (1+o(1))Z. Prime powers are negligible. So R contains ≥ (κ/16 − o(1))·Z/log P primes p with
+   φ(p) ∈ ∪_j I_j(p). Summing over the ranges R, and using κ ≍ 1/A² = (log P/log log n)² (A ≥ 1), proves the theorem. ∎
+
+**Check.** For n ≈ 10^20000, the event "top digit j ≤ J and second digit ≥ (p+1)/2" matched φ ∈ I_j(p) for every prime
+(0 mismatches), and the counts matched Σ_{j≤J} |I_j(p)|:
+
+| P | J | observed | predicted | fraction of primes |
+|---|---|---|---|---|
+| 1000 | 100 | 40 | 40.5 | 0.30 |
+| 5000 | 300 | 176 | 172.0 | 0.31 |
+| 20000 | 1000 | 611 | 629.3 | 0.32 |
+
+Script: `check_second.py`.
+
+**Limits.** Third and later digits need resolution ≈ 1/(p·j·log p) in φ, which brings back the square-root barrier.
+The proportion c₁θ² decays at small scales. Summed against 1/p, this lowers f(n) by only O(1), so
+f(n) ≤ log log log n + O(1) keeps its constant 1.
+
 ## Checks
 - **Top-digit formula.** For random n ~ 10^2000 and 10^20000 and θ ∈ {0.3, 0.5, 0.7, 0.9}, {log n/log p} ≥ α_p agreed with
   the directly computed top digit being ≥ (p+1)/2 for every prime tested: 0 mismatches.
@@ -268,7 +321,7 @@ Thm. 1) has constants depending on k, so it cannot be used here with k growing.
   Theorem V (Vinogradov, via Tao's smooth-phase estimate): log g(n) ≪ (log log n)^{2/3}(log log log n)^{1/3}.
 - **What this does not do.** Only the top digit is used, and it excludes only a fraction ≈ log 2/log p of the primes.
   So the reciprocal mass of the free primes drops by only O(1), and f(n) ≤ log log log n + O(1) is not improved.
-- **Why the second digit is out of reach of this method (barrier, 30 Dec 2026).** The second digit is ≥ (p+1)/2 iff
+- **Why deeper digits are out of reach in general (barrier, 30 Dec 2026; Theorem P handles the case of a small top digit).** The second digit is ≥ (p+1)/2 iff
   {p^{φ}} ≥ 1/2 + 1/(2p), with φ = {u/log p}. Locally n/p^{L} = p^{φ}, but L = ⌊u/log p⌋ changes by about u/(Pℓ²) ≫ 1 between
   consecutive integers when P ≤ (log n)^{1−δ}. So no short stretch of primes shares one L, and the only handle is φ itself.
   Expanding e(t·m^{φ}) in e(hφ), stationary phase gives coefficients of size ≈ (hℓ)^{−1/2} for h up to ≈ tPℓ. That is a
